@@ -1,0 +1,1059 @@
+/* ==========================================================================
+   VÉRTICE STREETWEAR — FLAGSHIP EDITORIAL STYLESHEET (60FPS GPU)
+   Paleta Gris Claro Arquitectónica (#E9E9E7 / #E1E1DE / #D9D9D5) + Obsidiana + #FF4500
+   ========================================================================== */
+
+:root {
+  --bg-gallery: #E9E9E7;
+  --bg-concrete: #E1E1DE;
+  --bg-studio: #D9D9D5;
+  --border-tech: #C8C8C3;
+  --ink-carbon: #111111;
+  --ink-graphite: #4E4E56;
+  --bg-obsidian: #0A0A0A;
+  --accent-signal: #FF4500;
+  --accent-signal-hover: #E03D00;
+
+  --font-display: 'Space Grotesk', sans-serif;
+  --font-body: 'Plus Jakarta Sans', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--bg-gallery);
+  color: var(--ink-carbon);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--bg-gallery);
+  color: var(--ink-carbon);
+  overflow-x: hidden;
+}
+
+::selection {
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+}
+
+/* Scrollbar industrial minimalista */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-concrete);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #9E9E98;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--ink-carbon);
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-body {
+  font-family: var(--font-body);
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono);
+}
+
+/* ==========================================================================
+   1. BARRA DE PROGRESO DE SCROLL MAESTRO + NAVBAR CÁPSULA CURVEADA
+   ========================================================================== */
+#scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 2px;
+  background-color: var(--accent-signal);
+  transform-origin: 0 50%;
+  transform: scaleX(0);
+  z-index: 120;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.navbar-capsule {
+  border-radius: 9999px;
+  background: rgba(233, 233, 231, 0.78);
+  backdrop-filter: blur(20px) saturate(140%);
+  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  border: 1px solid rgba(200, 200, 195, 0.95);
+  box-shadow:
+    0 14px 34px -14px rgba(17, 17, 17, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition:
+    background-color 0.3s ease,
+    border-color 0.3s ease,
+    box-shadow 0.3s ease,
+    transform 0.3s var(--ease-expo);
+}
+
+#main-navbar.is-scrolled .navbar-capsule {
+  background: rgba(225, 225, 222, 0.9);
+  border-color: #B6B6B0;
+  box-shadow:
+    0 18px 40px -16px rgba(17, 17, 17, 0.2),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* ==========================================================================
+   2. CURSOR PERSONALIZADO ANIMADO (SOLO DESKTOP PUNTERO FINO)
+   ========================================================================== */
+.custom-cursor-dot,
+.custom-cursor-ring {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.custom-cursor-ready,
+  body.custom-cursor-ready a,
+  body.custom-cursor-ready button,
+  body.custom-cursor-ready [role="button"],
+  body.custom-cursor-ready input,
+  body.custom-cursor-ready select,
+  body.custom-cursor-ready label {
+    cursor: none;
+  }
+
+  .custom-cursor-dot {
+    display: block;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    margin-left: -3px;
+    margin-top: -3px;
+    border-radius: 9999px;
+    background-color: var(--accent-signal);
+    pointer-events: none;
+    z-index: 9999;
+    will-change: transform, opacity;
+    transition: opacity 0.2s ease, background-color 0.2s ease;
+  }
+
+  .custom-cursor-ring {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 32px;
+    height: 32px;
+    margin-left: -16px;
+    margin-top: -16px;
+    border-radius: 9999px;
+    border: 1px solid rgba(17, 17, 17, 0.52);
+    background-color: transparent;
+    color: #FFFFFF;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    white-space: nowrap;
+    pointer-events: none;
+    z-index: 9998;
+    will-change: transform, width, height;
+    transition:
+      width 0.28s var(--ease-expo),
+      height 0.28s var(--ease-expo),
+      margin 0.28s var(--ease-expo),
+      background-color 0.24s ease,
+      border-color 0.24s ease,
+      color 0.2s ease,
+      opacity 0.24s ease;
+  }
+
+  .custom-cursor-ring span {
+    opacity: 0;
+    transform: scale(0.85);
+    transition: opacity 0.2s ease, transform 0.24s var(--ease-expo);
+  }
+
+  .custom-cursor-ring.is-interactive {
+    width: 50px;
+    height: 50px;
+    margin-left: -25px;
+    margin-top: -25px;
+    border-color: var(--accent-signal);
+    background-color: rgba(255, 69, 0, 0.1);
+  }
+
+  .custom-cursor-ring.is-card {
+    width: 96px;
+    height: 34px;
+    margin-left: -48px;
+    margin-top: -17px;
+    background-color: var(--ink-carbon);
+    border-color: var(--ink-carbon);
+    color: var(--bg-gallery);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+  }
+
+  .custom-cursor-ring.is-card span,
+  .custom-cursor-ring.is-visor span {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  .custom-cursor-ring.is-visor {
+    width: 124px;
+    height: 36px;
+    margin-left: -62px;
+    margin-top: -18px;
+    background-color: var(--accent-signal);
+    border-color: var(--accent-signal);
+    color: #FFFFFF;
+    box-shadow: 0 10px 26px rgba(255, 69, 0, 0.36);
+  }
+
+  .custom-cursor-dot.is-hidden {
+    opacity: 0;
+  }
+}
+
+/* ==========================================================================
+   3. PRELOADER ARQUITECTÓNICO DE CORTINA DIVIDIDA
+   ========================================================================== */
+#preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: all;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#preloader.is-done {
+  pointer-events: none;
+  visibility: hidden;
+}
+
+.preloader-curtain {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50.5%;
+  background-color: var(--bg-obsidian);
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 64px 64px;
+  will-change: transform;
+  transition: transform 0.95s var(--ease-curtain);
+}
+
+.preloader-curtain--top {
+  top: 0;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.preloader-curtain--bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+#preloader.is-splitting .preloader-curtain--top {
+  transform: translate3d(0, -103%, 0);
+}
+
+#preloader.is-splitting .preloader-curtain--bottom {
+  transform: translate3d(0, 103%, 0);
+}
+
+.preloader-core {
+  position: relative;
+  z-index: 10;
+  width: min(460px, 88vw);
+  text-align: center;
+  transition: opacity 0.38s ease, transform 0.45s var(--ease-expo);
+}
+
+#preloader.is-splitting .preloader-core {
+  opacity: 0;
+  transform: scale(0.95);
+}
+
+.preloader-monogram path {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 320;
+  animation: drawMonogram 1.35s var(--ease-expo) forwards;
+}
+
+@keyframes drawMonogram {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.preloader-line-track {
+  position: relative;
+  width: 100%;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.preloader-line-fill {
+  position: absolute;
+  inset: 0;
+  background: var(--accent-signal);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+/* ==========================================================================
+   4. RETÍCULAS INDUSTRIALES, MÓDULO VIDEO BLUEPRINT DEL HERO Y SEPARADORES
+   ========================================================================== */
+.bg-tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+  background-size: 68px 68px;
+}
+
+.bg-obsidian-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 72px 72px;
+}
+
+.spin-slow {
+  animation: spinSlow 26s linear infinite;
+  will-change: transform;
+}
+
+@keyframes spinSlow {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Módulo Arquitectónico de Video en el Hero (Estética Blueprint Limpia) */
+.hero-3d-viewport {
+  perspective: 1200px;
+}
+
+.hero-video-module {
+  position: relative;
+  border-radius: 16px;
+  background-color: var(--bg-studio);
+  border: 1px solid var(--border-tech);
+  padding: 14px;
+  box-shadow: 0 22px 48px -22px rgba(17, 17, 17, 0.2);
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.16s ease-out, border-color 0.3s ease;
+}
+
+@media (min-width: 640px) {
+  .hero-video-module {
+    padding: 18px;
+  }
+}
+
+.hero-video-module:hover {
+  border-color: rgba(17, 17, 17, 0.45);
+}
+
+.hero-video-viewport {
+  position: relative;
+  border-radius: 10px;
+  border: 1px solid rgba(17, 17, 17, 0.28);
+  background-color: var(--bg-studio);
+  overflow: hidden;
+}
+
+.hero-video-element {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  transform: scale(1.06);
+  transition: transform 1.5s var(--ease-expo);
+}
+
+body.site-loaded .hero-video-element {
+  transform: scale(1);
+}
+
+/* Separadores gráficos vivos de telemetría */
+.signal-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 12px;
+}
+
+.signal-eq span {
+  width: 2px;
+  background-color: var(--accent-signal);
+  animation: eqBounce 1.2s ease-in-out infinite;
+}
+
+.signal-eq span:nth-child(1) { height: 40%; animation-delay: 0s; }
+.signal-eq span:nth-child(2) { height: 95%; animation-delay: 0.2s; }
+.signal-eq span:nth-child(3) { height: 55%; animation-delay: 0.4s; }
+.signal-eq span:nth-child(4) { height: 80%; animation-delay: 0.15s; }
+
+@keyframes eqBounce {
+  0%, 100% { transform: scaleY(0.45); }
+  50% { transform: scaleY(1); }
+}
+
+.telemetry-draw-path {
+  stroke-dasharray: 600;
+  stroke-dashoffset: 600;
+  transition: stroke-dashoffset 1.4s var(--ease-expo);
+}
+
+.is-visible .telemetry-draw-path {
+  stroke-dashoffset: 0;
+}
+
+/* Reveals de scroll */
+.reveal-mask {
+  overflow: hidden;
+  display: block;
+}
+
+.reveal-mask-inner {
+  display: block;
+  transform: translate3d(0, 105%, 0);
+  opacity: 0;
+  transition:
+    transform 0.9s var(--ease-expo),
+    opacity 0.7s ease;
+  will-change: transform, opacity;
+}
+
+.is-visible .reveal-mask-inner,
+.reveal-mask.is-visible .reveal-mask-inner {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.reveal-up {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    opacity 0.72s ease,
+    transform 0.85s var(--ease-expo);
+  will-change: transform, opacity;
+}
+
+.reveal-up.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   5. BOTONES CON FILL-SWEEP Y ENLACES EDITORIALES
+   ========================================================================== */
+.btn-sweep {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    color 0.35s var(--ease-expo),
+    border-color 0.35s var(--ease-expo),
+    transform 0.25s var(--ease-expo);
+  will-change: transform;
+}
+
+.btn-sweep::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.42s var(--ease-expo);
+}
+
+.btn-sweep:hover::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+.btn-sweep--carbon {
+  background-color: var(--ink-carbon);
+  color: #FFFFFF;
+  border: 1px solid var(--ink-carbon);
+}
+
+.btn-sweep--carbon::before {
+  background-color: var(--accent-signal);
+}
+
+.btn-sweep--carbon:hover {
+  border-color: var(--accent-signal);
+  color: #FFFFFF;
+}
+
+.btn-sweep--signal {
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+  border: 1px solid var(--accent-signal);
+}
+
+.btn-sweep--signal::before {
+  background-color: var(--ink-carbon);
+}
+
+.btn-sweep--signal:hover {
+  border-color: var(--ink-carbon);
+  color: #FFFFFF;
+}
+
+.btn-sweep--signal-dark {
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+  border: 1px solid var(--accent-signal);
+}
+
+.btn-sweep--signal-dark::before {
+  background-color: #FFFFFF;
+}
+
+.btn-sweep--signal-dark:hover {
+  border-color: #FFFFFF;
+  color: var(--ink-carbon);
+}
+
+.btn-sweep--outline {
+  background-color: transparent;
+  color: var(--ink-carbon);
+  border: 1px solid var(--ink-carbon);
+}
+
+.btn-sweep--outline::before {
+  background-color: var(--ink-carbon);
+}
+
+.btn-sweep--outline:hover {
+  color: #FFFFFF;
+}
+
+.btn-arrow {
+  transition: transform 0.32s var(--ease-expo);
+}
+
+.btn-sweep:hover .btn-arrow {
+  transform: translate3d(5px, 0, 0);
+}
+
+.nav-link {
+  position: relative;
+  padding-bottom: 2px;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 1.5px;
+  background-color: var(--accent-signal);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.35s var(--ease-expo);
+}
+
+.nav-link:hover::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+}
+
+/* ==========================================================================
+   6. MARQUEE INFINITO
+   ========================================================================== */
+.marquee-wrap {
+  overflow: hidden;
+  user-select: none;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marqueeScroll 30s linear infinite;
+  will-change: transform;
+}
+
+.marquee-wrap:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+@keyframes marqueeScroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+
+/* ==========================================================================
+   7. VISOR ESPECIALIZADO MULTI-ÁNGULO — ESCALA UNIFICADA & HOTSPOTS
+   ========================================================================== */
+.visor-giant-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(4.4rem, 16.5vw, 16rem);
+  line-height: 0.84;
+  letter-spacing: -0.055em;
+  color: rgba(17, 17, 17, 0.065);
+  pointer-events: none;
+  user-select: none;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+.visor-stage-frame {
+  position: relative;
+  perspective: 1300px;
+  background-color: var(--bg-studio);
+  border: 1px solid var(--border-tech);
+  border-radius: 14px;
+  touch-action: pan-y;
+  user-select: none;
+  overflow: hidden;
+}
+
+.visor-3d-rig {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.visor-floor-shadow {
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 11%;
+  height: 32px;
+  border-radius: 9999px;
+  background: radial-gradient(ellipse at center, rgba(17, 17, 17, 0.22) 0%, rgba(17, 17, 17, 0.06) 55%, transparent 78%);
+  filter: blur(8px);
+  pointer-events: none;
+  z-index: 4;
+  will-change: transform;
+}
+
+/* 4 vistas limpias sin máscara recortada extraña */
+.visor-frame-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  z-index: 6;
+  transform: scale(calc(var(--frame-scale, 1) * 0.985)) translate3d(var(--spin-offset, 0px), 0, 0);
+  transition:
+    opacity 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.36s var(--ease-expo);
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+.visor-frame-img.is-active {
+  opacity: 1;
+  transform: scale(var(--frame-scale, 1)) translate3d(0, 0, 0);
+}
+
+/* Hotspots Naranja Señal (#FF4500) + Micro-etiqueta flotante con conector SVG */
+.visor-hotspot {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  margin-left: -13px;
+  margin-top: -13px;
+  border-radius: 9999px;
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+  border: 2px solid var(--bg-gallery);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  z-index: 25;
+  box-shadow: 0 6px 16px rgba(255, 69, 0, 0.42);
+  transition: transform 0.25s var(--ease-expo), background-color 0.2s ease;
+}
+
+.visor-hotspot::before {
+  content: "";
+  position: absolute;
+  inset: -7px;
+  border-radius: 9999px;
+  border: 1.5px solid var(--accent-signal);
+  animation: hotspotSonar 2.1s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+.visor-hotspot:hover,
+.visor-hotspot.is-selected {
+  transform: scale(1.18);
+  background-color: var(--ink-carbon);
+}
+
+@keyframes hotspotSonar {
+  0% { transform: scale(0.78); opacity: 0.95; }
+  100% { transform: scale(1.68); opacity: 0; }
+}
+
+.visor-floating-tag {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 26;
+  background: rgba(17, 17, 17, 0.92);
+  backdrop-filter: blur(8px);
+  color: var(--bg-gallery);
+  border: 1px solid rgba(255, 69, 0, 0.7);
+  padding: 5px 10px;
+  pointer-events: none;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  animation: tagPopIn 0.26s var(--ease-expo) forwards;
+}
+
+@keyframes tagPopIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -44%) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+/* ==========================================================================
+   8. TARJETAS DEL CATÁLOGO EN GRIS ESTUDIO CON RELIEVE 3D TILT
+   ========================================================================== */
+.catalog-card-perspective {
+  perspective: 1000px;
+}
+
+.product-card {
+  position: relative;
+  background-color: var(--bg-studio);
+  border: 1px solid var(--border-tech);
+  transform-style: preserve-3d;
+  transition:
+    border-color 0.28s ease,
+    transform 0.22s ease-out,
+    box-shadow 0.35s var(--ease-expo);
+  will-change: transform;
+}
+
+.product-card:hover {
+  border-color: var(--ink-carbon);
+  box-shadow: 0 22px 42px -18px rgba(17, 17, 17, 0.24);
+}
+
+.product-card-glare {
+  position: absolute;
+  inset: 0;
+  z-index: 18;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    circle 230px at var(--glare-x, 50%) var(--glare-y, 35%),
+    rgba(255, 255, 255, 0.28),
+    transparent 72%
+  );
+  transition: opacity 0.28s ease;
+}
+
+.product-card:hover .product-card-glare {
+  opacity: 1;
+}
+
+/* Marcas de registro (+) */
+.reg-mark {
+  position: absolute;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1;
+  color: #70706B;
+  pointer-events: none;
+  z-index: 20;
+  transition: color 0.25s ease, transform 0.32s var(--ease-expo);
+}
+
+.reg-mark--tl { top: 7px; left: 8px; }
+.reg-mark--tr { top: 7px; right: 8px; }
+.reg-mark--bl { bottom: 7px; left: 8px; }
+.reg-mark--br { bottom: 7px; right: 8px; }
+
+.product-card:hover .reg-mark {
+  color: var(--accent-signal);
+}
+
+.product-card:hover .reg-mark--tl { transform: translate3d(-3px, -3px, 0) scale(1.18); }
+.product-card:hover .reg-mark--tr { transform: translate3d(3px, -3px, 0) scale(1.18); }
+.product-card:hover .reg-mark--bl { transform: translate3d(-3px, 3px, 0) scale(1.18); }
+.product-card:hover .reg-mark--br { transform: translate3d(3px, 3px, 0) scale(1.18); }
+
+.product-card-media {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  background-color: var(--bg-studio);
+  overflow: hidden;
+  border-bottom: 1px solid var(--border-tech);
+}
+
+.product-card-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.55s var(--ease-expo);
+  will-change: transform;
+}
+
+.product-card:hover .product-card-img {
+  transform: scale(1.065);
+}
+
+.drop-tab-badge {
+  display: inline-block;
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  padding: 3px 9px 3px 13px;
+  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+  transition: transform 0.3s var(--ease-expo), background-color 0.25s ease;
+}
+
+.product-card:hover .drop-tab-badge {
+  transform: translate3d(-2px, -2px, 0) scale(1.04);
+  background-color: var(--accent-signal-hover);
+}
+
+.card-hover-coords {
+  opacity: 0;
+  transform: translate3d(0, 4px, 0);
+  transition: opacity 0.3s ease, transform 0.35s var(--ease-expo);
+}
+
+.product-card:hover .card-hover-coords {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* ==========================================================================
+   9. SISTEMA BLUEPRINT COMPLETO EN QUICK-VIEW MODAL (INTACTO)
+   ========================================================================== */
+.blueprint-canvas {
+  position: relative;
+  background-color: var(--bg-studio);
+  padding: 18px;
+  user-select: none;
+  overflow: hidden;
+}
+
+@media (min-width: 640px) {
+  .blueprint-canvas {
+    padding: 24px;
+  }
+}
+
+.blueprint-inner-frame {
+  position: relative;
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  border: 1px solid rgba(17, 17, 17, 0.52);
+  background-color: var(--bg-studio);
+  overflow: hidden;
+}
+
+.bp-crop-tick {
+  position: absolute;
+  background-color: rgba(17, 17, 17, 0.55);
+  pointer-events: none;
+  z-index: 20;
+}
+
+.bp-crop-tick--top { top: 4px; left: 50%; width: 1px; height: 14px; }
+.bp-crop-tick--bottom { bottom: 4px; left: 50%; width: 1px; height: 14px; }
+.bp-crop-tick--left { left: 4px; top: 50%; width: 14px; height: 1px; }
+.bp-crop-tick--right { right: 4px; top: 50%; width: 14px; height: 1px; }
+
+.blueprint-overlay-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.blueprint-canvas.blueprint-muted .blueprint-overlay-layer {
+  opacity: 0;
+}
+
+.bp-leader-polyline {
+  fill: none;
+  stroke: #111111;
+  stroke-width: 1.05;
+  stroke-dasharray: 2.4 2.4;
+  opacity: 0.84;
+}
+
+.bp-anchor-dot {
+  fill: #111111;
+}
+
+.bp-anchor-ring {
+  fill: none;
+  stroke: var(--accent-signal);
+  stroke-width: 1;
+  opacity: 0.8;
+}
+
+.bp-tolerance-box-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.bp-orange-tab {
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  padding: 2px 8px 2px 14px;
+  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%);
+  margin-bottom: -1px;
+}
+
+.bp-tolerance-box {
+  border: 1px solid rgba(17, 17, 17, 0.75);
+  background-color: rgba(217, 217, 213, 0.88);
+  backdrop-filter: blur(3px);
+  padding: 5px 8px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 8.5px;
+  line-height: 1.38;
+  color: var(--ink-carbon);
+}
+
+/* ==========================================================================
+   10. MODAL QUICK-VIEW, CARRITO DRAWER Y ESTADOS DE TALLA
+   ========================================================================== */
+.modal-backdrop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+}
+
+.modal-backdrop.is-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.modal-panel {
+  transform: translate3d(0, 24px, 0) scale(0.98);
+  opacity: 0;
+  transition:
+    transform 0.45s var(--ease-expo),
+    opacity 0.35s ease;
+}
+
+.modal-backdrop.is-open .modal-panel {
+  transform: translate3d(0, 0, 0) scale(1);
+  opacity: 1;
+}
+
+.cart-drawer {
+  transform: translate3d(100%, 0, 0);
+  transition: transform 0.5s var(--ease-expo);
+  will-change: transform;
+}
+
+.cart-drawer.is-open {
+  transform: translate3d(0, 0, 0);
+}
+
+.size-pill {
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s var(--ease-expo);
+}
+
+.size-pill.is-selected {
+  background-color: var(--ink-carbon);
+  color: #FFFFFF;
+  border-color: var(--ink-carbon);
+}
+
+.size-pill--dark.is-selected {
+  background-color: var(--accent-signal);
+  color: #FFFFFF;
+  border-color: var(--accent-signal);
+}
+
+@keyframes shakeAlert {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  20% { transform: translate3d(-6px, 0, 0); }
+  40% { transform: translate3d(6px, 0, 0); }
+  60% { transform: translate3d(-4px, 0, 0); }
+  80% { transform: translate3d(4px, 0, 0); }
+}
+
+.shake-warning {
+  animation: shakeAlert 0.42s ease;
+  border-color: var(--accent-signal) !important;
+}
+
+@keyframes badgePop {
+  0% { transform: scale(1); }
+  45% { transform: scale(1.38); }
+  100% { transform: scale(1); }
+}
+
+.badge-pop {
+  animation: badgePop 0.35s var(--ease-expo);
+}

@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VÉRTICE STREETWEAR — Archivo Urbano &amp; Flagship Store | Acarigua-Araure</title>
+  <meta name="description" content="Flagship store y archivo curado de sneakers 100% verificados en Acarigua-Araure, Portuguesa, Venezuela. Nike, Air Jordan, Adidas Originals, New Balance, ASICS, Puma y Vans." />
+
+  <!-- Favicon SVG Geométrico VÉRTICE (#111111 + #FF4500) -->
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23E9E9E7' stroke-width='5.5' stroke-linecap='square'/%3E%3Cpath d='M24 16L32 32L40 16' fill='none' stroke='%23FF4500' stroke-width='4.5' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='51' r='3.2' fill='%23FF4500'/%3E%3C/svg%3E"
+  />
+
+  <!-- Google Fonts: Space Grotesk, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700&amp;family=Space+Grotesk:wght@400;500;600;700&amp;display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN con Paleta Gris Arquitectónica -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            gallery: '#E9E9E7',
+            concrete: '#E1E1DE',
+            studio: '#D9D9D5',
+            tech: '#C8C8C3',
+            carbon: '#111111',
+            graphite: '#4E4E56',
+            obsidian: '#0A0A0A',
+            signal: '#FF4500',
+            signalHover: '#E03D00'
+          },
+          fontFamily: {
+            display: ['"Space Grotesk"', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Estilos Flagship VÉRTICE -->
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="bg-gallery text-carbon font-sans antialiased selection:bg-signal selection:text-white">
+
+  <!-- Barra Superior de Progreso de Scroll (2px #FF4500) -->
+  <div id="scroll-progress" aria-hidden="true"></div>
+
+  <!-- Cursor Personalizado Animado (Desktop Fine Pointer) -->
+  <div id="cursor-dot" class="custom-cursor-dot" aria-hidden="true"></div>
+  <div id="cursor-ring" class="custom-cursor-ring" aria-hidden="true">
+    <span id="cursor-label"></span>
+  </div>
+
+  <!-- ========================================================================
+       PRELOADER DE CORTINA DIVIDIDA (#0A0A0A + MONOGRAMA SVG + CALIBRACIÓN)
+       ======================================================================== -->
+  <div id="preloader" role="status" aria-label="Cargando archivo VÉRTICE">
+    <div class="preloader-curtain preloader-curtain--top"></div>
+    <div class="preloader-curtain preloader-curtain--bottom"></div>
+
+    <div class="preloader-core px-4">
+      <div class="flex items-center justify-between text-[10px] font-mono tracking-[0.22em] text-neutral-500 mb-6 uppercase">
+        <span>VÉRTICE // ARCHIVE SYS</span>
+        <span>10.5562° N, 69.2135° W</span>
+      </div>
+
+      <div class="flex justify-center mb-6">
+        <svg class="preloader-monogram w-16 h-16" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 10H72V70H8V10Z" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
+          <path d="M20 22L40 58L60 22" stroke="#E9E9E7" stroke-width="2.4" stroke-linecap="square" />
+          <path d="M31 22L40 39L49 22" stroke="#FF4500" stroke-width="1.8" stroke-linecap="square" />
+          <path d="M4 40H12M68 40H76M40 4V12M40 68V76" stroke="#FF4500" stroke-width="1.2" />
+        </svg>
+      </div>
+
+      <div class="flex items-baseline justify-between mb-3">
+        <span class="font-display text-lg sm:text-xl font-semibold tracking-[0.26em] text-gallery uppercase">
+          VÉRTICE STREETWEAR
+        </span>
+        <span id="preloader-counter" class="font-display text-2xl sm:text-3xl font-bold text-signal tabular-nums">
+          00%
+        </span>
+      </div>
+
+      <div class="preloader-line-track">
+        <div id="preloader-bar" class="preloader-line-fill"></div>
+      </div>
+
+      <div class="flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-neutral-400 mt-3 uppercase">
+        <span>25 SILUETAS VERIFICADAS</span>
+        <span>ACARIGUA-ARAURE, VE</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       1. NAVBAR CÁPSULA FLOTANTE CURVEADA (ROUNDED-FULL + GLASSMORPHISM)
+       ======================================================================== -->
+  <header id="main-navbar" class="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <div class="navbar-capsule pointer-events-auto max-w-[1320px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- Isotipo SVG + Wordmark VÉRTICE integrados al Navbar -->
+      <a href="#inicio" class="group flex items-center gap-2.5 focus:outline-none pl-1" data-magnetic>
+        <svg class="w-7 h-7 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle cx="18" cy="18" r="16.5" stroke="#111111" stroke-opacity="0.22" stroke-width="1" />
+          <path d="M8.5 10L18 27.5L27.5 10" stroke="#111111" stroke-width="2.6" stroke-linecap="square" />
+          <path d="M13.5 10L18 18.5L22.5 10" stroke="#FF4500" stroke-width="2.2" stroke-linecap="square" />
+          <circle cx="18" cy="28" r="1.6" fill="#FF4500" />
+        </svg>
+        <div class="leading-none flex items-center gap-2">
+          <span class="font-display font-bold text-base sm:text-lg tracking-[0.2em] text-carbon">VÉRTICE</span>
+          <span class="hidden xl:inline-block px-2 py-0.5 rounded-full bg-studio/90 border border-tech font-mono text-[9px] tracking-[0.16em] text-graphite">
+            PORTUGUESA
+          </span>
+        </div>
+      </a>
+
+      <!-- Enlaces Centrales -->
+      <nav class="hidden lg:flex items-center gap-8 text-xs font-mono uppercase tracking-[0.17em] text-carbon" aria-label="Navegación principal">
+        <a href="#catalogo" class="nav-link">Catálogo <span class="text-graphite">[25]</span></a>
+        <a href="#visor-especializado" class="nav-link flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-signal animate-pulse"></span>
+          Visor Vomero 5
+        </a>
+        <a href="#drop-semanal" class="nav-link">Drop</a>
+        <a href="#boveda" class="nav-link">Bóveda</a>
+      </nav>
+
+      <!-- Acciones Derecha Curveadas -->
+      <div class="flex items-center gap-2">
+        <!-- Buscador Rápido Cápsula -->
+        <div class="hidden md:flex items-center rounded-full bg-concrete/85 border border-tech focus-within:border-carbon px-3.5 py-1.5 transition-colors">
+          <i data-lucide="search" class="w-3.5 h-3.5 text-graphite mr-2"></i>
+          <input
+            id="nav-quick-search"
+            type="search"
+            placeholder="Modelo o SKU..."
+            aria-label="Buscador rápido de calzado"
+            class="bg-transparent text-xs font-mono text-carbon placeholder:text-graphite/75 focus:outline-none w-32 xl:w-40"
+          />
+        </div>
+
+        <!-- Botón Buscador Móvil -->
+        <button
+          id="mobile-search-trigger"
+          type="button"
+          aria-label="Ir al buscador del catálogo"
+          class="md:hidden w-9 h-9 rounded-full border border-tech bg-concrete/85 flex items-center justify-center text-carbon hover:border-carbon transition-colors"
+        >
+          <i data-lucide="search" class="w-4 h-4"></i>
+        </button>
+
+        <!-- Botón Bolsa Curveado -->
+        <button
+          id="open-cart-btn"
+          type="button"
+          data-magnetic
+          aria-label="Abrir bolsa de compras"
+          class="relative h-9 sm:h-10 px-3.5 rounded-full bg-concrete/90 border border-tech hover:border-carbon flex items-center gap-2 text-xs font-mono uppercase tracking-[0.13em] transition-colors"
+        >
+          <i data-lucide="shopping-bag" class="w-3.5 h-3.5 text-carbon"></i>
+          <span class="hidden sm:inline">Bolsa</span>
+          <span
+            id="cart-count-badge"
+            class="min-w-[19px] h-[19px] px-1 rounded-full bg-signal text-white text-[10px] font-mono font-bold flex items-center justify-center leading-none"
+          >
+            0
+          </span>
+        </button>
+
+        <!-- CTA Directo Curveado -->
+        <a
+          href="#drop-semanal"
+          data-magnetic
+          class="hidden sm:inline-flex btn-sweep btn-sweep--carbon rounded-full h-10 px-4 text-[11px] font-mono uppercase tracking-[0.14em]"
+        >
+          <span>Drop #008</span>
+          <span class="btn-arrow">→</span>
+        </a>
+
+        <!-- Menú Móvil Toggle -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Abrir menú de navegación"
+          aria-expanded="false"
+          class="lg:hidden w-9 h-9 rounded-full border border-tech bg-concrete flex items-center justify-center text-carbon"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menú Desplegable Móvil Flotante -->
+    <div id="mobile-menu-panel" class="hidden lg:hidden pointer-events-auto max-w-[1320px] mx-auto mt-2 rounded-3xl border border-tech bg-gallery/95 backdrop-blur-xl shadow-xl px-4 py-4 space-y-3">
+      <div class="flex items-center rounded-full bg-concrete border border-tech px-3.5 py-2">
+        <i data-lucide="search" class="w-4 h-4 text-graphite mr-2"></i>
+        <input
+          id="mobile-nav-search"
+          type="search"
+          placeholder="Buscar silueta, marca o código..."
+          class="bg-transparent text-xs font-mono text-carbon placeholder:text-graphite focus:outline-none w-full"
+        />
+      </div>
+      <nav class="grid grid-cols-2 gap-2 text-xs font-mono uppercase tracking-[0.15em]">
+        <a href="#catalogo" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-concrete flex items-center justify-between">
+          <span>Catálogo</span><span class="text-graphite">25</span>
+        </a>
+        <a href="#visor-especializado" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-concrete flex items-center justify-between">
+          <span>Visor Vomero 5</span><span class="text-signal">●</span>
+        </a>
+        <a href="#drop-semanal" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-concrete flex items-center justify-between">
+          <span>Drop #008</span><span class="text-signal">LIVE</span>
+        </a>
+        <a href="#boveda" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-concrete flex items-center justify-between">
+          <span>La Bóveda</span><span>→</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="inicio">
+    <!-- ======================================================================
+         2. HERO CON VIDEO EN BUCLE (video-hero-vomero.mp4) Y ESTÉTICA BLUEPRINT
+         ====================================================================== -->
+    <section id="hero-section" class="relative min-h-[94vh] pt-24 sm:pt-28 pb-8 flex flex-col justify-between border-b border-tech bg-gallery bg-tech-grid overflow-hidden">
+      <!-- Telemetría Superior Viva -->
+      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-tech text-[10px] sm:text-[11px] font-mono uppercase tracking-[0.18em] text-graphite">
+          <div class="flex items-center gap-2.5">
+            <span class="signal-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
+            <span class="text-carbon font-semibold">SERIES 01 // ARCHIVE EDITION</span>
+          </div>
+          <div id="hero-live-coords" class="hidden md:block tabular-nums">
+            10.5562° N, 69.2135° W // ACARIGUA-ARAURE
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-1.5 h-1.5 rounded-full bg-signal animate-ping"></span>
+            <span class="text-carbon font-semibold">PORTUGUESA, VE</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Composición Principal: Titular Monumental + Módulo Video Blueprint -->
+      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center my-auto">
+        <!-- Columna Izquierda (5 cols): Titular Monumental VÉRTICE STREETWEAR + CTAs -->
+        <div class="lg:col-span-5 space-y-6 relative z-10">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-studio border border-tech text-[10px] font-mono uppercase tracking-[0.18em] text-carbon">
+            <span class="text-signal font-bold">●</span>
+            <span>FLAGSHIP ARCHIVE // ACARIGUA-ARAURE</span>
+          </div>
+
+          <h1 class="font-display font-bold text-5xl sm:text-6xl xl:text-[4.65rem] leading-[0.91] tracking-[-0.045em] text-carbon uppercase">
+            <span class="reveal-mask is-visible"><span class="reveal-mask-inner">VÉRTICE</span></span>
+            <span class="reveal-mask is-visible"><span class="reveal-mask-inner text-signal" style="transition-delay: 90ms;">STREETWEAR.</span></span>
+          </h1>
+
+          <!-- Micro-Etiquetas Técnicas (Sin párrafos largos) -->
+          <div class="flex flex-wrap gap-2 text-[10px] font-mono uppercase tracking-[0.15em]">
+            <span class="px-2.5 py-1 bg-concrete border border-tech text-carbon">25 SILUETAS REALES</span>
+            <span class="px-2.5 py-1 bg-concrete border border-tech text-carbon">100% VERIFICADO UV</span>
+            <span class="px-2.5 py-1 bg-concrete border border-tech text-carbon">DELIVERY &amp; ZOOM / MRW</span>
+          </div>
+
+          <!-- Doble CTA Animado con Barrido de Color -->
+          <div class="flex flex-wrap items-center gap-3 pt-1">
+            <a
+              href="#catalogo"
+              data-magnetic
+              class="btn-sweep btn-sweep--carbon rounded-full h-12 px-7 text-xs font-mono font-semibold uppercase tracking-[0.16em]"
+            >
+              <span>Catálogo [25]</span>
+              <span class="btn-arrow">→</span>
+            </a>
+            <a
+              href="#visor-especializado"
+              data-magnetic
+              class="btn-sweep btn-sweep--outline rounded-full h-12 px-6 text-xs font-mono font-semibold uppercase tracking-[0.16em] bg-concrete/60"
+            >
+              <span>Visor Vomero 5</span>
+              <span class="btn-arrow text-signal">↗</span>
+            </a>
+          </div>
+
+          <!-- Medidores Gráficos + Acceso Rápido a La Bóveda -->
+          <div class="grid grid-cols-3 gap-2.5 pt-5 border-t border-tech">
+            <div class="bg-concrete/80 border border-tech p-2.5">
+              <span class="block font-display text-2xl font-bold text-carbon leading-none">25</span>
+              <span class="block font-mono text-[9px] uppercase tracking-[0.15em] text-graphite mt-1">PARES REALES</span>
+            </div>
+            <div class="bg-concrete/80 border border-tech p-2.5">
+              <span class="block font-display text-2xl font-bold text-carbon leading-none">38–44</span>
+              <span class="block font-mono text-[9px] uppercase tracking-[0.15em] text-graphite mt-1">TALLAS EUR</span>
+            </div>
+            <a href="#boveda" class="group bg-concrete/80 border border-tech hover:border-carbon p-1.5 flex items-center gap-2 transition-colors">
+              <img src="Fotos/hero-streetwear.jpg" alt="Espacio Bóveda VÉRTICE" class="w-10 h-10 object-cover border border-tech shrink-0" />
+              <div class="leading-tight min-w-0">
+                <span class="block font-mono text-[8.5px] text-signal font-bold uppercase">LA BÓVEDA</span>
+                <span class="block font-mono text-[9px] text-carbon font-semibold truncate group-hover:text-signal">VER SEDE →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <!-- Columna Derecha (7 cols): Módulo Arquitectónico Blueprint con video-hero-vomero.mp4 -->
+        <div class="lg:col-span-7 hero-3d-viewport">
+          <div id="hero-3d-rig" class="hero-video-module">
+            <!-- Marcas de registro (+) en las 4 esquinas -->
+            <span class="reg-mark reg-mark--tl">+</span>
+            <span class="reg-mark reg-mark--tr">+</span>
+            <span class="reg-mark reg-mark--bl">+</span>
+            <span class="reg-mark reg-mark--br">+</span>
+
+            <!-- Barra Superior Blueprint del Módulo -->
+            <div class="flex items-center justify-between gap-2 pb-2.5 px-1 font-mono text-[9.5px] sm:text-[10.5px] uppercase tracking-[0.13em] text-carbon">
+              <div class="flex items-center gap-2">
+                <span class="w-1.5 h-1.5 rounded-full bg-signal animate-pulse"></span>
+                <span class="font-bold">VÉRTICE STREETWEAR // ARCHIVE</span>
+                <span class="hidden sm:inline text-graphite">— ITEM #020</span>
+              </div>
+              <span class="text-graphite">SERIES 01</span>
+            </div>
+
+            <!-- Viewport del Video en Bucle integrado en Gris Estudio (#D9D9D5) -->
+            <div class="hero-video-viewport aspect-[16/9]">
+              <video
+                src="Fotos/video-hero-vomero.mp4"
+                poster="Fotos/visor-01-side.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                class="hero-video-element"
+              ></video>
+
+              <!-- Overlay Blueprint Sutil sobre el Video -->
+              <div class="absolute inset-0 pointer-events-none">
+                <!-- Cruces de calibración SVG en esquina superior izquierda -->
+                <div class="absolute top-3 left-3.5 flex flex-col gap-2 text-carbon/75">
+                  <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+                    <path d="M8 1V15M1 8H15" stroke="currentColor" stroke-width="1" />
+                  </svg>
+                  <svg class="w-4 h-4" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1" />
+                    <circle cx="8" cy="8" r="1.3" fill="currentColor" />
+                    <path d="M8 1V15M1 8H15" stroke="currentColor" stroke-width="0.85" />
+                  </svg>
+                </div>
+
+                <!-- Sello Circular Giratorio SVG de Vértice Archive en esquina superior derecha -->
+                <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+                  <svg class="w-full h-full spin-slow" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(17,17,17,0.6)" stroke-width="1" />
+                    <circle cx="60" cy="60" r="37" fill="none" stroke="rgba(17,17,17,0.45)" stroke-width="0.9" />
+                    <defs>
+                      <path id="hero-seal-path" d="M 60, 60 m -45, 0 a 45,45 0 1,1 90,0 a 45,45 0 1,1 -90,0" />
+                    </defs>
+                    <text fill="#111111" font-family="JetBrains Mono, monospace" font-size="7.6" font-weight="700" letter-spacing="1.75">
+                      <textPath href="#hero-seal-path">VÉRTICE ARCHIVE • 100% VERIFIED • ACARIGUA-ARAURE •</textPath>
+                    </text>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center -rotate-6 font-mono leading-none">
+                    <span class="text-[8px] sm:text-[9px] font-bold text-carbon">100%</span>
+                    <span class="text-[6.5px] sm:text-[7.5px] font-bold text-carbon">VERIFIED</span>
+                  </div>
+                </div>
+
+                <!-- Coordenadas y Micro-Etiqueta Naranja #FF4500 Inferior -->
+                <div class="absolute bottom-2.5 left-3 right-3 sm:bottom-3.5 sm:left-3.5 sm:right-3.5 flex flex-wrap items-end justify-between gap-2">
+                  <div class="px-2.5 py-1 rounded bg-gallery/85 backdrop-blur-sm border border-carbon/20 font-mono text-[9px] sm:text-[10px] text-carbon tracking-[0.08em]">
+                    10.5562° N, 69.2135° W
+                  </div>
+
+                  <span class="drop-tab-badge shadow-sm">
+                    ARCHIVE LIVE // VOMERO 05
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Regla Técnica Inferior fuera del Viewport -->
+            <div class="pt-2.5 px-1 flex items-center justify-between font-mono text-[9px] text-graphite uppercase tracking-[0.12em]">
+              <div class="flex items-center gap-1.5">
+                <span>0</span>
+                <span class="inline-block w-14 sm:w-20 h-[5px] border-l border-r border-carbon/60 relative">
+                  <span class="absolute inset-x-0 top-1/2 h-[1px] bg-carbon/60"></span>
+                </span>
+                <span>28CM</span>
+              </div>
+              <span id="hero-angle-chip" class="text-carbon font-semibold tabular-nums">
+                NIKE ZOOM VOMERO 5 // CHROME
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Indicador Inferior Minimalista -->
+      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.2em] text-graphite">
+        <span>10.5562° N, 69.2135° W // ACARIGUA-ARAURE</span>
+        <a href="#visor-especializado" class="flex items-center gap-1.5 text-carbon hover:text-signal transition-colors">
+          <span>VISOR ESPECIALIZADO</span>
+          <i data-lucide="arrow-down" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         3. MARQUEE INFINITO + SEPARADOR DE TELEMETRÍA VIVO
+         ====================================================================== -->
+    <section aria-label="Marcas disponibles" class="bg-obsidian text-gallery py-3.5 marquee-wrap">
+      <div class="marquee-track font-display text-xs sm:text-sm font-semibold tracking-[0.28em] uppercase">
+        <div class="flex items-center shrink-0">
+          <span class="mx-6">NIKE</span><span class="text-signal">•</span>
+          <span class="mx-6">AIR JORDAN</span><span class="text-signal">•</span>
+          <span class="mx-6">ADIDAS ORIGINALS</span><span class="text-signal">•</span>
+          <span class="mx-6">NEW BALANCE</span><span class="text-signal">•</span>
+          <span class="mx-6">PUMA</span><span class="text-signal">•</span>
+          <span class="mx-6">ASICS</span><span class="text-signal">•</span>
+          <span class="mx-6">VANS</span><span class="text-signal">•</span>
+          <span class="mx-6">NIKE</span><span class="text-signal">•</span>
+          <span class="mx-6">AIR JORDAN</span><span class="text-signal">•</span>
+          <span class="mx-6">ADIDAS ORIGINALS</span><span class="text-signal">•</span>
+          <span class="mx-6">NEW BALANCE</span><span class="text-signal">•</span>
+          <span class="mx-6">PUMA</span><span class="text-signal">•</span>
+          <span class="mx-6">ASICS</span><span class="text-signal">•</span>
+          <span class="mx-6">VANS</span><span class="text-signal">•</span>
+        </div>
+        <div class="flex items-center shrink-0" aria-hidden="true">
+          <span class="mx-6">NIKE</span><span class="text-signal">•</span>
+          <span class="mx-6">AIR JORDAN</span><span class="text-signal">•</span>
+          <span class="mx-6">ADIDAS ORIGINALS</span><span class="text-signal">•</span>
+          <span class="mx-6">NEW BALANCE</span><span class="text-signal">•</span>
+          <span class="mx-6">PUMA</span><span class="text-signal">•</span>
+          <span class="mx-6">ASICS</span><span class="text-signal">•</span>
+          <span class="mx-6">VANS</span><span class="text-signal">•</span>
+          <span class="mx-6">NIKE</span><span class="text-signal">•</span>
+          <span class="mx-6">AIR JORDAN</span><span class="text-signal">•</span>
+          <span class="mx-6">ADIDAS ORIGINALS</span><span class="text-signal">•</span>
+          <span class="mx-6">NEW BALANCE</span><span class="text-signal">•</span>
+          <span class="mx-6">PUMA</span><span class="text-signal">•</span>
+          <span class="mx-6">ASICS</span><span class="text-signal">•</span>
+          <span class="mx-6">VANS</span><span class="text-signal">•</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Separador Gráfico Vivo #1 -->
+    <div class="bg-gallery border-b border-tech py-2.5 px-4 sm:px-8 reveal-up" aria-hidden="true">
+      <div class="max-w-[1440px] mx-auto flex items-center gap-4">
+        <span class="font-mono text-[9.5px] tracking-[0.2em] text-graphite shrink-0">SYS // MULTI-ANGLE</span>
+        <svg class="w-full h-3" viewBox="0 0 600 12" preserveAspectRatio="none" fill="none">
+          <path d="M0 6H180L192 2H260L272 10H340L352 6H600" stroke="#111111" stroke-opacity="0.35" stroke-width="1" class="telemetry-draw-path" />
+          <circle cx="192" cy="2" r="2" fill="#FF4500" />
+          <circle cx="272" cy="10" r="2" fill="#FF4500" />
+        </svg>
+        <span id="scroll-telemetry-pct" class="font-mono text-[9.5px] tracking-[0.18em] text-signal font-bold shrink-0 tabular-nums">00%</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         4. VISOR ESPECIALIZADO // NIKE ZOOM VOMERO 5 (INSPECCIÓN MULTI-ÁNGULO)
+         ====================================================================== -->
+    <section id="visor-especializado" class="relative bg-concrete border-b border-tech py-14 sm:py-20 overflow-hidden">
+      <!-- Título Monumental de Fondo con Parallax -->
+      <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center overflow-hidden pointer-events-none select-none z-0">
+        <div id="visor-parallax-word" class="visor-giant-word">VOMERO 5</div>
+      </div>
+
+      <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8">
+        <!-- Encabezado Limpio del Visor Especializado -->
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-7 reveal-up">
+          <div>
+            <div class="inline-flex items-center gap-2 font-mono text-[10.5px] font-bold uppercase tracking-[0.2em] text-signal mb-1.5">
+              <span>// INSPECCIÓN TÉCNICA MULTI-ÁNGULO</span>
+            </div>
+            <h2 class="font-display font-bold text-2xl sm:text-4xl tracking-[-0.03em] text-carbon uppercase">
+              VISOR ESPECIALIZADO <span class="text-graphite font-normal">//</span> ZOOM VOMERO 5
+            </h2>
+          </div>
+
+          <!-- Píldoras Compactas de Control -->
+          <div class="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.14em]">
+            <span class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-studio border border-tech text-carbon">
+              <span class="w-1.5 h-1.5 rounded-full bg-signal"></span>
+              4 ÁNGULOS DE ESTUDIO
+            </span>
+            <button
+              id="visor-blueprint-toggle"
+              type="button"
+              class="px-3.5 py-1.5 rounded-full bg-carbon text-white border border-carbon hover:bg-signal hover:border-signal transition-colors"
+            >
+              HUD: ON
+            </button>
+          </div>
+        </div>
+
+        <!-- Grid Principal: Escenario Multi-Ángulo (8 cols) + Dial Gráfico de Ángulos & Compra (4 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <!-- Escenario Interactivo Multi-Ángulo -->
+          <div class="lg:col-span-8 flex flex-col justify-between space-y-3 reveal-up">
+            <div
+              id="visor-drag-stage"
+              data-cursor="visor"
+              class="visor-stage-frame aspect-[16/10] sm:aspect-[16/9] relative cursor-grab active:cursor-grabbing"
+            >
+              <!-- Marcas de registro (+) -->
+              <span class="reg-mark reg-mark--tl">+</span>
+              <span class="reg-mark reg-mark--tr">+</span>
+              <span class="reg-mark reg-mark--bl">+</span>
+              <span class="reg-mark reg-mark--br">+</span>
+
+              <!-- HUD Superior Izquierdo & Sello Giratorio Derecho -->
+              <div id="visor-bp-overlay-top" class="absolute top-3.5 left-4 right-4 z-20 flex items-start justify-between pointer-events-none transition-opacity duration-300">
+                <div class="font-mono text-[10px] leading-tight text-carbon">
+                  <div class="font-bold tracking-[0.12em]">VÉRTICE // VISOR ESPECIALIZADO</div>
+                  <div class="text-graphite">NIKE ZOOM VOMERO 5 — HF1553-001</div>
+                  <div class="hidden sm:flex mt-2 flex-col gap-1.5 text-carbon/70">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+                      <path d="M8 1V15M1 8H15" stroke="currentColor" stroke-width="1" />
+                    </svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 16 16" fill="none">
+                      <circle cx="8" cy="8" r="4.5" stroke="currentColor" stroke-width="1" />
+                      <circle cx="8" cy="8" r="1.3" fill="currentColor" />
+                    </svg>
+                  </div>
+                </div>
+
+                <!-- Sello Circular Giratorio SVG -->
+                <div class="hidden sm:flex relative w-20 h-20 items-center justify-center ml-auto">
+                  <svg class="w-full h-full spin-slow" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="54" fill="none" stroke="rgba(17,17,17,0.55)" stroke-width="1" />
+                    <defs>
+                      <path id="visor-stamp-circle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                    </defs>
+                    <text fill="#111111" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="700" letter-spacing="1.8">
+                      <textPath href="#visor-stamp-circle">VÉRTICE ARCHIVE • 100% VERIFIED • ACARIGUA •</textPath>
+                    </text>
+                  </svg>
+                  <span class="absolute font-mono text-[8px] font-bold text-carbon -rotate-6">100%</span>
+                </div>
+              </div>
+
+              <!-- RIG MULTI-ÁNGULO CON INCLINACIÓN SUAVE Y 4 VISTAS REALES -->
+              <div id="visor-3d-rig" class="visor-3d-rig">
+                <div id="visor-floor-shadow" class="visor-floor-shadow"></div>
+
+                <img
+                  src="Fotos/visor-01-side.jpg"
+                  alt="Nike Zoom Vomero 5 — 01 / 04 Perfil"
+                  class="visor-frame-img is-active"
+                  style="--frame-scale: 1; filter: brightness(1.01) contrast(1.02);"
+                  data-frame-index="0"
+                />
+                <img
+                  src="Fotos/visor-02-front.jpg"
+                  alt="Nike Zoom Vomero 5 — 02 / 04 Frontal"
+                  class="visor-frame-img"
+                  style="--frame-scale: 1.14; filter: brightness(1.01) contrast(1.02);"
+                  data-frame-index="1"
+                />
+                <img
+                  src="Fotos/visor-03-rear.jpg"
+                  alt="Nike Zoom Vomero 5 — 03 / 04 Talón"
+                  class="visor-frame-img"
+                  style="--frame-scale: 1.12; filter: brightness(1.13) contrast(1.04);"
+                  data-frame-index="2"
+                />
+                <img
+                  src="Fotos/visor-04-top.jpg"
+                  alt="Nike Zoom Vomero 5 — 04 / 04 Cenital"
+                  class="visor-frame-img"
+                  style="--frame-scale: 1.03; filter: brightness(0.99) contrast(1.02);"
+                  data-frame-index="3"
+                />
+              </div>
+
+              <!-- Línea Conectora SVG + 4 Hotspots Técnicos (#FF4500) + Micro-Etiqueta Flotante -->
+              <svg
+                id="visor-connector-svg"
+                class="absolute inset-0 w-full h-full z-24 pointer-events-none"
+                viewBox="0 0 100 100"
+                preserveAspectRatio="none"
+              ></svg>
+              <div id="visor-hotspots-layer" class="absolute inset-0 z-25"></div>
+
+              <!-- Píldoras Inferiores Minimalistas en Escenario -->
+              <div id="visor-bp-overlay-bottom" class="absolute bottom-3 left-4 right-4 z-20 flex items-center justify-between gap-2 pointer-events-none transition-opacity duration-300">
+                <span id="visor-angle-name" class="px-3 py-1 rounded-full bg-gallery/90 backdrop-blur-sm border border-tech font-mono text-[9.5px] font-bold text-carbon uppercase tracking-[0.14em]">
+                  01 / 04 — PERFIL
+                </span>
+                <span class="px-3 py-1 rounded-full bg-gallery/90 backdrop-blur-sm border border-tech font-mono text-[9.5px] text-graphite uppercase tracking-[0.12em]">
+                  ⇄ DESLIZA ÁNGULOS
+                </span>
+              </div>
+            </div>
+
+            <!-- Barra Compacta de Ángulos (< 01/04 > + 4 Miniaturas) -->
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-studio border border-tech rounded-xl p-2.5">
+              <div class="sm:col-span-4 flex items-center justify-between sm:justify-start gap-2">
+                <button
+                  id="visor-prev-btn"
+                  type="button"
+                  aria-label="Vista anterior"
+                  class="w-9 h-9 rounded-full border border-tech bg-gallery hover:border-carbon hover:bg-carbon hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                </button>
+                <div class="px-3.5 py-1.5 rounded-full bg-gallery border border-tech font-mono text-xs font-semibold tracking-[0.16em] text-carbon min-w-[92px] text-center">
+                  <span id="visor-counter-text">01 / 04</span>
+                </div>
+                <button
+                  id="visor-next-btn"
+                  type="button"
+                  aria-label="Siguiente vista"
+                  class="w-9 h-9 rounded-full border border-tech bg-gallery hover:border-carbon hover:bg-carbon hover:text-white flex items-center justify-center transition-colors"
+                >
+                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="sm:col-span-8 grid grid-cols-4 gap-2" id="visor-thumbs-grid">
+                <button type="button" data-visor-thumb="0" class="visor-thumb relative aspect-[16/9] rounded-lg border border-carbon bg-gallery overflow-hidden">
+                  <img src="Fotos/visor-01-side.jpg" alt="01 / 04 — Perfil" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-gallery/90 px-1 rounded">PERFIL</span>
+                </button>
+                <button type="button" data-visor-thumb="1" class="visor-thumb relative aspect-[16/9] rounded-lg border border-tech hover:border-carbon bg-gallery overflow-hidden opacity-70 hover:opacity-100 transition">
+                  <img src="Fotos/visor-02-front.jpg" alt="02 / 04 — Frontal" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-gallery/90 px-1 rounded">FRONTAL</span>
+                </button>
+                <button type="button" data-visor-thumb="2" class="visor-thumb relative aspect-[16/9] rounded-lg border border-tech hover:border-carbon bg-gallery overflow-hidden opacity-70 hover:opacity-100 transition">
+                  <img src="Fotos/visor-03-rear.jpg" alt="03 / 04 — Talón" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-gallery/90 px-1 rounded">TALÓN</span>
+                </button>
+                <button type="button" data-visor-thumb="3" class="visor-thumb relative aspect-[16/9] rounded-lg border border-tech hover:border-carbon bg-gallery overflow-hidden opacity-70 hover:opacity-100 transition">
+                  <img src="Fotos/visor-04-top.jpg" alt="04 / 04 — Cenital" class="w-full h-full object-cover" />
+                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-gallery/90 px-1 rounded">CENITAL</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Columna Derecha (4 cols): Dial Gráfico de Ángulos (01/04 — PERFIL..CENITAL) + Compra Directa -->
+          <div class="lg:col-span-4 flex flex-col justify-between gap-4 reveal-up">
+            <!-- Dial Gráfico Multi-Ángulo -->
+            <div class="bg-studio border border-tech rounded-xl p-5 flex items-center justify-between gap-4 relative overflow-hidden">
+              <span class="reg-mark reg-mark--tl">+</span>
+              <span class="reg-mark reg-mark--tr">+</span>
+
+              <div class="space-y-1.5 min-w-0">
+                <span class="font-mono text-[9.5px] uppercase tracking-[0.18em] text-graphite block">DIAL DE ÁNGULOS</span>
+                <div id="visor-station-code" class="font-display font-bold text-3xl sm:text-4xl text-carbon tracking-tight tabular-nums">
+                  01 / 04
+                </div>
+                <div id="visor-station-label" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-gallery border border-tech font-mono text-[10px] text-signal font-bold uppercase tracking-[0.12em]">
+                  01 / 04 — PERFIL
+                </div>
+              </div>
+
+              <!-- Rueda SVG Gráfica de 4 Estaciones -->
+              <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center">
+                <svg class="w-full h-full" viewBox="0 0 120 120">
+                  <circle cx="60" cy="60" r="50" fill="none" stroke="#C8C8C3" stroke-width="1" />
+                  <circle cx="60" cy="60" r="44" fill="none" stroke="#111111" stroke-opacity="0.25" stroke-width="4" stroke-dasharray="2 7.6" />
+                  <!-- 4 nodos cardinales de vista -->
+                  <circle cx="60" cy="10" r="2.5" fill="#111111" />
+                  <circle cx="110" cy="60" r="2.5" fill="#111111" />
+                  <circle cx="60" cy="110" r="2.5" fill="#111111" />
+                  <circle cx="10" cy="60" r="2.5" fill="#111111" />
+                  <!-- Arco activo -->
+                  <circle
+                    id="visor-dial-arc"
+                    cx="60"
+                    cy="60"
+                    r="50"
+                    fill="none"
+                    stroke="#FF4500"
+                    stroke-width="2.5"
+                    stroke-dasharray="314.16"
+                    stroke-dashoffset="235.6"
+                    transform="rotate(-90 60 60)"
+                  />
+                  <!-- Aguja selectora -->
+                  <g id="visor-dial-needle" transform="rotate(0 60 60)">
+                    <line x1="60" y1="60" x2="60" y2="12" stroke="#FF4500" stroke-width="2" />
+                    <circle cx="60" cy="12" r="3.4" fill="#FF4500" />
+                    <circle cx="60" cy="60" r="4" fill="#111111" />
+                  </g>
+                </svg>
+              </div>
+            </div>
+
+            <!-- Panel Directo para Elegir Talla y Agregar al Carrito -->
+            <div class="bg-studio border border-tech rounded-xl p-5 flex-1 flex flex-col justify-between space-y-4 relative">
+              <div class="flex items-baseline justify-between border-b border-tech pb-3.5">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-graphite block">NIKE // ITEM #020</span>
+                  <h3 class="font-display font-bold text-xl text-carbon">Zoom Vomero 5</h3>
+                </div>
+                <div class="text-right">
+                  <span class="font-display font-bold text-2xl text-carbon">$185</span>
+                  <span class="font-mono text-[10px] text-graphite ml-0.5">USD</span>
+                </div>
+              </div>
+
+              <!-- Selector Directo de Talla EUR 38-44 -->
+              <div id="visor-size-box" class="space-y-2 p-2 -m-2 border border-transparent transition-colors">
+                <div class="flex items-center justify-between text-[10.5px] font-mono">
+                  <span class="uppercase tracking-[0.15em] text-carbon font-semibold">Talla EUR</span>
+                  <span id="visor-size-equiv" class="text-graphite">US 6–11</span>
+                </div>
+                <div id="visor-sizes-grid" class="grid grid-cols-7 gap-1.5"></div>
+                <p id="visor-size-alert" class="hidden text-[10.5px] font-mono text-signal">
+                  ↑ Elige talla EUR para continuar.
+                </p>
+              </div>
+
+              <div class="space-y-2 pt-1">
+                <button
+                  id="visor-add-cart-btn"
+                  type="button"
+                  data-magnetic
+                  class="w-full btn-sweep btn-sweep--carbon rounded-full h-11 text-xs font-mono font-semibold uppercase tracking-[0.15em]"
+                >
+                  <span>Agregar al Carrito</span>
+                  <span class="btn-arrow">→</span>
+                </button>
+                <button
+                  id="visor-open-blueprint-btn"
+                  type="button"
+                  class="w-full h-10 rounded-full border border-tech hover:border-carbon bg-gallery text-[10.5px] font-mono uppercase tracking-[0.14em] text-carbon transition-colors"
+                >
+                  Plano Blueprint [#020]
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Separador Gráfico Vivo #2 -->
+    <div class="bg-concrete border-b border-tech py-2.5 px-4 sm:px-8 reveal-up" aria-hidden="true">
+      <div class="max-w-[1440px] mx-auto flex items-center gap-4">
+        <span class="font-mono text-[9.5px] tracking-[0.2em] text-signal font-bold shrink-0">ARCHIVE // 001—025</span>
+        <svg class="w-full h-3" viewBox="0 0 600 12" preserveAspectRatio="none" fill="none">
+          <path d="M0 6H220L232 10H380L392 2H460L472 6H600" stroke="#111111" stroke-opacity="0.35" stroke-width="1" class="telemetry-draw-path" />
+          <rect x="229" y="8" width="4" height="4" fill="#FF4500" />
+          <rect x="390" y="0" width="4" height="4" fill="#111111" />
+        </svg>
+        <span class="font-mono text-[9.5px] tracking-[0.18em] text-graphite shrink-0">3D RELIEF GRID</span>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         5. CATÁLOGO DE LOS 25 PARES CON RELIEVE 3D EN GRIS ESTUDIO (#D9D9D5)
+         ====================================================================== -->
+    <section id="catalogo" class="py-16 sm:py-22 bg-gallery border-b border-tech">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-tech reveal-up">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-signal font-bold block mb-1">
+              // SERIES 01 • VERIFIED VAULT
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-[-0.035em] text-carbon uppercase">
+              Catálogo
+            </h2>
+          </div>
+          <div class="px-4 py-1.5 rounded-full bg-studio border border-tech font-mono text-xs uppercase tracking-[0.14em] text-carbon">
+            ACTIVOS: <strong id="catalog-count" class="text-signal">25</strong> / 25
+          </div>
+        </div>
+
+        <!-- Panel de Filtros Combinados + Buscador Instantáneo -->
+        <div class="py-5 border-b border-tech space-y-4 reveal-up">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+            <div class="lg:col-span-4 relative">
+              <i data-lucide="search" class="w-4 h-4 text-graphite absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input
+                id="catalog-search-input"
+                type="search"
+                placeholder="Buscar modelo, color, SKU (#001-#025)..."
+                aria-label="Buscar en el catálogo"
+                class="w-full h-10 pl-10 pr-9 rounded-full bg-concrete border border-tech focus:border-carbon text-xs font-mono text-carbon placeholder:text-graphite/75 focus:outline-none transition-colors"
+              />
+              <button
+                id="clear-search-btn"
+                type="button"
+                aria-label="Limpiar búsqueda"
+                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-graphite hover:text-carbon"
+              >
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <div class="lg:col-span-8 flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="brand-filters"></div>
+          </div>
+
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0" id="category-filters"></div>
+
+            <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5">
+              <div class="flex items-center gap-1" id="size-filters"></div>
+              <button
+                id="reset-filters-btn"
+                type="button"
+                class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full border border-signal text-signal hover:bg-signal hover:text-white font-mono text-[10px] uppercase tracking-[0.16em] transition-colors"
+              >
+                <i data-lucide="rotate-ccw" class="w-3 h-3"></i>
+                <span>Reset</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid 3D de los 25 Pares -->
+        <div
+          id="catalog-grid"
+          class="catalog-card-perspective mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6"
+        ></div>
+
+        <!-- Estado Vacío -->
+        <div id="catalog-empty-state" class="hidden py-16 text-center border border-dashed border-tech bg-concrete mt-9 px-4">
+          <p class="font-mono text-xs uppercase tracking-[0.2em] text-signal mb-2">// 0 COINCIDENCIAS</p>
+          <h3 class="font-display font-bold text-2xl text-carbon mb-4">Sin resultados con estos filtros</h3>
+          <button
+            id="empty-reset-btn"
+            type="button"
+            class="btn-sweep btn-sweep--carbon rounded-full h-11 px-6 text-xs font-mono uppercase tracking-[0.16em]"
+          >
+            <span>Restablecer 25 Pares</span>
+            <span class="btn-arrow">→</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         6. BLOQUE DE ALTO CONTRASTE — "DROP DE LA SEMANA" (#0A0A0A — INTACTO)
+         ====================================================================== -->
+    <section id="drop-semanal" class="relative bg-obsidian bg-obsidian-grid text-gallery py-20 sm:py-26 border-b border-neutral-800 overflow-hidden">
+      <div class="absolute -bottom-8 left-0 right-0 text-center pointer-events-none select-none overflow-hidden opacity-[0.04]">
+        <span class="font-display font-bold text-[18vw] leading-none tracking-tighter text-white whitespace-nowrap">
+          LOST &amp; FOUND 85
+        </span>
+      </div>
+
+      <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8">
+        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-9 border-b border-white/10 text-[11px] font-mono uppercase tracking-[0.2em] text-neutral-400 reveal-up">
+          <div class="flex items-center gap-2.5">
+            <span class="px-2.5 py-1 bg-signal text-white font-bold tracking-[0.16em]">DROP DE LA SEMANA</span>
+            <span>ITEM #008 // DZ5485-612</span>
+          </div>
+          <div>6 PARES EN BÓVEDA • ACARIGUA-ARAURE</div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+          <div class="lg:col-span-7 reveal-up">
+            <div class="relative p-2.5 sm:p-3.5 bg-neutral-950 border border-white/15">
+              <span class="reg-mark reg-mark--tl !text-neutral-500">+</span>
+              <span class="reg-mark reg-mark--tr !text-neutral-500">+</span>
+              <span class="reg-mark reg-mark--bl !text-neutral-500">+</span>
+              <span class="reg-mark reg-mark--br !text-neutral-500">+</span>
+
+              <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.16em] text-neutral-400 pb-2.5 px-1">
+                <span>ARCHIVE FILM // JORDAN 1 CHICAGO</span>
+                <span class="text-signal">● LIVE VAULT</span>
+              </div>
+
+              <div class="relative aspect-[16/9] bg-black overflow-hidden border border-white/10">
+                <video
+                  src="Fotos/video-drop-jordan.mp4"
+                  poster="Fotos/drop-banner-jordan.jpg"
+                  autoplay
+                  muted
+                  loop
+                  playsinline
+                  class="w-full h-full object-cover"
+                ></video>
+                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
+
+                <div class="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between">
+                  <span class="font-mono text-[10px] uppercase tracking-[0.18em] bg-obsidian/85 border border-white/15 px-3 py-1 text-neutral-200">
+                    1985 SPEC // VARSITY RED
+                  </span>
+                  <span class="drop-tab-badge">DROP // #008</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 space-y-6 reveal-up">
+            <div>
+              <span class="font-mono text-xs uppercase tracking-[0.22em] text-signal block mb-2">
+                AIR JORDAN // HIGH-TOP
+              </span>
+              <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-[-0.03em] text-white uppercase leading-[0.95]">
+                Air Jordan 1 High OG
+                <span class="block text-signal mt-1">Chicago Lost &amp; Found</span>
+              </h2>
+            </div>
+
+            <p class="text-xs sm:text-sm text-neutral-300 leading-relaxed">
+              Cuero craquelado de archivo, bloques <span class="text-white font-medium">Varsity Red</span> y entresuela Muslin 1985 verificada en bóveda.
+            </p>
+
+            <div class="bg-white/[0.04] border border-white/15 p-4">
+              <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-[0.18em] text-neutral-400 mb-3">
+                <span>CIERRE DE DROP</span>
+                <span class="text-signal">● ACTIVO</span>
+              </div>
+              <div class="grid grid-cols-4 gap-2 text-center">
+                <div class="bg-obsidian border border-white/10 py-2.5">
+                  <span id="cd-days" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">02</span>
+                  <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-400">Días</span>
+                </div>
+                <div class="bg-obsidian border border-white/10 py-2.5">
+                  <span id="cd-hours" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">14</span>
+                  <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-400">Horas</span>
+                </div>
+                <div class="bg-obsidian border border-white/10 py-2.5">
+                  <span id="cd-mins" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">38</span>
+                  <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-neutral-400">Min</span>
+                </div>
+                <div class="bg-obsidian border border-signal/50 py-2.5">
+                  <span id="cd-secs" class="block font-display text-2xl sm:text-3xl font-bold text-signal tabular-nums">45</span>
+                  <span class="font-mono text-[9px] uppercase tracking-[0.16em] text-signal">Seg</span>
+                </div>
+              </div>
+            </div>
+
+            <div id="drop-size-container" class="space-y-3 p-2.5 -m-2.5 border border-transparent transition-colors">
+              <div class="flex items-baseline justify-between">
+                <div>
+                  <span class="font-mono text-[11px] uppercase tracking-[0.16em] text-neutral-300">Talla EUR:</span>
+                  <span id="drop-size-equiv" class="font-mono text-[11px] text-signal ml-2">Selecciona</span>
+                </div>
+                <div class="text-right">
+                  <span class="font-display font-bold text-3xl text-signal">$245</span>
+                  <span class="font-mono text-xs text-neutral-400 ml-1">USD</span>
+                </div>
+              </div>
+
+              <div id="drop-sizes-list" class="flex flex-wrap items-center gap-2.5"></div>
+
+              <p id="drop-size-alert" class="hidden text-[11px] font-mono text-signal">
+                ↑ Elige tu talla circular EUR para reservar este Drop.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 pt-1">
+              <button
+                id="drop-add-cart-btn"
+                type="button"
+                data-magnetic
+                class="flex-1 btn-sweep btn-sweep--signal-dark rounded-full h-[52px] px-6 text-xs font-mono font-bold uppercase tracking-[0.16em]"
+              >
+                <span>Asegurar Par del Drop</span>
+                <span class="btn-arrow">→</span>
+              </button>
+              <button
+                id="drop-inspect-bp-btn"
+                type="button"
+                class="h-[52px] px-5 rounded-full border border-white/25 hover:border-white text-xs font-mono uppercase tracking-[0.15em] text-white transition-colors"
+              >
+                Blueprint
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         7. LA BÓVEDA, LOOKBOOK & ENVÍOS (INTACTO EN GRIS CONCRETO #E1E1DE)
+         ====================================================================== -->
+    <section id="boveda" class="py-16 sm:py-24 bg-concrete border-b border-tech">
+      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+        <div class="flex flex-wrap items-end justify-between gap-4 mb-10 reveal-up">
+          <div>
+            <span class="font-mono text-[10px] uppercase tracking-[0.22em] text-signal font-bold block mb-1">
+              // AUTENTICIDAD &amp; DESPACHO BLINDADO
+            </span>
+            <h2 class="font-display font-bold text-3xl sm:text-5xl tracking-[-0.035em] text-carbon uppercase">
+              Bóveda &amp; Cultura
+            </h2>
+          </div>
+          <div class="flex flex-wrap gap-2 font-mono text-[10px] uppercase tracking-[0.15em]">
+            <span class="px-3 py-1 rounded-full bg-studio border border-tech text-carbon">CONTROL UV 12 PUNTOS</span>
+            <span class="px-3 py-1 rounded-full bg-studio border border-tech text-carbon">ZOOM • MRW • DELIVERY</span>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <article class="lg:col-span-7 bg-studio border border-tech p-3 relative reveal-up">
+            <span class="reg-mark reg-mark--tl">+</span>
+            <span class="reg-mark reg-mark--tr">+</span>
+            <div class="aspect-[16/10] bg-obsidian overflow-hidden border border-tech relative mb-3">
+              <img
+                src="Fotos/about-vault.jpg"
+                alt="Inspección UV en La Bóveda VÉRTICE"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              />
+              <span class="absolute top-3 left-3 bg-obsidian/85 text-white px-2.5 py-1 font-mono text-[9.5px] tracking-[0.16em] uppercase">
+                01 // FORENSIC UV CHECK
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-3 px-1">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-carbon uppercase">
+                Inspección Óptica &amp; SKU
+              </h3>
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-signal font-bold">
+                CERO RÉPLICAS
+              </span>
+            </div>
+          </article>
+
+          <article class="lg:col-span-5 bg-studio border border-tech p-3 flex flex-col justify-between relative reveal-up">
+            <span class="reg-mark reg-mark--tl">+</span>
+            <span class="reg-mark reg-mark--tr">+</span>
+            <div class="aspect-[16/10] lg:aspect-auto lg:flex-1 min-h-[240px] bg-obsidian overflow-hidden border border-tech relative mb-3">
+              <video
+                src="Fotos/video-street-lookbook.mp4"
+                poster="Fotos/lookbook-urban.jpg"
+                autoplay
+                muted
+                loop
+                playsinline
+                class="w-full h-full object-cover"
+              ></video>
+              <span class="absolute top-3 left-3 bg-signal text-white px-2.5 py-1 font-mono text-[9.5px] font-bold tracking-[0.16em] uppercase">
+                02 // STREET MOTION
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-3 px-1">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-carbon uppercase">
+                Rotación en Asfalto
+              </h3>
+              <span class="font-mono text-[10px] uppercase tracking-[0.15em] text-graphite">
+                60FPS LOOP
+              </span>
+            </div>
+          </article>
+
+          <article class="lg:col-span-5 bg-studio border border-tech p-3 relative reveal-up">
+            <span class="reg-mark reg-mark--bl">+</span>
+            <span class="reg-mark reg-mark--br">+</span>
+            <div class="aspect-[16/10] bg-gallery overflow-hidden border border-tech relative mb-3">
+              <img
+                src="Fotos/lookbook-urban.jpg"
+                alt="Lookbook Urbano VÉRTICE"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              />
+              <span class="absolute bottom-3 left-3 bg-obsidian/85 text-white px-2.5 py-1 font-mono text-[9.5px] tracking-[0.16em] uppercase">
+                03 // ACARIGUA — ARAURE
+              </span>
+            </div>
+            <div class="flex items-center justify-between gap-3 px-1">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-carbon uppercase">
+                Delivery Express Hoy
+              </h3>
+              <span class="font-mono text-[10px] uppercase tracking-[0.15em] text-graphite">
+                PORTUGUESA
+              </span>
+            </div>
+          </article>
+
+          <article class="lg:col-span-7 bg-studio border border-tech p-3 relative reveal-up">
+            <span class="reg-mark reg-mark--bl">+</span>
+            <span class="reg-mark reg-mark--br">+</span>
+            <div class="aspect-[16/10] bg-gallery overflow-hidden border border-tech relative mb-3">
+              <img
+                src="Fotos/packaging-delivery.jpg"
+                alt="Empaque Collector Box VÉRTICE"
+                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
+              />
+              <span class="absolute top-3 right-3 drop-tab-badge">
+                04 // COLLECTOR BOX
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+              <h3 class="font-display font-bold text-lg sm:text-xl text-carbon uppercase">
+                Doble Caja Blindada Zoom / MRW
+              </h3>
+              <a href="#catalogo" class="font-mono text-xs font-bold uppercase tracking-[0.15em] text-carbon hover:text-signal transition-colors">
+                Elegir Par →
+              </a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ========================================================================
+       9. FOOTER MINIMALISTA (#0A0A0A — INTACTO)
+       ======================================================================== -->
+  <footer class="bg-obsidian text-gallery pt-16 sm:pt-20 pb-8 border-t border-neutral-800 overflow-hidden">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-14 border-b border-white/10">
+        <div class="lg:col-span-4 space-y-4">
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-signal text-white flex items-center justify-center font-display font-bold">
+              V
+            </div>
+            <span class="font-display font-bold text-xl tracking-[0.2em]">VÉRTICE</span>
+          </div>
+          <p class="text-sm text-neutral-400 leading-relaxed max-w-sm">
+            Archivo especializado en calzado urbano 100% verificado desde Acarigua-Araure hacia toda Venezuela.
+          </p>
+          <div class="font-mono text-[11px] text-neutral-400 tracking-[0.14em] pt-1">
+            10.5562° N, 69.2135° W // PORTUGUESA, VE
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 space-y-3">
+          <h4 class="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">Explorar</h4>
+          <ul class="space-y-2 text-sm text-neutral-200">
+            <li><a href="#inicio" class="hover:text-signal transition-colors">Portada</a></li>
+            <li><a href="#visor-especializado" class="hover:text-signal transition-colors">Visor Vomero 5</a></li>
+            <li><a href="#catalogo" class="hover:text-signal transition-colors">Catálogo (25)</a></li>
+            <li><a href="#drop-semanal" class="hover:text-signal transition-colors">Drop Semanal</a></li>
+            <li><a href="#boveda" class="hover:text-signal transition-colors">La Bóveda</a></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h4 class="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">Colecciones</h4>
+          <ul class="space-y-2 text-sm text-neutral-200">
+            <li><button type="button" data-footer-cat="Terrace & Low-Profile" class="hover:text-signal transition-colors text-left">Terrace &amp; Low-Profile</button></li>
+            <li><button type="button" data-footer-cat="Court & High-Top" class="hover:text-signal transition-colors text-left">Court &amp; High-Top</button></li>
+            <li><button type="button" data-footer-cat="Techwear & Y2K" class="hover:text-signal transition-colors text-left">Techwear &amp; Y2K</button></li>
+            <li><button type="button" data-footer-cat="Skate & Chunky" class="hover:text-signal transition-colors text-left">Skate &amp; Chunky</button></li>
+          </ul>
+        </div>
+
+        <div class="lg:col-span-3 space-y-3">
+          <h4 class="font-mono text-[11px] uppercase tracking-[0.2em] text-neutral-400">Sede &amp; Atención</h4>
+          <p class="text-sm text-neutral-200 leading-relaxed">
+            Acarigua - Araure, Portuguesa, Venezuela.<br />
+            <span class="text-neutral-400">Lun — Sáb: 10:00 AM a 07:30 PM</span>
+          </p>
+          <div class="pt-2 flex flex-wrap gap-2 text-xs font-mono">
+            <a
+              id="footer-wa-link"
+              href="https://wa.me/584125550199"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="px-3 py-1.5 rounded-full border border-white/20 hover:border-signal hover:text-signal transition-colors"
+            >
+              WHATSAPP ↗
+            </a>
+            <a
+              href="#catalogo"
+              class="px-3 py-1.5 rounded-full border border-white/20 hover:border-white transition-colors"
+            >
+              @VERTICE.STREETWEAR
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <div class="pt-8 pb-6 border-b border-white/10 select-none overflow-hidden">
+        <div class="font-display font-bold text-[10.2vw] xl:text-[8.6rem] leading-[0.88] tracking-[-0.045em] text-white/95 uppercase text-center whitespace-nowrap">
+          VÉRTICE STREETWEAR
+        </div>
+      </div>
+
+      <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] font-mono text-neutral-500 uppercase tracking-[0.15em]">
+        <span>© 2026 VÉRTICE STREETWEAR — TODOS LOS DERECHOS RESERVADOS</span>
+        <span>ACARIGUA-ARAURE • ENVÍOS ZOOM / MRW A TODA VENEZUELA</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Botón Flotante Discreto de Concierge WhatsApp -->
+  <a
+    id="floating-wa-btn"
+    href="https://wa.me/584125550199"
+    target="_blank"
+    rel="noopener noreferrer"
+    aria-label="Atención directa por WhatsApp"
+    class="fixed bottom-5 right-5 z-40 h-11 px-4 rounded-full bg-obsidian text-white border border-white/20 hover:border-signal hover:bg-signal shadow-lg flex items-center gap-2.5 text-[11px] font-mono uppercase tracking-[0.15em] transition-all duration-300"
+  >
+    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+    <span class="hidden sm:inline">Concierge WhatsApp</span>
+    <i data-lucide="message-circle" class="w-4 h-4 sm:hidden"></i>
+  </a>
+
+  <!-- ========================================================================
+       QUICK-VIEW MODAL CON SISTEMA BLUEPRINT COMPLETO (INTACTO)
+       ======================================================================== -->
+  <div
+    id="quickview-modal"
+    class="modal-backdrop fixed inset-0 z-[90] bg-obsidian/75 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="qv-product-title"
+  >
+    <div class="modal-panel relative w-full max-w-[1160px] bg-gallery border border-carbon shadow-2xl my-auto max-h-[95vh] overflow-y-auto">
+      <div class="sticky top-0 z-30 bg-gallery/95 backdrop-blur-md border-b border-tech px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 font-mono text-[11px] uppercase tracking-[0.16em]">
+          <span class="w-2 h-2 bg-signal"></span>
+          <span id="qv-top-code" class="font-bold text-carbon">ARCHIVE // ITEM #001</span>
+          <span class="hidden sm:inline text-graphite">// PLANO BLUEPRINT &amp; TALLA</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button
+            id="qv-toggle-blueprint"
+            type="button"
+            class="px-3 py-1 rounded-full bg-carbon text-white hover:bg-signal font-mono text-[10px] uppercase tracking-[0.14em] transition-colors"
+          >
+            Plano Blueprint: ON
+          </button>
+          <button
+            id="qv-close-btn"
+            type="button"
+            aria-label="Cerrar vista rápida"
+            class="w-8 h-8 rounded-full border border-tech bg-concrete hover:border-carbon hover:bg-carbon hover:text-white flex items-center justify-center transition-colors"
+          >
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12">
+        <!-- Columna Izquierda: Lienzo Blueprint Exacto ref-06 -->
+        <div class="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-tech bg-studio flex flex-col justify-center">
+          <div id="qv-blueprint-canvas" class="blueprint-canvas">
+            <span class="bp-crop-tick bp-crop-tick--top"></span>
+            <span class="bp-crop-tick bp-crop-tick--bottom"></span>
+            <span class="bp-crop-tick bp-crop-tick--left"></span>
+            <span class="bp-crop-tick bp-crop-tick--right"></span>
+
+            <div class="blueprint-inner-frame">
+              <img
+                id="qv-shoe-image"
+                src="Fotos/shoe-23.jpeg"
+                alt="Vista técnica del calzado"
+                class="w-full h-full object-cover"
+              />
+
+              <div class="blueprint-overlay-layer">
+                <div class="absolute top-3 left-3.5 sm:top-4 sm:left-4 font-mono text-carbon leading-snug">
+                  <div class="text-[10px] sm:text-xs font-bold tracking-[0.08em]">
+                    VÉRTICE STREETWEAR // ARCHIVE
+                  </div>
+                  <div id="qv-bp-series" class="text-[9.5px] sm:text-[11px] text-carbon/80 tracking-[0.08em]">
+                    SERIES 01 // ITEM #023
+                  </div>
+                  <div class="mt-2.5 flex flex-col gap-2 text-carbon/75">
+                    <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none">
+                      <path d="M9 1V17M1 9H17" stroke="currentColor" stroke-width="1" />
+                    </svg>
+                    <svg class="w-4 h-4" viewBox="0 0 18 18" fill="none">
+                      <circle cx="9" cy="9" r="5" stroke="currentColor" stroke-width="1" />
+                      <circle cx="9" cy="9" r="1.5" fill="currentColor" />
+                      <path d="M9 1V17M1 9H17" stroke="currentColor" stroke-width="0.9" />
+                    </svg>
+                  </div>
+                </div>
+
+                <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-20 h-20 sm:w-28 sm:h-28 flex items-center justify-center">
+                  <svg class="w-full h-full spin-slow" viewBox="0 0 130 130">
+                    <circle cx="65" cy="65" r="59" fill="none" stroke="rgba(17,17,17,0.75)" stroke-width="1.1" />
+                    <circle cx="65" cy="65" r="42" fill="none" stroke="rgba(17,17,17,0.65)" stroke-width="1" />
+                    <defs>
+                      <path id="qv-stamp-circle" d="M 65, 65 m -49, 0 a 49,49 0 1,1 98,0 a 49,49 0 1,1 -98,0" />
+                    </defs>
+                    <text fill="#111111" font-family="JetBrains Mono, monospace" font-size="8.2" font-weight="700" letter-spacing="1.7">
+                      <textPath href="#qv-stamp-circle">VÉRTICE ARCHIVE ★ 100% VERIFIED • ACARIGUA-ARAURE •</textPath>
+                    </text>
+                  </svg>
+                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center -rotate-6 font-mono leading-tight">
+                    <span class="text-[8px] sm:text-[10px] font-bold text-carbon">100%</span>
+                    <span class="text-[6.5px] sm:text-[8px] font-bold text-carbon">VERIFIED</span>
+                    <span class="text-[6px] sm:text-[7.5px] font-bold text-carbon">AUTHENTIC</span>
+                    <svg class="w-8 sm:w-11 h-2 mt-0.5" viewBox="0 0 44 8" fill="#111111">
+                      <rect x="1" y="0" width="1.5" height="7" />
+                      <rect x="4" y="0" width="0.8" height="7" />
+                      <rect x="6.5" y="0" width="2" height="7" />
+                      <rect x="10" y="0" width="1" height="7" />
+                      <rect x="12.5" y="0" width="1.8" height="7" />
+                      <rect x="16" y="0" width="0.8" height="7" />
+                      <rect x="18.5" y="0" width="2.2" height="7" />
+                      <rect x="22.5" y="0" width="1" height="7" />
+                      <rect x="25" y="0" width="1.6" height="7" />
+                      <rect x="28" y="0" width="0.9" height="7" />
+                      <rect x="30.5" y="0" width="2" height="7" />
+                      <rect x="34" y="0" width="1.2" height="7" />
+                      <rect x="37" y="0" width="1.8" height="7" />
+                      <rect x="40.5" y="0" width="1" height="7" />
+                    </svg>
+                  </div>
+                </div>
+
+                <svg
+                  id="qv-annotations-svg"
+                  class="hidden sm:block absolute inset-0 w-full h-full"
+                  viewBox="0 0 600 600"
+                  preserveAspectRatio="xMidYMid meet"
+                ></svg>
+
+                <div class="absolute bottom-2.5 left-3 right-3 sm:bottom-3.5 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
+                  <div class="bg-studio/85 backdrop-blur-[2px] px-2 py-1.5 font-mono text-[7.5px] sm:text-[9px] leading-[1.38] text-carbon uppercase max-w-[62%]">
+                    <div class="grid grid-cols-[56px_1fr] sm:grid-cols-[66px_1fr] gap-x-1.5">
+                      <span class="font-bold">MODEL:</span><span id="qv-spec-model" class="truncate">PUMA SPEEDCAT OG</span>
+                      <span class="font-bold">SKU:</span><span id="qv-spec-sku" class="truncate">VRT-SC-023</span>
+                      <span class="font-bold">MATERIAL:</span><span id="qv-spec-material" class="truncate">PREMIUM SUEDE</span>
+                      <span class="font-bold">OUTSOLE:</span><span id="qv-spec-outsole" class="truncate">RACING RUBBER</span>
+                      <span class="hidden sm:inline font-bold">ORIGIN:</span><span id="qv-spec-origin" class="hidden sm:inline truncate">1999</span>
+                      <span class="font-bold">STATUS:</span><span id="qv-spec-status" class="truncate">100% VERIFIED</span>
+                    </div>
+                  </div>
+
+                  <div class="bp-tolerance-box-wrap shrink-0">
+                    <div id="qv-bp-drop-tab" class="bp-orange-tab">DROP // #023</div>
+                    <div class="bp-tolerance-box">
+                      <div class="font-semibold">[ EUR 38 - 44 // US 6 - 11 ]</div>
+                      <div class="hidden sm:block">±0.0mm FACTORY TOLERANCE</div>
+                      <div>TRUE TO SIZE // ARCHIVE</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="mt-2 flex items-center justify-between font-mono text-[8.5px] sm:text-[9.5px] text-carbon/85 px-0.5">
+              <div class="flex items-center gap-1.5">
+                <span>0</span>
+                <span class="inline-block w-16 sm:w-24 h-[5px] border-l border-r border-carbon/75 relative">
+                  <span class="absolute inset-x-0 top-1/2 h-[1px] bg-carbon/75"></span>
+                </span>
+                <span>28cm</span>
+              </div>
+              <div class="tracking-[0.06em]">
+                10.5562° N, 69.2135° W // ACARIGUA-ARAURE
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Columna Derecha: Ficha + Selector Obligatorio de Talla -->
+        <div class="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between space-y-6 bg-gallery">
+          <div class="space-y-5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="qv-brand-cat" class="px-2.5 py-1 bg-studio border border-tech font-mono text-[10px] uppercase tracking-[0.16em] text-carbon">
+                PUMA // TERRACE &amp; LOW-PROFILE
+              </span>
+              <span class="font-mono text-[10px] uppercase tracking-[0.16em] text-emerald-800 font-semibold">
+                ● EN BÓVEDA
+              </span>
+            </div>
+
+            <div class="border-b border-tech pb-4">
+              <h2 id="qv-product-title" class="font-display font-bold text-2xl sm:text-3xl text-carbon tracking-tight">
+                Puma Speedcat OG
+              </h2>
+              <p id="qv-product-colorway" class="font-mono text-xs text-graphite mt-1">
+                Puma Black / White
+              </p>
+              <div class="mt-3 flex items-baseline gap-1.5">
+                <span id="qv-product-price" class="font-display font-bold text-3xl text-carbon">$135</span>
+                <span class="font-mono text-xs text-graphite">USD</span>
+              </div>
+            </div>
+
+            <p id="qv-product-desc" class="text-xs sm:text-sm text-graphite leading-relaxed"></p>
+
+            <div id="qv-mobile-specs" class="sm:hidden bg-concrete border border-tech p-3 space-y-1.5 font-mono text-[10px]"></div>
+
+            <div id="qv-size-wrapper" class="space-y-3 p-3 -mx-3 border border-transparent transition-colors bg-concrete/80">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-xs font-semibold uppercase tracking-[0.15em] text-carbon">
+                  Seleccionar Talla <span class="text-signal">*</span>
+                </span>
+                <span id="qv-size-conversion" class="font-mono text-[11px] text-graphite">
+                  Elige EUR (38–44)
+                </span>
+              </div>
+
+              <div id="qv-sizes-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
+
+              <p id="qv-size-error" class="hidden text-[11px] font-mono text-signal font-medium">
+                ↑ Por favor selecciona una talla disponible para continuar.
+              </p>
+            </div>
+          </div>
+
+          <div class="space-y-3 pt-2 border-t border-tech">
+            <button
+              id="qv-add-to-cart-btn"
+              type="button"
+              class="w-full btn-sweep btn-sweep--carbon rounded-full h-[52px] px-6 text-xs font-mono font-semibold uppercase tracking-[0.16em]"
+            >
+              <span>Añadir Par a la Bolsa</span>
+              <span class="btn-arrow">→</span>
+            </button>
+
+            <button
+              id="qv-direct-wa-btn"
+              type="button"
+              class="w-full btn-sweep btn-sweep--outline rounded-full h-11 px-5 text-[11px] font-mono font-semibold uppercase tracking-[0.15em]"
+            >
+              <span>Pedir Este Par Directo por WhatsApp</span>
+              <span class="btn-arrow">↗</span>
+            </button>
+
+            <div class="grid grid-cols-2 gap-2 pt-2 text-[10px] font-mono text-graphite uppercase">
+              <div class="flex items-center gap-1.5">
+                <i data-lucide="shield-check" class="w-3.5 h-3.5 text-signal shrink-0"></i>
+                <span>100% Verificado</span>
+              </div>
+              <div class="flex items-center gap-1.5 justify-end">
+                <i data-lucide="package-check" class="w-3.5 h-3.5 text-signal shrink-0"></i>
+                <span>Delivery &amp; Zoom/MRW</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       8. CARRITO LATERAL MINIMALISTA & CHECKOUT POR WHATSAPP (INTACTO)
+       ======================================================================== -->
+  <div
+    id="cart-backdrop"
+    class="modal-backdrop fixed inset-0 z-[95] bg-obsidian/60 backdrop-blur-sm"
+    aria-hidden="true"
+  ></div>
+
+  <aside
+    id="cart-drawer"
+    class="cart-drawer fixed top-0 right-0 bottom-0 z-[100] w-full max-w-md bg-gallery border-l border-carbon shadow-2xl flex flex-col"
+    aria-label="Bolsa de compras VÉRTICE"
+  >
+    <div class="px-5 py-4 border-b border-tech bg-concrete flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-2 h-2 bg-signal"></span>
+        <h2 class="font-display font-bold text-base uppercase tracking-[0.14em] text-carbon">
+          Bolsa de Archivo
+        </h2>
+        <span id="drawer-count-tag" class="font-mono text-xs text-graphite">[0]</span>
+      </div>
+      <button
+        id="close-cart-btn"
+        type="button"
+        aria-label="Cerrar bolsa"
+        class="w-8 h-8 rounded-full border border-tech bg-gallery hover:border-carbon hover:bg-carbon hover:text-white flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+    </div>
+
+    <div id="cart-items-container" class="flex-1 overflow-y-auto p-5 space-y-3.5"></div>
+
+    <div id="cart-footer" class="border-t border-tech bg-concrete p-5 space-y-4">
+      <div class="space-y-2">
+        <span class="block font-mono text-[10px] font-semibold uppercase tracking-[0.18em] text-graphite">
+          Modalidad de Entrega:
+        </span>
+        <div class="grid grid-cols-1 gap-2" id="shipping-options-group">
+          <label class="flex items-start gap-2.5 p-2.5 border border-carbon bg-studio cursor-pointer text-xs">
+            <input type="radio" name="vertice-shipping" value="Delivery Express Acarigua-Araure" checked class="mt-0.5 accent-[#FF4500]" />
+            <span class="leading-tight">
+              <strong class="block font-mono text-[11px] uppercase text-carbon">Delivery Acarigua-Araure</strong>
+              <span class="text-[11px] text-graphite">Entrega express hoy mismo • Gratis</span>
+            </span>
+          </label>
+          <label class="flex items-start gap-2.5 p-2.5 border border-tech hover:border-carbon bg-gallery cursor-pointer text-xs transition-colors">
+            <input type="radio" name="vertice-shipping" value="Envío Nacional Asegurado (Zoom / MRW)" class="mt-0.5 accent-[#FF4500]" />
+            <span class="leading-tight">
+              <strong class="block font-mono text-[11px] uppercase text-carbon">Envío Nacional Zoom / MRW</strong>
+              <span class="text-[11px] text-graphite">Collector Box doble blindaje • Toda Venezuela</span>
+            </span>
+          </label>
+        </div>
+      </div>
+
+      <div>
+        <input
+          id="cart-customer-note"
+          type="text"
+          placeholder="Tu nombre o ciudad destino (opcional)..."
+          class="w-full h-9 px-3.5 rounded-full bg-gallery border border-tech focus:border-carbon text-xs font-mono text-carbon placeholder:text-graphite/70 focus:outline-none"
+        />
+      </div>
+
+      <div class="pt-2 border-t border-tech flex items-baseline justify-between">
+        <div>
+          <span class="font-mono text-xs uppercase tracking-[0.16em] text-graphite">Total Verificado</span>
+          <span class="block font-mono text-[10px] text-graphite">autenticidad 100% garantizada</span>
+        </div>
+        <div class="text-right">
+          <span id="cart-total-usd" class="font-display font-bold text-2xl text-carbon">$0</span>
+          <span class="font-mono text-xs text-graphite ml-0.5">USD</span>
+        </div>
+      </div>
+
+      <button
+        id="checkout-whatsapp-btn"
+        type="button"
+        class="w-full btn-sweep btn-sweep--signal rounded-full h-[52px] px-6 text-xs font-mono font-bold uppercase tracking-[0.16em]"
+      >
+        <span>Finalizar Pedido por WhatsApp</span>
+        <span class="btn-arrow">→</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Notificación Toast Editorial -->
+  <div
+    id="toast-notification"
+    role="status"
+    aria-live="polite"
+    class="fixed bottom-5 left-5 z-[110] max-w-sm rounded-full bg-obsidian text-white border border-signal px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-3 transition-all duration-300 font-mono text-xs"
+  >
+    <div class="flex items-center gap-2.5">
+      <span class="w-2 h-2 rounded-full bg-signal shrink-0"></span>
+      <span id="toast-message">Par añadido a la bolsa.</span>
+    </div>
+  </div>
+
+  <!-- Scripts del Proyecto -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
