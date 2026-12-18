@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VÉRTICE — Tu tienda online de Zapatos, Ropa y Accesorios lista en minutos | Smachina</title>
+  <meta
+    name="description"
+    content="Plataforma SaaS marca blanca especializada en tiendas de Zapatos, Ropa y Accesorios. Personaliza tu marca, conecta Google Sheets y recibe pedidos directo a tu WhatsApp."
+  />
+
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='51' r='3.5' fill='%23FF4500'/%3E%3C/svg%3E"
+  />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif']
+          },
+          colors: {
+            accent: '#FF4500',
+            accentDark: '#E03D00'
+          }
+        }
+      }
+    };
+  </script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+    .glass-nav {
+      background: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(18px) saturate(160%);
+      -webkit-backdrop-filter: blur(18px) saturate(160%);
+    }
+  </style>
+</head>
+<body class="bg-[#F8F9FA] text-[#111111] selection:bg-[#FF4500] selection:text-white">
+
+  <!-- ======================================================================
+       NAVBAR MINIMALISTA
+       ====================================================================== -->
+  <header class="fixed top-0 inset-x-0 z-50 border-b border-slate-200/80 glass-nav">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <a href="#" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-xl bg-[#111111] flex items-center justify-center shadow-sm group-hover:scale-105 transition-transform">
+          <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M7 9L18 28L29 9" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="18" cy="29" r="2.2" fill="#FF4500" />
+          </svg>
+        </div>
+        <div class="flex items-baseline gap-2">
+          <span class="font-bold text-base tracking-tight text-[#111111]">VÉRTICE</span>
+          <span class="hidden sm:inline-block text-[11px] font-medium text-slate-400">by Smachina</span>
+        </div>
+      </a>
+
+      <nav class="hidden md:flex items-center gap-8 text-sm font-medium text-slate-600">
+        <a href="#como-funciona" class="hover:text-[#111111] transition-colors">Cómo funciona</a>
+        <a href="#planes" class="hover:text-[#111111] transition-colors">Planes y Precios</a>
+        <a href="index.html" class="hover:text-[#111111] transition-colors">Demo Tienda</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <a
+          href="admin.html"
+          class="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-[#111111] bg-white border border-slate-200 hover:border-slate-300 hover:bg-slate-50 transition-all"
+        >
+          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5"></i>
+          <span>Panel Admin</span>
+        </a>
+        <a
+          href="index.html"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-semibold text-white bg-[#111111] hover:bg-[#FF4500] transition-colors shadow-sm"
+        >
+          <span>Probar Demo</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ====================================================================
+         HERO SECTION
+         ==================================================================== -->
+    <section class="pt-32 pb-20 sm:pt-40 sm:pb-28 px-4 sm:px-6 bg-gradient-to-b from-white via-[#F8F9FA] to-[#F8F9FA] border-b border-slate-200/80">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 shadow-xs mb-8">
+          <span class="w-2 h-2 rounded-full bg-[#FF4500] animate-pulse"></span>
+          <span class="text-xs font-semibold text-slate-700 tracking-tight">
+            SaaS Marca Blanca • Zapatos, Ropa y Accesorios
+          </span>
+        </div>
+
+        <h1 class="text-4xl sm:text-6xl font-extrabold tracking-tight text-[#111111] leading-[1.08] mb-6">
+          Tu tienda online de <span class="text-[#FF4500]">Zapatos, Ropa y Accesorios</span> lista en minutos
+        </h1>
+
+        <p class="text-base sm:text-xl text-slate-600 max-w-2xl mx-auto leading-relaxed mb-10">
+          Lanza un catálogo profesional con tu propia marca, color activo y tallas reales (38–44, S–XL, Talla Única),
+          conectado a Google Sheets y con pedidos directos a tu WhatsApp. Sin código ni comisiones por venta.
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3.5">
+          <a
+            href="index.html"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-[#111111] hover:bg-[#FF4500] text-white text-sm font-semibold shadow-lg shadow-slate-900/10 transition-all hover:-translate-y-0.5"
+          >
+            <i data-lucide="play-circle" class="w-4 h-4"></i>
+            <span>Probar Demo en Vivo</span>
+          </a>
+
+          <a
+            href="admin.html"
+            class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 rounded-full bg-white hover:bg-slate-50 text-[#111111] border border-slate-200 hover:border-slate-300 text-sm font-semibold shadow-xs transition-all hover:-translate-y-0.5"
+          >
+            <i data-lucide="layout-dashboard" class="w-4 h-4 text-[#FF4500]"></i>
+            <span>Abrir Panel Admin</span>
+          </a>
+        </div>
+
+        <!-- Mini Badges de Nicho -->
+        <div class="mt-12 pt-8 border-t border-slate-200/80 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-medium text-slate-500">
+          <div class="flex items-center gap-2">
+            <i data-lucide="footprints" class="w-4 h-4 text-slate-700"></i>
+            <span>Calzado (Tallas 38–44)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="shirt" class="w-4 h-4 text-slate-700"></i>
+            <span>Ropa (S, M, L, XL)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="watch" class="w-4 h-4 text-slate-700"></i>
+            <span>Accesorios (Talla Única)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <i data-lucide="message-circle" class="w-4 h-4 text-emerald-600"></i>
+            <span>Checkout directo a WhatsApp</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CÓMO FUNCIONA (3 PASOS VISUALES)
+         ==================================================================== -->
+    <section id="como-funciona" class="py-20 sm:py-28 px-4 sm:px-6 bg-white border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#FF4500] block mb-2">
+            Flujo en 3 pasos
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] mb-4">
+            De cero a vender por WhatsApp en minutos
+          </h2>
+          <p class="text-slate-600 text-base">
+            Diseñado para emprendedores, showrooms y marcas de moda que quieren velocidad y estética premium sin complicarse.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+          <!-- Paso 1 -->
+          <div class="rounded-3xl bg-[#F8F9FA] border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                  <i data-lucide="palette" class="w-5 h-5 text-[#FF4500]"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-400 tracking-widest">PASO 01</span>
+              </div>
+              <h3 class="text-xl font-bold text-[#111111] mb-3">
+                Personaliza tu marca y color activo
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Abre el Panel Admin visual, escribe el nombre de tu tienda, sube tu logo y elige el color de acento que represente tu identidad.
+              </p>
+            </div>
+            <div class="mt-6 pt-5 border-t border-slate-200/80 flex items-center gap-2">
+              <span class="w-4 h-4 rounded-full bg-[#FF4500] ring-2 ring-offset-2 ring-[#FF4500]/30"></span>
+              <span class="w-4 h-4 rounded-full bg-[#111111]"></span>
+              <span class="w-4 h-4 rounded-full bg-[#2563EB]"></span>
+              <span class="w-4 h-4 rounded-full bg-[#10B981]"></span>
+              <span class="w-4 h-4 rounded-full bg-[#EF4444]"></span>
+              <span class="text-[11px] font-medium text-slate-500 ml-2">Cambio instantáneo</span>
+            </div>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="rounded-3xl bg-[#F8F9FA] border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                  <i data-lucide="table-2" class="w-5 h-5 text-[#111111]"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-400 tracking-widest">PASO 02</span>
+              </div>
+              <h3 class="text-xl font-bold text-[#111111] mb-3">
+                Carga tu catálogo (o conecta Google Sheets)
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Agrega tus zapatos, ropa y accesorios desde la tabla visual del admin o pega el enlace CSV de tu hoja de Google Sheets para actualizar stock en tiempo real.
+              </p>
+            </div>
+            <div class="mt-6 pt-5 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-medium text-slate-500">
+              <span>Calzado • Ropa • Accesorios</span>
+              <span class="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">Sync CSV</span>
+            </div>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="rounded-3xl bg-[#F8F9FA] border border-slate-200/90 p-7 sm:p-8 flex flex-col justify-between hover:border-slate-300 transition-colors">
+            <div>
+              <div class="flex items-center justify-between mb-6">
+                <div class="w-12 h-12 rounded-2xl bg-white border border-slate-200 flex items-center justify-center shadow-xs">
+                  <i data-lucide="message-square-check" class="w-5 h-5 text-emerald-600"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-400 tracking-widest">PASO 03</span>
+              </div>
+              <h3 class="text-xl font-bold text-[#111111] mb-3">
+                Recibe pedidos directo a tu WhatsApp
+              </h3>
+              <p class="text-sm text-slate-600 leading-relaxed">
+                Tus clientes filtran por talla y categoría, arman su bolsa y te envían el pedido formateado con producto, talla, método de envío y total directo a tu WhatsApp.
+              </p>
+            </div>
+            <div class="mt-6 pt-5 border-t border-slate-200/80 flex items-center justify-between text-[11px] font-medium text-slate-500">
+              <span>0% comisiones por venta</span>
+              <span class="text-[#111111] font-semibold">Cierre inmediato →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         PLANES Y PRECIOS (3 TARJETAS LIMPIAS)
+         ==================================================================== -->
+    <section id="planes" class="py-20 sm:py-28 px-4 sm:px-6 bg-[#F8F9FA] border-b border-slate-200/80">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-16">
+          <span class="text-xs font-bold uppercase tracking-widest text-[#FF4500] block mb-2">
+            Planes Transparentes
+          </span>
+          <h2 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-[#111111] mb-4">
+            Elige el plan que acompaña tu crecimiento
+          </h2>
+          <p class="text-slate-600 text-base">
+            Empieza hoy mismo y escala cuando tu tienda necesite dominio propio o visor especializado.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 sm:gap-8 items-stretch">
+          <!-- Plan Básico -->
+          <div class="rounded-3xl bg-white border border-slate-200 p-8 flex flex-col justify-between shadow-xs">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#111111]">Plan Básico</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Inicio</span>
+              </div>
+              <div class="flex items-baseline gap-1 mb-3">
+                <span class="text-4xl font-extrabold tracking-tight text-[#111111]">$10</span>
+                <span class="text-sm font-medium text-slate-500">/mes</span>
+              </div>
+              <p class="text-sm text-slate-600 mb-7">
+                Ideal para validar tu catálogo de moda y recibir pedidos organizados por WhatsApp.
+              </p>
+
+              <ul class="space-y-3.5 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#111111] shrink-0 mt-0.5"></i>
+                  <span>Catálogo hasta <strong>30 productos</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#111111] shrink-0 mt-0.5"></i>
+                  <span>Pedidos directos a <strong>WhatsApp</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#111111] shrink-0 mt-0.5"></i>
+                  <span>Diseño adaptable a tu marca y color</span>
+                </li>
+              </ul>
+            </div>
+
+            <a
+              href="admin.html"
+              class="mt-8 w-full inline-flex items-center justify-center px-5 py-3 rounded-full border border-slate-200 hover:border-[#111111] text-sm font-semibold text-[#111111] hover:bg-slate-50 transition-colors"
+            >
+              Comenzar con Básico
+            </a>
+          </div>
+
+          <!-- Plan Pro (Recomendado) -->
+          <div class="rounded-3xl bg-[#111111] text-white border border-[#111111] p-8 flex flex-col justify-between shadow-xl shadow-slate-900/15 relative">
+            <div class="absolute -top-3.5 left-1/2 -translate-x-1/2 px-3.5 py-1 rounded-full bg-[#FF4500] text-white text-[11px] font-bold uppercase tracking-wider shadow-sm">
+              Recomendado
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-white">Plan Pro</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-white/10 text-white/90">Más popular</span>
+              </div>
+              <div class="flex items-baseline gap-1 mb-3">
+                <span class="text-4xl font-extrabold tracking-tight text-white">$20</span>
+                <span class="text-sm font-medium text-slate-400">/mes</span>
+              </div>
+              <p class="text-sm text-slate-300 mb-7">
+                La suite completa para tiendas activas de zapatos, ropa y accesorios con inventario en vivo.
+              </p>
+
+              <ul class="space-y-3.5 text-sm text-slate-200">
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span><strong>Catálogo ilimitado</strong> de productos</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span>Conexión con <strong>Google Sheets</strong> en tiempo real</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span>Filtros por talla y categoría (calzado, ropa, accesorios)</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span><strong>Panel Admin completo</strong> sin código</span>
+                </li>
+              </ul>
+            </div>
+
+            <a
+              href="admin.html"
+              class="mt-8 w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#FF4500] hover:bg-[#E03D00] text-white text-sm font-semibold transition-colors"
+            >
+              <span>Probar Plan Pro</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </a>
+          </div>
+
+          <!-- Plan Scale -->
+          <div class="rounded-3xl bg-white border border-slate-200 p-8 flex flex-col justify-between shadow-xs">
+            <div>
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#111111]">Plan Scale</h3>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">Flagship</span>
+              </div>
+              <div class="flex items-baseline gap-1 mb-3">
+                <span class="text-4xl font-extrabold tracking-tight text-[#111111]">$60</span>
+                <span class="text-sm font-medium text-slate-500">/mes</span>
+              </div>
+              <p class="text-sm text-slate-600 mb-7">
+                Para marcas consolidadas que buscan experiencia flagship con dominio propio y soporte dedicado.
+              </p>
+
+              <ul class="space-y-3.5 text-sm text-slate-700">
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span><strong>Todo lo incluido en el Plan Pro</strong></span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span><strong>Dominio propio</strong> configurado</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span><strong>Visor especializado</strong> de producto</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="check" class="w-4 h-4 text-[#FF4500] shrink-0 mt-0.5"></i>
+                  <span>Soporte prioritario y diseño de assets iniciales</span>
+                </li>
+              </ul>
+            </div>
+
+            <a
+              href="index.html"
+              class="mt-8 w-full inline-flex items-center justify-center px-5 py-3 rounded-full border border-slate-200 hover:border-[#111111] text-sm font-semibold text-[#111111] hover:bg-slate-50 transition-colors"
+            >
+              Ver Demo Flagship
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ====================================================================
+         CTA FINAL
+         ==================================================================== -->
+    <section class="py-16 sm:py-20 px-4 sm:px-6 bg-white">
+      <div class="max-w-4xl mx-auto rounded-3xl bg-[#F8F9FA] border border-slate-200 p-8 sm:p-12 text-center">
+        <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111] mb-3">
+          Personaliza la demo ahora mismo en 30 segundos
+        </h2>
+        <p class="text-sm sm:text-base text-slate-600 max-w-xl mx-auto mb-7">
+          Cambia el nombre, color activo y productos desde el Panel Admin y míralo reflejado al instante en la tienda.
+        </p>
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="admin.html"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#111111] hover:bg-[#FF4500] text-white text-sm font-semibold transition-colors"
+          >
+            <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+            <span>Abrir Panel Admin</span>
+          </a>
+          <a
+            href="index.html"
+            class="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-white border border-slate-200 hover:border-slate-300 text-sm font-semibold text-[#111111] transition-colors"
+          >
+            <span>Ver Tienda Demo</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================================================================
+       FOOTER
+       ====================================================================== -->
+  <footer class="bg-white border-t border-slate-200 py-10 px-4 sm:px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+      <div class="flex items-center gap-2.5">
+        <span class="font-bold tracking-tight text-[#111111]">VÉRTICE</span>
+        <span class="text-slate-300">—</span>
+        <span class="text-slate-500 font-medium">Un sistema de <strong class="text-[#111111]">Smachina</strong></span>
+      </div>
+      <div class="flex items-center gap-6 text-xs font-medium text-slate-500">
+        <a href="index.html" class="hover:text-[#111111] transition-colors">Tienda Demo</a>
+        <a href="admin.html" class="hover:text-[#111111] transition-colors">Panel Admin</a>
+        <a href="#planes" class="hover:text-[#111111] transition-colors">Precios</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    if (window.lucide) {
+      window.lucide.createIcons();
+    }
+  </script>
+</body>
+</html>

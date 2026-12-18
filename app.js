@@ -1,47 +1,97 @@
 /* ==========================================================================
-   WHITE-LABEL SAAS STREETWEAR ENGINE — INTERACTIVE ENGINE (60FPS VANILLA JS)
-   Impulsado 100% por STORE_CONFIG (config.js) • Hero Video • Visor • Blueprint • Cart
+   VÉRTICE SAAS MARCA BLANCA — MULTI-CATEGORY FASHION ENGINE (VANILLA JS)
+   Lectura en tiempo real desde localStorage (VERTICE_SAAS_CONFIG) + config.js
+   Soporte: Calzado (38–44) • Ropa (S, M, L, XL) • Accesorios (Talla Única)
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const RAW_STORE_CONFIG =
+  const SAAS_STORAGE_KEY = "VERTICE_SAAS_CONFIG";
+
+  function readSavedSaasConfig() {
+    try {
+      const raw = localStorage.getItem(SAAS_STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      return parsed && typeof parsed === "object" ? parsed : null;
+    } catch (err) {
+      console.warn("[VÉRTICE SaaS] No se pudo leer VERTICE_SAAS_CONFIG de localStorage:", err);
+      return null;
+    }
+  }
+
+  const FILE_CONFIG =
     window.STORE_CONFIG || (typeof STORE_CONFIG !== "undefined" ? STORE_CONFIG : {});
+  const SAVED_CONFIG = readSavedSaasConfig();
   const LEGACY_CONFIG = window.VERTICE_CONFIG || {};
 
-  /* Normalización segura de STORE_CONFIG con valores por defecto */
+  function mergeSection(defaults, fileSec, savedSec) {
+    return Object.assign({}, defaults, fileSec || {}, savedSec || {});
+  }
+
+  function darkenHexColor(hexValue, factor = 0.14) {
+    if (!hexValue || typeof hexValue !== "string") return "#E03D00";
+    const clean = hexValue.trim().replace(/^#/, "");
+    let full = clean;
+    if (clean.length === 3) {
+      full = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
+    }
+    if (!/^[0-9a-fA-F]{6}$/.test(full)) return hexValue;
+    const r = parseInt(full.slice(0, 2), 16);
+    const g = parseInt(full.slice(2, 4), 16);
+    const b = parseInt(full.slice(4, 6), 16);
+    // Si el color es muy oscuro (ej. Negro #111111), aclaramos ligeramente en hover
+    const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    if (lum < 0.12) {
+      const nr = Math.min(255, r + 38);
+      const ng = Math.min(255, g + 38);
+      const nb = Math.min(255, b + 38);
+      return `#${[nr, ng, nb].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    }
+    const nr = Math.max(0, Math.round(r * (1 - factor)));
+    const ng = Math.max(0, Math.round(g * (1 - factor)));
+    const nb = Math.max(0, Math.round(b * (1 - factor)));
+    return `#${[nr, ng, nb].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+  }
+
+  /* Construcción unificada de configuración: localStorage (VERTICE_SAAS_CONFIG) > config.js > defaults */
   const STORE = {
-    brand: Object.assign(
+    brand: mergeSection(
       {
         name: "VÉRTICE",
-        subtitle: "STREETWEAR",
-        fullName: "VÉRTICE STREETWEAR",
-        tagline: "EL ARCHIVO URBANO DEFINITIVO",
-        location: LEGACY_CONFIG.location || "Acarigua-Araure, Portuguesa, Venezuela",
-        coordinates: LEGACY_CONFIG.coordinates || "10.5562° N, 69.2135° W",
-        seriesLabel: LEGACY_CONFIG.series || "SERIES 01",
-        badgeText: "VÉRTICE ARCHIVE • 100% VERIFIED • ACARIGUA-ARAURE •",
-        instagram: LEGACY_CONFIG.instagramHandle || "@verticestreetwear",
-        schedule: LEGACY_CONFIG.hours || "Lun–Sáb • 9:00 AM – 7:00 PM"
+        subtitle: "STUDIO",
+        fullName: "",
+        tagline: "CALZADO, ROPA Y ACCESORIOS • EDICIÓN CURADA",
+        heroDescription:
+          "Piezas seleccionadas de calzado, indumentaria y accesorios con disponibilidad inmediata y atención directa por WhatsApp.",
+        logoUrl: "",
+        location: LEGACY_CONFIG.location || "Caracas, Distrito Capital, Venezuela",
+        coordinates: LEGACY_CONFIG.coordinates || "10.4806° N, 66.9036° W",
+        seriesLabel: "COLECCIÓN 01",
+        badgeText: "CATÁLOGO VERIFICADO • CALZADO • ROPA • ACCESORIOS •",
+        instagram: "@vertice.studio",
+        schedule: "Lun–Sáb • 9:00 AM – 7:00 PM"
       },
-      RAW_STORE_CONFIG.brand || {}
+      FILE_CONFIG.brand,
+      SAVED_CONFIG && SAVED_CONFIG.brand
     ),
-    theme: Object.assign(
+    theme: mergeSection(
       {
-        bgMain: "#E9E9E7",
-        bgSection: "#E1E1DE",
-        bgCard: "#D9D9D5",
-        borderTech: "#C8C8C3",
+        bgMain: "#F8F9FA",
+        bgSection: "#FFFFFF",
+        bgCard: "#FFFFFF",
+        borderTech: "#E2E8F0",
         textMain: "#111111",
-        textMuted: "#52525B",
+        textMuted: "#64748B",
         bgDark: "#0A0A0A",
         accent: "#FF4500",
-        accentHover: "#E03D00"
+        accentHover: ""
       },
-      RAW_STORE_CONFIG.theme || {}
+      FILE_CONFIG.theme,
+      SAVED_CONFIG && SAVED_CONFIG.theme
     ),
-    checkout: Object.assign(
+    checkout: mergeSection(
       {
         whatsappNumber: LEGACY_CONFIG.whatsappNumber || "584120000000",
         currency: "USD",
@@ -49,33 +99,35 @@
         deliveryOptions: [
           {
             id: "local",
-            label: "Delivery Acarigua-Araure",
-            detail: "Entrega express hoy mismo • Gratis",
+            label: "Delivery Express Local",
+            detail: "Entrega rápida el mismo día • Gratis",
             cost: 0
           },
           {
             id: "national",
             label: "Envío Nacional (Zoom / MRW)",
-            detail: "Collector Box doble blindaje • Toda Venezuela",
+            detail: "Empaque protegido a todo el país",
             cost: 0
           }
         ],
         messageHeader: "¡Hola! Quiero confirmar el siguiente pedido:"
       },
-      RAW_STORE_CONFIG.checkout || {}
+      FILE_CONFIG.checkout,
+      SAVED_CONFIG && SAVED_CONFIG.checkout
     ),
-    features: Object.assign(
+    features: mergeSection(
       {
-        enablePreloader: true,
-        enableCustomCursor: true,
+        enablePreloader: false,
+        enableCustomCursor: false,
         enableBlueprintOverlay: true,
         enableSpecializedViewer: true,
         enableWeeklyDrop: true,
         enableVaultSection: true
       },
-      RAW_STORE_CONFIG.features || {}
+      FILE_CONFIG.features,
+      SAVED_CONFIG && SAVED_CONFIG.features
     ),
-    media: Object.assign(
+    media: mergeSection(
       {
         heroVideo: "Fotos/video-hero-vomero.mp4",
         heroPoster: "Fotos/visor-01-side.jpg",
@@ -84,23 +136,49 @@
         lookbookVideo: "Fotos/video-street-lookbook.mp4",
         aboutVault: "Fotos/about-vault.jpg",
         packaging: "Fotos/packaging-delivery.jpg",
-        lookbook: "Fotos/lookbook-urban.jpg"
+        lookbook: "Fotos/lookbook-urban.jpg",
+        heroThumb: "Fotos/hero-streetwear.jpg"
       },
-      RAW_STORE_CONFIG.media || {}
+      FILE_CONFIG.media,
+      SAVED_CONFIG && SAVED_CONFIG.media
     ),
-    catalog: Object.assign(
+    catalog: mergeSection(
       {
-        googleSheetCsvUrl: ""
+        source: "local",
+        googleSheetCsvUrl: "",
+        products: null
       },
-      RAW_STORE_CONFIG.catalog || {}
+      FILE_CONFIG.catalog,
+      SAVED_CONFIG && SAVED_CONFIG.catalog
     )
   };
 
-  if (!STORE.brand.fullName) {
-    STORE.brand.fullName = [STORE.brand.name, STORE.brand.subtitle].filter(Boolean).join(" ").trim();
+  /* Asegurar que accentHover coincida con el accent seleccionado en el Admin */
+  if (
+    !STORE.theme.accentHover ||
+    (SAVED_CONFIG &&
+      SAVED_CONFIG.theme &&
+      SAVED_CONFIG.theme.accent &&
+      !SAVED_CONFIG.theme.accentHover)
+  ) {
+    STORE.theme.accentHover = darkenHexColor(STORE.theme.accent);
   }
 
-  const SIZE_CHART = RAW_STORE_CONFIG.sizeChart ||
+  /* Normalizar fullName si el cliente cambió el nombre en el Admin */
+  if (
+    !STORE.brand.fullName ||
+    (SAVED_CONFIG &&
+      SAVED_CONFIG.brand &&
+      SAVED_CONFIG.brand.name &&
+      !SAVED_CONFIG.brand.fullName)
+  ) {
+    STORE.brand.fullName = [STORE.brand.name, STORE.brand.subtitle]
+      .filter(Boolean)
+      .join(" ")
+      .trim();
+  }
+
+  const SIZE_CHART = FILE_CONFIG.sizeChart ||
     LEGACY_CONFIG.sizeChart || {
       38: { eur: 38, us: "6", cm: "24.0" },
       39: { eur: 39, us: "6.5", cm: "24.5" },
@@ -111,11 +189,15 @@
       44: { eur: 44, us: "11", cm: "28.0" }
     };
 
+  const FOOTWEAR_SIZES = ["38", "39", "40", "41", "42", "43", "44"];
+  const APPAREL_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
+  const CORE_APPAREL_SIZES = ["S", "M", "L", "XL"];
+  const ACCESSORY_SIZES = ["Talla Única"];
+
   const VISOR_DATA = window.VISOR_DATA || window.VISOR_360_DATA;
   const DROP_DATA = window.WEEKLY_DROP_DATA;
   const FALLBACK_PRODUCTS = Array.isArray(window.CATALOG_PRODUCTS) ? window.CATALOG_PRODUCTS : [];
   let PRODUCTS = FALLBACK_PRODUCTS;
-  const ALL_SIZES = [38, 39, 40, 41, 42, 43, 44];
 
   const BRAND_SLUG =
     (STORE.brand.name || "store")
@@ -125,13 +207,13 @@
       .replace(/[^a-z0-9]+/g, "_")
       .replace(/^_+|_+$/g, "") || "store";
   const CART_STORAGE_KEY =
-    BRAND_SLUG === "vertice" ? "vertice_archive_cart_v1" : `${BRAND_SLUG}_archive_cart_v1`;
+    BRAND_SLUG === "vertice" ? "vertice_saas_cart_v2" : `${BRAND_SLUG}_saas_cart_v2`;
   const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
 
   /* ========================================================================
-     0A. INYECCIÓN DINÁMICA DE TEMA, MARCA, MEDIOS Y FEATURES (MARCA BLANCA)
+     0A. MOTOR DE TEMA NEUTRO + COLOR ACTIVO (--accent)
      ======================================================================== */
-  function colorToRgbChannels(colorValue) {
+  function colorToRgbTuple(colorValue) {
     if (!colorValue || typeof colorValue !== "string") return null;
     const trimmed = colorValue.trim();
     const hexMatch = trimmed.match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
@@ -140,14 +222,15 @@
       if (hex.length === 3) {
         hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
       }
-      const r = parseInt(hex.slice(0, 2), 16);
-      const g = parseInt(hex.slice(2, 4), 16);
-      const b = parseInt(hex.slice(4, 6), 16);
-      return `${r} ${g} ${b}`;
+      return [
+        parseInt(hex.slice(0, 2), 16),
+        parseInt(hex.slice(2, 4), 16),
+        parseInt(hex.slice(4, 6), 16)
+      ];
     }
     const rgbMatch = trimmed.match(/rgba?\(\s*(\d+)\s*[, ]\s*(\d+)\s*[, ]\s*(\d+)/i);
     if (rgbMatch) {
-      return `${rgbMatch[1]} ${rgbMatch[2]} ${rgbMatch[3]}`;
+      return [Number(rgbMatch[1]), Number(rgbMatch[2]), Number(rgbMatch[3])];
     }
     return null;
   }
@@ -155,6 +238,8 @@
   function applyStoreTheme() {
     const rootStyle = document.documentElement.style;
     const t = STORE.theme;
+    const accentHover = t.accentHover || darkenHexColor(t.accent);
+
     const themeMap = [
       ["--bg-main", t.bgMain],
       ["--bg-section", t.bgSection],
@@ -164,25 +249,35 @@
       ["--text-muted", t.textMuted],
       ["--bg-dark", t.bgDark],
       ["--accent", t.accent],
-      ["--accent-hover", t.accentHover]
+      ["--accent-hover", accentHover]
     ];
 
     themeMap.forEach(([cssVar, val]) => {
       if (val) {
         rootStyle.setProperty(cssVar, val);
-        const rgb = colorToRgbChannels(val);
-        if (rgb) {
-          rootStyle.setProperty(`${cssVar}-rgb`, rgb);
+        const tuple = colorToRgbTuple(val);
+        if (tuple) {
+          rootStyle.setProperty(`${cssVar}-rgb`, `${tuple[0]} ${tuple[1]} ${tuple[2]}`);
         }
       }
     });
 
+    // Garantizar legibilidad en bloques oscuros (#0A0A0A) cuando el cliente elige Negro (#111111) como color activo
+    const accentTuple = colorToRgbTuple(t.accent);
+    if (accentTuple) {
+      const lum = (0.299 * accentTuple[0] + 0.587 * accentTuple[1] + 0.114 * accentTuple[2]) / 255;
+      rootStyle.setProperty("--accent-on-dark", lum < 0.18 ? "#FFFFFF" : t.accent);
+    }
+
     const faviconEl = document.getElementById("dynamic-favicon");
-    if (faviconEl && t.textMain && t.bgMain && t.accent) {
-      const cDark = encodeURIComponent(t.textMain);
-      const cLight = encodeURIComponent(t.bgMain);
+    if (faviconEl && t.accent) {
       const cAccent = encodeURIComponent(t.accent);
-      faviconEl.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='${cDark}'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='${cLight}' stroke-width='5.5' stroke-linecap='square'/%3E%3Cpath d='M24 16L32 32L40 16' fill='none' stroke='${cAccent}' stroke-width='4.5' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='51' r='3.2' fill='${cAccent}'/%3E%3C/svg%3E`;
+      const favColor =
+        accentTuple &&
+        (0.299 * accentTuple[0] + 0.587 * accentTuple[1] + 0.114 * accentTuple[2]) / 255 < 0.18
+          ? "%23FFFFFF"
+          : cAccent;
+      faviconEl.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='51' r='4' fill='${favColor}'/%3E%3C/svg%3E`;
     }
   }
 
@@ -192,7 +287,7 @@
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const cityRaw = parts[0] || raw || " Sede Principal";
+    const cityRaw = parts[0] || raw || "Tienda Online";
     const regionRaw = parts[1] || cityRaw;
     const countryRaw = parts[2] || (parts.length === 2 ? parts[1] : "");
 
@@ -211,11 +306,6 @@
       panamá: "PA",
       ecuador: "EC",
       uruguay: "UY",
-      paraguay: "PY",
-      bolivia: "BO",
-      "costa rica": "CR",
-      "republica dominicana": "DO",
-      "república dominicana": "DO",
       "estados unidos": "US",
       usa: "US"
     };
@@ -243,34 +333,62 @@
     };
   }
 
-  const LOC_INFO = parseLocationParts(STORE.brand.location);
+  let LOC_INFO = parseLocationParts(STORE.brand.location);
 
   function getSanitizedWhatsAppNumber() {
     return String(STORE.checkout.whatsappNumber || "").replace(/[^0-9]/g, "");
+  }
+
+  function applyDynamicLogo() {
+    const logoUrl = String(STORE.brand.logoUrl || "").trim();
+    const navLogo = document.getElementById("navbar-brand-logo");
+    const navSvg = document.getElementById("navbar-brand-svg");
+    const footerLogo = document.getElementById("footer-brand-logo");
+    const footerInitial = document.getElementById("footer-brand-initial");
+
+    if (logoUrl) {
+      if (navLogo) {
+        navLogo.src = logoUrl;
+        navLogo.alt = `Logo ${STORE.brand.name}`;
+        navLogo.classList.remove("hidden");
+      }
+      if (navSvg) navSvg.classList.add("hidden");
+
+      if (footerLogo) {
+        footerLogo.src = logoUrl;
+        footerLogo.alt = `Logo ${STORE.brand.name}`;
+        footerLogo.classList.remove("hidden");
+      }
+      if (footerInitial) footerInitial.classList.add("hidden");
+    } else {
+      if (navLogo) navLogo.classList.add("hidden");
+      if (navSvg) navSvg.classList.remove("hidden");
+      if (footerLogo) footerLogo.classList.add("hidden");
+      if (footerInitial) footerInitial.classList.remove("hidden");
+    }
   }
 
   function applyStoreBrandAndMedia() {
     const b = STORE.brand;
     const c = STORE.checkout;
     const m = STORE.media;
+    LOC_INFO = parseLocationParts(b.location);
 
-    /* <title> y meta description */
-    document.title = [b.fullName, b.tagline ? `— ${b.tagline}` : "", LOC_INFO.cityRaw ? `| ${LOC_INFO.cityRaw}` : ""]
+    document.title = [b.fullName || b.name, b.tagline ? `— ${b.tagline}` : ""]
       .filter(Boolean)
       .join(" ");
 
     const metaDesc = document.getElementById("meta-description");
     if (metaDesc) {
-      metaDesc.setAttribute("content", `${b.fullName} — ${b.tagline}. ${b.location}.`);
+      metaDesc.setAttribute(
+        "content",
+        `${b.fullName || b.name} — ${b.tagline}. ${b.heroDescription || ""}`.trim()
+      );
     }
 
-    const preloader = document.getElementById("preloader");
-    if (preloader) preloader.setAttribute("aria-label", `Cargando archivo ${b.name}`);
+    applyDynamicLogo();
 
-    const cartDrawer = document.getElementById("cart-drawer");
-    if (cartDrawer) cartDrawer.setAttribute("aria-label", `Bolsa de compras ${b.name}`);
-
-    const subtitleWithDot = b.subtitle
+    const subtitleClean = b.subtitle
       ? b.subtitle.endsWith(".")
         ? b.subtitle
         : `${b.subtitle}.`
@@ -278,26 +396,29 @@
 
     const textBindings = {
       "brand-name": b.name,
-      "brand-fullname": b.fullName,
-      "brand-subtitle-dot": subtitleWithDot,
+      "brand-fullname": b.fullName || b.name,
+      "brand-subtitle-dot": subtitleClean,
       "hero-tagline": b.tagline,
-      "brand-sys-header": `${b.name} // ARCHIVE SYS`,
-      "fullname-archive": `${b.fullName} // ARCHIVE`,
+      "hero-description":
+        b.heroDescription ||
+        "Piezas seleccionadas de calzado, indumentaria y accesorios con disponibilidad inmediata y atención directa por WhatsApp.",
+      "brand-sys-header": `${b.name} // ONLINE`,
+      "fullname-archive": `${b.fullName || b.name} • SHOWCASE`,
       "brand-visor-header": `${b.name} // VISOR ESPECIALIZADO`,
       "series-label": b.seriesLabel,
-      "series-edition": `${b.seriesLabel} // ARCHIVE EDITION`,
-      "catalog-series-vault": `// ${b.seriesLabel} • VERIFIED VAULT`,
+      "series-edition": `${b.seriesLabel} • CATÁLOGO EN VIVO`,
+      "catalog-series-vault": `${b.seriesLabel} • CALZADO, ROPA Y ACCESORIOS`,
       coordinates: b.coordinates,
       "coords-city": `${b.coordinates} // ${LOC_INFO.cityUpper}`,
       "coords-region-country": `${b.coordinates} // ${LOC_INFO.regionCountryUpper}`,
       "city-country": LOC_INFO.cityCountryUpper,
-      "region-short": LOC_INFO.regionUpper,
+      "region-short": LOC_INFO.cityUpper,
       "region-country": LOC_INFO.regionCountryUpper,
       "location-full": b.location,
       schedule: b.schedule,
       "badge-text": b.badgeText,
-      "drop-vault-city": `6 PARES EN BÓVEDA • ${LOC_INFO.cityUpper}`,
-      "vault-city-tag": `03 // ${LOC_INFO.cityUpper.replace(/-/g, " — ")}`,
+      "drop-vault-city": `UNIDADES LIMITADAS • ${LOC_INFO.cityUpper}`,
+      "vault-city-tag": `03 • ${LOC_INFO.cityUpper}`,
       "currency-code": c.currency
     };
 
@@ -308,7 +429,6 @@
       });
     });
 
-    /* Precios fijos de secciones destacadas con símbolo de moneda dinámico */
     const visorPriceEl = document.getElementById("visor-price-val");
     if (visorPriceEl && VISOR_DATA) {
       visorPriceEl.textContent = `${c.currencySymbol}${VISOR_DATA.price}`;
@@ -318,20 +438,14 @@
       dropPriceEl.textContent = `${c.currencySymbol}${DROP_DATA.price}`;
     }
 
-    /* Footer: inicial, biografía, Instagram, copyright y línea de envíos */
     const initialEl = document.getElementById("footer-brand-initial");
     if (initialEl) {
-      initialEl.textContent = (b.name || "S").trim().charAt(0).toUpperCase();
+      initialEl.textContent = (b.name || "V").trim().charAt(0).toUpperCase();
     }
 
     const bioEl = document.getElementById("footer-brand-bio");
     if (bioEl) {
-      const countryDest = LOC_INFO.countryRaw
-        ? LOC_INFO.countryRaw.toLowerCase() === "venezuela"
-          ? "toda Venezuela"
-          : LOC_INFO.countryRaw
-        : "todo el país";
-      bioEl.textContent = `Archivo especializado en calzado urbano 100% verificado desde ${LOC_INFO.cityRaw} hacia ${countryDest}.`;
+      bioEl.textContent = `${b.fullName || b.name}: tienda online de calzado, ropa y accesorios con atención personalizada por WhatsApp.`;
     }
 
     const igLink = document.getElementById("footer-ig-link");
@@ -342,9 +456,14 @@
           .replace(/^@/, "")
           .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
           .replace(/\/$/, "");
-        const displayIg = rawIg.startsWith("http") ? `@${cleanHandle}` : rawIg.startsWith("@") ? rawIg : `@${rawIg}`;
-        igLink.textContent = displayIg.toUpperCase();
+        const displayIg = rawIg.startsWith("http")
+          ? `@${cleanHandle}`
+          : rawIg.startsWith("@")
+          ? rawIg
+          : `@${rawIg}`;
+        igLink.textContent = displayIg;
         igLink.href = rawIg.startsWith("http") ? rawIg : `https://instagram.com/${cleanHandle}`;
+        igLink.style.display = "";
       } else {
         igLink.style.display = "none";
       }
@@ -352,28 +471,20 @@
 
     const copyEl = document.getElementById("footer-copyright");
     if (copyEl) {
-      copyEl.textContent = `© ${new Date().getFullYear()} ${b.fullName} — TODOS LOS DERECHOS RESERVADOS`;
+      copyEl.textContent = `© ${new Date().getFullYear()} ${b.fullName || b.name} — Todos los derechos reservados`;
     }
 
     const shipLineEl = document.getElementById("footer-shipping-line");
     if (shipLineEl) {
       const opts = Array.isArray(c.deliveryOptions) ? c.deliveryOptions : [];
-      const hasZoomMrw = opts.some((o) => /zoom|mrw/i.test(o.label || ""));
-      if (LOC_INFO.countryRaw.toLowerCase() === "venezuela" && hasZoomMrw) {
-        shipLineEl.textContent = `${LOC_INFO.cityUpper} • ENVÍOS ZOOM / MRW A TODA VENEZUELA`;
-      } else if (opts.length > 0) {
-        shipLineEl.textContent = `${LOC_INFO.cityUpper} • ${opts
-          .map((o) => String(o.label || "").toUpperCase())
-          .join(" • ")}`;
-      } else {
-        shipLineEl.textContent = `${LOC_INFO.cityUpper} • ${b.location.toUpperCase()}`;
+      if (opts.length > 0) {
+        shipLineEl.textContent = opts.map((o) => o.label).join(" • ");
       }
     }
 
-    /* Enlaces de WhatsApp en Footer y Botón Flotante Concierge */
     const waNumber = getSanitizedWhatsAppNumber();
     const defaultGreeting = encodeURIComponent(
-      `Hola equipo ${b.fullName} (${LOC_INFO.cityRaw}), quisiera atención personalizada sobre su catálogo verificado.`
+      `¡Hola equipo ${b.name}! Quisiera consultar disponibilidad en su catálogo.`
     );
     ["footer-wa-link", "floating-wa-btn"].forEach((id) => {
       const link = document.getElementById(id);
@@ -382,7 +493,6 @@
       }
     });
 
-    /* Rutas dinámicas de medios desde STORE_CONFIG.media */
     const heroVideo = document.getElementById("hero-video-el");
     if (heroVideo) {
       if (m.heroVideo && heroVideo.getAttribute("src") !== m.heroVideo) heroVideo.src = m.heroVideo;
@@ -404,51 +514,33 @@
     }
 
     const aboutImg = document.getElementById("vault-about-img");
-    if (aboutImg) {
-      if (m.aboutVault) aboutImg.src = m.aboutVault;
-      aboutImg.alt = `Inspección UV en La Bóveda ${b.name}`;
-    }
+    if (aboutImg && m.aboutVault) aboutImg.src = m.aboutVault;
 
     const lookbookImg = document.getElementById("vault-lookbook-img");
-    if (lookbookImg) {
-      if (m.lookbook) lookbookImg.src = m.lookbook;
-      lookbookImg.alt = `Lookbook Urbano ${b.name}`;
-    }
+    if (lookbookImg && m.lookbook) lookbookImg.src = m.lookbook;
 
     const packagingImg = document.getElementById("vault-packaging-img");
-    if (packagingImg) {
-      if (m.packaging) packagingImg.src = m.packaging;
-      packagingImg.alt = `Empaque Collector Box ${b.name}`;
-    }
+    if (packagingImg && m.packaging) packagingImg.src = m.packaging;
 
     const heroThumb = document.getElementById("hero-vault-thumb");
-    if (heroThumb) {
-      if (m.heroThumb) heroThumb.src = m.heroThumb;
-      heroThumb.alt = `Espacio Bóveda ${b.name}`;
-    }
+    if (heroThumb && m.heroThumb) heroThumb.src = m.heroThumb;
   }
 
   function applyFeatureFlags() {
     const f = STORE.features;
 
-    /* 1. Secciones modulares contratables por cliente */
     ["enableSpecializedViewer", "enableWeeklyDrop", "enableVaultSection"].forEach((flagName) => {
-      if (f[flagName] === false) {
-        document.querySelectorAll(`[data-feature="${flagName}"]`).forEach((el) => {
+      document.querySelectorAll(`[data-feature="${flagName}"]`).forEach((el) => {
+        if (f[flagName] === false) {
           el.style.display = "none";
           el.setAttribute("aria-hidden", "true");
-        });
-      }
+        } else {
+          el.style.display = "";
+          el.removeAttribute("aria-hidden");
+        }
+      });
     });
 
-    if (f.enableSpecializedViewer === false) {
-      const heroScrollLink = document.getElementById("hero-bottom-scroll-link");
-      const heroScrollLabel = document.getElementById("hero-bottom-scroll-label");
-      if (heroScrollLink) heroScrollLink.setAttribute("href", "#catalogo");
-      if (heroScrollLabel) heroScrollLabel.textContent = "EXPLORAR CATÁLOGO";
-    }
-
-    /* 2. Preloader desactivable */
     if (f.enablePreloader === false) {
       const preloader = document.getElementById("preloader");
       if (preloader) {
@@ -458,7 +550,6 @@
       document.body.classList.add("site-loaded");
     }
 
-    /* 3. Cursor personalizado desactivable */
     if (f.enableCustomCursor === false) {
       const dot = document.getElementById("cursor-dot");
       const ring = document.getElementById("cursor-ring");
@@ -467,33 +558,25 @@
       document.body.classList.remove("custom-cursor-ready");
     }
 
-    /* 4. Overlay técnico Blueprint desactivable */
     if (f.enableBlueprintOverlay === false) {
       state.visor.blueprintVisible = false;
       state.quickView.blueprintVisible = false;
 
+      document.querySelectorAll("[data-blueprint-layer]").forEach((el) => {
+        el.style.display = "none";
+      });
+
       const visorBpToggle = document.getElementById("visor-blueprint-toggle");
       const visorBpTop = document.getElementById("visor-bp-overlay-top");
-      const visorOpenBpBtn = document.getElementById("visor-open-blueprint-btn");
-      const dropInspectBpBtn = document.getElementById("drop-inspect-bp-btn");
       const qvToggleBp = document.getElementById("qv-toggle-blueprint");
       const qvCanvas = document.getElementById("qv-blueprint-canvas");
-      const qvSubtitle = document.getElementById("qv-top-subtitle");
 
       if (visorBpToggle) visorBpToggle.style.display = "none";
       if (visorBpTop) visorBpTop.style.opacity = "0";
-      if (visorOpenBpBtn) {
-        visorOpenBpBtn.textContent = `Ver Ficha [${VISOR_DATA ? VISOR_DATA.code : "#020"}]`;
-      }
-      if (dropInspectBpBtn) dropInspectBpBtn.textContent = "Ver Ficha";
       if (qvToggleBp) qvToggleBp.style.display = "none";
       if (qvCanvas) qvCanvas.classList.add("blueprint-muted");
-      if (qvSubtitle) qvSubtitle.textContent = "// FICHA TÉCNICA & TALLA";
     }
   }
-
-  /* Inyectar colores inmediatamente antes del primer repintado */
-  applyStoreTheme();
 
   /* Estado centralizado */
   const state = {
@@ -529,8 +612,11 @@
     cart: []
   };
 
+  /* Inyectar colores antes del primer repintado */
+  applyStoreTheme();
+
   /* ========================================================================
-     0. UTILIDADES & FALLBACK AUTOMÁTICO DE EXTENSIÓN (.jpg <-> .jpeg)
+     0B. UTILIDADES & FORMATEO MULTI-TALLA (38-44, S-XL, TALLA ÚNICA)
      ======================================================================== */
   function installImageExtensionFallback() {
     window.addEventListener(
@@ -595,14 +681,127 @@
     }
   }
 
-  function formatSizeEquiv(eur) {
-    const info = SIZE_CHART[eur];
-    if (!info) return `EUR ${eur}`;
-    return `EUR ${info.eur} // US ${info.us} // ${info.cm} CM`;
+  function normalizeSizeToken(rawSize) {
+    const str = String(rawSize || "").trim();
+    if (!str) return "";
+    const lower = str.toLowerCase();
+    if (
+      lower === "unica" ||
+      lower === "única" ||
+      lower === "talla unica" ||
+      lower === "talla única" ||
+      lower === "one size" ||
+      lower === "u"
+    ) {
+      return "Talla Única";
+    }
+    if (["xs", "s", "m", "l", "xl", "xxl"].includes(lower)) {
+      return lower.toUpperCase();
+    }
+    return str;
+  }
+
+  function sortFashionSizes(sizesArray) {
+    const apparelRank = { XS: 1, S: 2, M: 3, L: 4, XL: 5, XXL: 6 };
+    return [...sizesArray].sort((a, b) => {
+      const sa = String(a).trim();
+      const sb = String(b).trim();
+      const na = Number(sa);
+      const nb = Number(sb);
+      const isNumA = Number.isFinite(na);
+      const isNumB = Number.isFinite(nb);
+
+      if (isNumA && isNumB) return na - nb;
+      if (isNumA && !isNumB) return -1;
+      if (!isNumA && isNumB) return 1;
+
+      const ra = apparelRank[sa.toUpperCase()] || 0;
+      const rb = apparelRank[sb.toUpperCase()] || 0;
+      if (ra && rb) return ra - rb;
+      if (ra && !rb) return -1;
+      if (!ra && rb) return 1;
+
+      if (sa === "Talla Única" && sb !== "Talla Única") return 1;
+      if (sb === "Talla Única" && sa !== "Talla Única") return -1;
+
+      return sa.localeCompare(sb);
+    });
+  }
+
+  function formatSizeEquiv(sizeVal) {
+    const key = String(sizeVal).trim();
+    const info = SIZE_CHART[key];
+    if (info) {
+      return `EUR ${info.eur} • US ${info.us} • ${info.cm} cm`;
+    }
+    if (key === "Talla Única") {
+      return "Ajuste Universal";
+    }
+    if (APPAREL_SIZES.includes(key.toUpperCase())) {
+      return `Talla ${key.toUpperCase()} Internacional`;
+    }
+    return `Talla ${key}`;
+  }
+
+  function formatSizeShortBadge(sizeVal) {
+    const key = String(sizeVal).trim();
+    const info = SIZE_CHART[key];
+    if (info) {
+      return `EUR ${info.eur} (US ${info.us})`;
+    }
+    return key;
+  }
+
+  function normalizeCategoryName(rawCategory, sizes) {
+    const cat = String(rawCategory || "").trim();
+    const lower = cat.toLowerCase();
+
+    if (lower === "calzado" || lower === "zapatos" || lower === "sneakers") {
+      return "Calzado";
+    }
+    if (
+      lower === "ropa" ||
+      lower === "indumentaria" ||
+      lower === "apparel" ||
+      lower.includes("hoodie") ||
+      lower.includes("franela") ||
+      lower.includes("camisa")
+    ) {
+      return "Ropa";
+    }
+    if (
+      lower === "accesorios" ||
+      lower === "accesorio" ||
+      lower === "accessories" ||
+      lower.includes("gorra") ||
+      lower.includes("bolso")
+    ) {
+      return "Accesorios";
+    }
+
+    // Mapear sub-colecciones clásicas de calzado a "Calzado"
+    const legacySneakerCats = [
+      "terrace & low-profile",
+      "court & high-top",
+      "techwear & y2k",
+      "skate & chunky"
+    ];
+    if (legacySneakerCats.includes(lower)) {
+      return "Calzado";
+    }
+
+    // Inferir por tipo de talla si la categoría vino vacía
+    if (!cat && Array.isArray(sizes) && sizes.length > 0) {
+      if (sizes.some((s) => Number.isFinite(Number(s)))) return "Calzado";
+      if (sizes.some((s) => APPAREL_SIZES.includes(String(s).toUpperCase()))) return "Ropa";
+      if (sizes.includes("Talla Única")) return "Accesorios";
+    }
+
+    return cat || "Calzado";
   }
 
   /* ========================================================================
-     1. PRELOADER ARQUITECTÓNICO DE CORTINA DIVIDIDA
+     1. PRELOADER OPCIONAL
      ======================================================================== */
   function initPreloader() {
     if (STORE.features.enablePreloader === false) {
@@ -619,7 +818,7 @@
     }
 
     let finished = false;
-    const duration = 1050;
+    const duration = 900;
     const startTime = performance.now();
 
     function completePreloader() {
@@ -633,8 +832,8 @@
         document.body.classList.add("site-loaded");
         setTimeout(() => {
           preloader.classList.add("is-done");
-        }, 960);
-      }, 120);
+        }, 920);
+      }, 100);
     }
 
     function step(now) {
@@ -655,13 +854,27 @@
     }
 
     requestAnimationFrame(step);
-    setTimeout(completePreloader, 2300);
+    setTimeout(completePreloader, 2100);
   }
 
   /* ========================================================================
-     2. CURSOR PERSONALIZADO ANIMADO + EFECTO MAGNÉTICO (SOLO DESKTOP)
+     2. CURSOR PERSONALIZADO OPCIONAL + BOTONES MAGNÉTICOS
      ======================================================================== */
   function initCustomCursor() {
+    if (IS_FINE_POINTER) {
+      document.querySelectorAll("[data-magnetic]").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          const rect = el.getBoundingClientRect();
+          const relX = e.clientX - (rect.left + rect.width / 2);
+          const relY = e.clientY - (rect.top + rect.height / 2);
+          el.style.transform = `translate3d(${(relX * 0.12).toFixed(2)}px, ${(relY * 0.16).toFixed(2)}px, 0)`;
+        });
+        el.addEventListener("mouseleave", () => {
+          el.style.transform = "translate3d(0, 0, 0)";
+        });
+      });
+    }
+
     if (!IS_FINE_POINTER || STORE.features.enableCustomCursor === false) return;
 
     const dot = document.getElementById("cursor-dot");
@@ -701,11 +914,11 @@
       if (mode === "visor") {
         ring.classList.add("is-visor");
         dot.classList.add("is-hidden");
-        label.textContent = "MULTI-ÁNGULO";
+        label.textContent = "ROTAR";
       } else if (mode === "card") {
         ring.classList.add("is-card");
         dot.classList.add("is-hidden");
-        label.textContent = "VER PAR";
+        label.textContent = "VER";
       } else if (mode === "interactive") {
         ring.classList.add("is-interactive");
         label.textContent = "";
@@ -716,27 +929,12 @@
 
     function updateCursorContext(target) {
       if (!target || !target.closest) return;
-
-      if (target.closest(".visor-hotspot")) {
-        setRingMode("interactive");
-        return;
-      }
-
-      if (target.closest('[data-cursor="visor"]')) {
-        setRingMode("visor");
-        return;
-      }
-
-      if (target.closest('[data-cursor="card"]')) {
-        setRingMode("card");
-        return;
-      }
-
+      if (target.closest(".visor-hotspot")) return setRingMode("interactive");
+      if (target.closest('[data-cursor="visor"]')) return setRingMode("visor");
+      if (target.closest('[data-cursor="card"]')) return setRingMode("card");
       if (target.closest("a, button, input, select, label, [role='button']")) {
-        setRingMode("interactive");
-        return;
+        return setRingMode("interactive");
       }
-
       setRingMode("default");
     }
 
@@ -753,30 +951,16 @@
     }
 
     requestAnimationFrame(renderCursor);
-
-    document.querySelectorAll("[data-magnetic]").forEach((el) => {
-      el.addEventListener("mousemove", (e) => {
-        const rect = el.getBoundingClientRect();
-        const relX = e.clientX - (rect.left + rect.width / 2);
-        const relY = e.clientY - (rect.top + rect.height / 2);
-        el.style.transform = `translate3d(${(relX * 0.14).toFixed(2)}px, ${(relY * 0.18).toFixed(2)}px, 0)`;
-      });
-      el.addEventListener("mouseleave", () => {
-        el.style.transform = "translate3d(0, 0, 0)";
-      });
-    });
   }
 
   /* ========================================================================
-     3. HERO MÓDULO VIDEO BLUEPRINT — PARALLAX SUAVE & COORDENADAS
+     3. HERO PARALLAX SUTIL
      ======================================================================== */
   function initHeroParallax() {
     if (!IS_FINE_POINTER) return;
 
     const heroSection = document.getElementById("hero-section");
     const rig = document.getElementById("hero-3d-rig");
-    const liveCoords = document.getElementById("hero-live-coords");
-
     if (!heroSection || !rig) return;
 
     let targetX = 0;
@@ -792,12 +976,6 @@
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
         targetX = Math.max(-1, Math.min(1, nx));
         targetY = Math.max(-1, Math.min(1, ny));
-
-        if (liveCoords) {
-          const px = String(Math.round(e.clientX)).padStart(4, "0");
-          const py = String(Math.round(e.clientY)).padStart(4, "0");
-          liveCoords.textContent = `${STORE.brand.coordinates} // X:${px} Y:${py}`;
-        }
       },
       { passive: true }
     );
@@ -812,8 +990,8 @@
       curY += (targetY - curY) * 0.08;
 
       if (Math.abs(curX) > 0.001 || Math.abs(curY) > 0.001) {
-        const rotY = (curX * 3.6).toFixed(2);
-        const rotX = (-curY * 2.8).toFixed(2);
+        const rotY = (curX * 2.8).toFixed(2);
+        const rotX = (-curY * 2.2).toFixed(2);
         rig.style.transform = `rotateX(${rotX}deg) rotateY(${rotY}deg)`;
       }
 
@@ -824,7 +1002,7 @@
   }
 
   /* ========================================================================
-     4. MOTOR DE SCROLL MAESTRO, SEPARADORES SVG & REVEALS
+     4. MOTOR DE SCROLL & REVEALS
      ======================================================================== */
   let revealObserver = null;
 
@@ -845,7 +1023,7 @@
           }
         });
       },
-      { threshold: 0.1, rootMargin: "0px 0px -36px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -30px 0px" }
     );
 
     document.querySelectorAll(".reveal-up, .reveal-mask").forEach((el) => {
@@ -865,7 +1043,6 @@
 
   function initMasterScroll() {
     const progressEl = document.getElementById("scroll-progress");
-    const telemetryPct = document.getElementById("scroll-telemetry-pct");
     const navbar = document.getElementById("main-navbar");
     const visorSection = document.getElementById("visor-especializado");
     const visorWord = document.getElementById("visor-parallax-word");
@@ -880,14 +1057,10 @@
       if (progressEl) {
         progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
       }
-      if (telemetryPct) {
-        telemetryPct.textContent = String(Math.round(ratio * 100)).padStart(2, "0") + "%";
-      }
       if (navbar) {
-        navbar.classList.toggle("is-scrolled", scrollY > 28);
+        navbar.classList.toggle("is-scrolled", scrollY > 24);
       }
 
-      /* Parallax tipografía VOMERO 5 + transición multi-ángulo suave al hacer scroll en Desktop */
       if (visorSection && STORE.features.enableSpecializedViewer !== false) {
         const rect = visorSection.getBoundingClientRect();
         const viewH = window.innerHeight;
@@ -899,7 +1072,7 @@
           );
 
           if (visorWord) {
-            const shiftX = (0.5 - sectionProgress) * 125;
+            const shiftX = (0.5 - sectionProgress) * 110;
             visorWord.style.transform = `translate3d(${shiftX.toFixed(1)}px, 0, 0)`;
           }
 
@@ -934,12 +1107,12 @@
   }
 
   /* ========================================================================
-     5. VISOR ESPECIALIZADO // ZOOM VOMERO 5 (MULTI-ÁNGULO + DIAL + HOTSPOTS)
+     5. VISOR ESPECIALIZADO MULTI-ÁNGULO
      ======================================================================== */
   function renderVisorHotspotsAndConnector() {
     const layer = document.getElementById("visor-hotspots-layer");
     const svgConn = document.getElementById("visor-connector-svg");
-    if (!layer || !svgConn) return;
+    if (!layer || !svgConn || !VISOR_DATA) return;
 
     const frameData = VISOR_DATA.frames[state.visor.currentFrame];
     const hotspots = frameData.hotspots || [];
@@ -967,8 +1140,8 @@
 
       floatingHtml = `
         <div class="visor-floating-tag" style="left: ${tagX}%; top: ${tagY}%;">
-          <span class="block font-mono text-[8px] tracking-[0.16em] text-signal font-bold uppercase">${hs.tag}</span>
-          <span class="block font-display text-[11px] sm:text-xs font-bold text-gallery tracking-tight">${hs.title}</span>
+          <span class="block font-mono text-[8px] tracking-wider text-accent-dark font-bold uppercase">${hs.tag}</span>
+          <span class="block font-display text-[11px] sm:text-xs font-bold text-white tracking-tight">${hs.title}</span>
         </div>
       `;
     }
@@ -996,19 +1169,17 @@
     layer.querySelectorAll("[data-hotspot-idx]").forEach((btn) => {
       const activate = (e) => {
         e.stopPropagation();
-        const idx = Number(btn.dataset.hotspotIdx);
-        state.visor.selectedHotspotIndex = idx;
+        state.visor.selectedHotspotIndex = Number(btn.dataset.hotspotIdx);
         state.visor.lastManualInteraction = Date.now();
         renderVisorHotspotsAndConnector();
       };
       btn.addEventListener("click", activate);
-      if (IS_FINE_POINTER) {
-        btn.addEventListener("mouseenter", activate);
-      }
+      if (IS_FINE_POINTER) btn.addEventListener("mouseenter", activate);
     });
   }
 
   function applyVisorDiscreteFrame(frameIdx, spinDirection = 0) {
+    if (!VISOR_DATA) return;
     const total = VISOR_DATA.frames.length;
     const safeIdx = ((frameIdx % total) + total) % total;
     if (safeIdx === state.visor.currentFrame) return;
@@ -1041,7 +1212,7 @@
     document.querySelectorAll("[data-visor-thumb]").forEach((btn) => {
       const idx = Number(btn.dataset.visorThumb);
       const active = idx === safeIdx;
-      btn.classList.toggle("border-carbon", active);
+      btn.classList.toggle("border-signal", active);
       btn.classList.toggle("border-tech", !active);
       btn.classList.toggle("opacity-70", !active);
     });
@@ -1050,6 +1221,8 @@
   }
 
   function initVisorEspecializado() {
+    if (!VISOR_DATA) return;
+
     const stage = document.getElementById("visor-drag-stage");
     const rig3d = document.getElementById("visor-3d-rig");
     const floorShadow = document.getElementById("visor-floor-shadow");
@@ -1079,12 +1252,8 @@
       state.visor.targetSnapAngle = safeIdx * 90;
     }
 
-    if (prevBtn) {
-      prevBtn.addEventListener("click", () => snapToStation(state.visor.currentFrame - 1));
-    }
-    if (nextBtn) {
-      nextBtn.addEventListener("click", () => snapToStation(state.visor.currentFrame + 1));
-    }
+    if (prevBtn) prevBtn.addEventListener("click", () => snapToStation(state.visor.currentFrame - 1));
+    if (nextBtn) nextBtn.addEventListener("click", () => snapToStation(state.visor.currentFrame + 1));
 
     document.querySelectorAll("[data-visor-thumb]").forEach((btn) => {
       btn.addEventListener("click", () => snapToStation(Number(btn.dataset.visorThumb)));
@@ -1100,20 +1269,16 @@
       });
     }
 
-    /* Arrastre horizontal multi-ángulo con inercia suave + inclinación 3D */
     if (stage) {
       let lastX = 0;
 
       stage.addEventListener("pointerdown", (e) => {
-        if (e.target.closest(".visor-hotspot") || e.target.closest("button")) {
-          return;
-        }
+        if (e.target.closest(".visor-hotspot") || e.target.closest("button")) return;
         state.visor.isDragging = true;
         state.visor.targetSnapAngle = null;
         state.visor.velocity = 0;
         state.visor.lastManualInteraction = Date.now();
         lastX = e.clientX;
-
         if (stage.setPointerCapture) {
           try {
             stage.setPointerCapture(e.pointerId);
@@ -1125,8 +1290,8 @@
         const rect = stage.getBoundingClientRect();
         const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        state.visor.hoverTiltY = Math.max(-1, Math.min(1, nx)) * 6.5;
-        state.visor.hoverTiltX = Math.max(-1, Math.min(1, -ny)) * 4.5;
+        state.visor.hoverTiltY = Math.max(-1, Math.min(1, nx)) * 6;
+        state.visor.hoverTiltX = Math.max(-1, Math.min(1, -ny)) * 4;
 
         if (!state.visor.isDragging) return;
 
@@ -1167,20 +1332,17 @@
           } else {
             v.angle = normalizeAngle(v.angle + diff * 0.15);
           }
+        } else if (Math.abs(v.velocity) > 0.08) {
+          v.angle = normalizeAngle(v.angle + v.velocity);
+          v.velocity *= 0.92;
         } else {
-          if (Math.abs(v.velocity) > 0.08) {
-            v.angle = normalizeAngle(v.angle + v.velocity);
-            v.velocity *= 0.92;
-          } else {
-            v.velocity = 0;
-            const nearest = Math.round(v.angle / 90) * 90;
-            const diff = shortestAngleDiff(v.angle, nearest);
-            if (Math.abs(diff) > 0.15) {
-              v.angle = normalizeAngle(v.angle + diff * 0.1);
-            } else {
-              v.angle = normalizeAngle(nearest);
-            }
-          }
+          v.velocity = 0;
+          const nearest = Math.round(v.angle / 90) * 90;
+          const diff = shortestAngleDiff(v.angle, nearest);
+          v.angle =
+            Math.abs(diff) > 0.15
+              ? normalizeAngle(v.angle + diff * 0.1)
+              : normalizeAngle(nearest);
         }
       }
 
@@ -1191,7 +1353,8 @@
 
       const stationCenter = v.currentFrame * 90;
       const intraOffset = shortestAngleDiff(stationCenter, v.angle);
-      const desiredTiltY = v.hoverTiltY + intraOffset * 0.15 + Math.max(-7, Math.min(7, v.velocity * 0.35));
+      const desiredTiltY =
+        v.hoverTiltY + intraOffset * 0.15 + Math.max(-7, Math.min(7, v.velocity * 0.35));
       const desiredTiltX = v.hoverTiltX;
 
       v.curTiltY += (desiredTiltY - v.curTiltY) * 0.16;
@@ -1207,12 +1370,11 @@
         floorShadow.style.transform = `translate3d(${shX}px, ${shY}px, 0) scaleX(${shScale})`;
       }
 
-      // Actualizar aguja y cuadrante activo del dial gráfico SVG (01/04..04/04)
       if (dialNeedle) {
         dialNeedle.setAttribute("transform", `rotate(${v.angle.toFixed(1)} 60 60)`);
       }
       if (dialArc) {
-        const progress = Math.max(0.25, ((v.currentFrame + 1) / 4));
+        const progress = Math.max(0.25, (v.currentFrame + 1) / 4);
         const offset = CIRCUMFERENCE * (1 - progress);
         dialArc.setAttribute("stroke-dashoffset", offset.toFixed(2));
       }
@@ -1222,14 +1384,13 @@
 
     requestAnimationFrame(tickVisorPhysics);
 
-    // Selector directo de tallas EUR 38-44
     if (sizesGrid) {
-      sizesGrid.innerHTML = ALL_SIZES.map(
+      sizesGrid.innerHTML = FOOTWEAR_SIZES.map(
         (sz) => `
           <button
             type="button"
             data-visor-size="${sz}"
-            class="size-pill h-9 rounded-lg border border-tech bg-gallery hover:border-carbon font-display text-xs font-semibold text-carbon"
+            class="size-pill h-9 rounded-xl border border-tech bg-white hover:border-signal font-display text-xs font-semibold text-carbon"
           >
             ${sz}
           </button>
@@ -1238,10 +1399,10 @@
 
       sizesGrid.querySelectorAll("[data-visor-size]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const sz = Number(btn.dataset.visorSize);
+          const sz = btn.dataset.visorSize;
           state.visor.selectedSize = sz;
           sizesGrid.querySelectorAll(".size-pill").forEach((b) => {
-            b.classList.toggle("is-selected", Number(b.dataset.visorSize) === sz);
+            b.classList.toggle("is-selected", b.dataset.visorSize === sz);
           });
           if (sizeEquiv) sizeEquiv.textContent = formatSizeEquiv(sz);
           if (sizeAlert) sizeAlert.classList.add("hidden");
@@ -1258,15 +1419,18 @@
         const vomeroProduct =
           PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId)) ||
           FALLBACK_PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId)) ||
-          PRODUCTS[19] ||
-          FALLBACK_PRODUCTS[19];
-        addToCart(vomeroProduct, state.visor.selectedSize);
+          PRODUCTS[0];
+        if (vomeroProduct) {
+          addToCart(vomeroProduct, state.visor.selectedSize);
+        }
       });
     }
 
-      if (openBpModalBtn) {
+    if (openBpModalBtn) {
       openBpModalBtn.addEventListener("click", () => {
-        const vomeroProduct = PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId));
+        const vomeroProduct =
+          PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId)) ||
+          FALLBACK_PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId));
         if (vomeroProduct) {
           openQuickView(vomeroProduct.id, state.visor.selectedSize);
         }
@@ -1275,7 +1439,7 @@
   }
 
   /* ========================================================================
-     5B. CARGA DINÁMICA DE CATÁLOGO DESDE GOOGLE SHEETS CSV (CON FALLBACK LOCAL)
+     5B. CARGA DE CATÁLOGO (ADMIN LOCALSTORAGE / GOOGLE SHEETS CSV / DATA.JS)
      ======================================================================== */
   function parseCSVText(csvText) {
     const text = String(csvText || "").replace(/^\uFEFF/, "");
@@ -1297,26 +1461,24 @@
         } else {
           currentField += ch;
         }
+      } else if (ch === '"') {
+        inQuotes = true;
+      } else if (ch === ",") {
+        currentRow.push(currentField);
+        currentField = "";
+      } else if (ch === "\r" && next === "\n") {
+        currentRow.push(currentField);
+        rows.push(currentRow);
+        currentRow = [];
+        currentField = "";
+        i++;
+      } else if (ch === "\n" || ch === "\r") {
+        currentRow.push(currentField);
+        rows.push(currentRow);
+        currentRow = [];
+        currentField = "";
       } else {
-        if (ch === '"') {
-          inQuotes = true;
-        } else if (ch === ",") {
-          currentRow.push(currentField);
-          currentField = "";
-        } else if (ch === "\r" && next === "\n") {
-          currentRow.push(currentField);
-          rows.push(currentRow);
-          currentRow = [];
-          currentField = "";
-          i++;
-        } else if (ch === "\n" || ch === "\r") {
-          currentRow.push(currentField);
-          rows.push(currentRow);
-          currentRow = [];
-          currentField = "";
-        } else {
-          currentField += ch;
-        }
+        currentField += ch;
       }
     }
 
@@ -1344,51 +1506,98 @@
     return records;
   }
 
-  function buildProductFromCsvRow(row, index) {
-    const rawId = row.id !== undefined && row.id !== "" ? row.id : index + 1;
+  function normalizeProductRecord(rawItem, index) {
+    const rawId = rawItem.id !== undefined && rawItem.id !== "" ? rawItem.id : index + 1;
     const numId = Number(rawId);
     const id = Number.isFinite(numId) && numId > 0 ? numId : rawId;
 
     const fallbackMatch =
       FALLBACK_PRODUCTS.find((p) => String(p.id) === String(id)) ||
-      (row.sku ? FALLBACK_PRODUCTS.find((p) => p.sku === row.sku) : null) ||
+      (rawItem.sku ? FALLBACK_PRODUCTS.find((p) => p.sku === rawItem.sku) : null) ||
       null;
 
     const paddedNum = String(typeof id === "number" ? id : index + 1).padStart(3, "0");
-    const itemCode = row.itemCode || row.item_code || (fallbackMatch && fallbackMatch.itemCode) || `#${paddedNum}`;
-    const dropCode = row.dropCode || row.drop_code || (fallbackMatch && fallbackMatch.dropCode) || `DROP // ${itemCode}`;
+    const itemCode =
+      rawItem.itemCode ||
+      rawItem.item_code ||
+      (fallbackMatch && fallbackMatch.itemCode) ||
+      `#${paddedNum}`;
 
-    const parsedPrice = Number(String(row.price || "0").replace(/[^0-9.-]+/g, ""));
+    const parsedPrice = Number(String(rawItem.price ?? "0").replace(/[^0-9.-]+/g, ""));
     const price = Number.isFinite(parsedPrice) ? parsedPrice : 0;
 
-    const sizes = String(row.sizes || "")
-      .split(",")
-      .map((s) => s.trim())
-      .filter(Boolean);
+    let sizesArray = [];
+    if (Array.isArray(rawItem.sizes)) {
+      sizesArray = rawItem.sizes.map(normalizeSizeToken).filter(Boolean);
+    } else if (rawItem.sizes !== undefined && rawItem.sizes !== null) {
+      sizesArray = String(rawItem.sizes)
+        .split(",")
+        .map(normalizeSizeToken)
+        .filter(Boolean);
+    } else if (fallbackMatch && Array.isArray(fallbackMatch.sizes)) {
+      sizesArray = fallbackMatch.sizes.map(normalizeSizeToken).filter(Boolean);
+    }
+
+    const category = normalizeCategoryName(
+      rawItem.category || (fallbackMatch && fallbackMatch.category),
+      sizesArray
+    );
+
+    if (sizesArray.length === 0) {
+      if (category === "Ropa") sizesArray = [...CORE_APPAREL_SIZES];
+      else if (category === "Accesorios") sizesArray = [...ACCESSORY_SIZES];
+      else sizesArray = [...FOOTWEAR_SIZES];
+    }
+
+    sizesArray = sortFashionSizes([...new Set(sizesArray)]);
+
+    const subCategory =
+      rawItem.subCategory ||
+      (rawItem.category && rawItem.category !== category ? rawItem.category : "") ||
+      (fallbackMatch && fallbackMatch.subCategory) ||
+      category;
+
+    const dropCode =
+      rawItem.dropCode ||
+      rawItem.drop_code ||
+      (fallbackMatch && fallbackMatch.dropCode) ||
+      `${category.toUpperCase()} • ${itemCode}`;
 
     const silhouette =
-      row.silhouette || (fallbackMatch && fallbackMatch.silhouette) || "terrace";
+      rawItem.silhouette || (fallbackMatch && fallbackMatch.silhouette) || "terrace";
     const anchorsMap =
       typeof SILHOUETTE_ANCHORS !== "undefined" ? SILHOUETTE_ANCHORS : null;
     const anchors =
       (anchorsMap && (anchorsMap[silhouette] || anchorsMap.terrace)) || [];
 
-    const material = row.material || (fallbackMatch && fallbackMatch.material) || "VERIFICADO EN BÓVEDA";
-    const outsole = row.outsole || (fallbackMatch && fallbackMatch.outsole) || "SUELA DE ARCHIVO";
-    const origin = row.origin || (fallbackMatch && fallbackMatch.origin) || `${STORE.brand.seriesLabel} // ARCHIVE`;
-    const status = row.status || (fallbackMatch && fallbackMatch.status) || "EN BÓVEDA // 100% VERIFICADO";
+    const material =
+      rawItem.material || (fallbackMatch && fallbackMatch.material) || "CALIDAD PREMIUM";
+    const outsole =
+      rawItem.outsole || (fallbackMatch && fallbackMatch.outsole) || "ACABADO ORIGINAL";
+    const origin =
+      rawItem.origin ||
+      (fallbackMatch && fallbackMatch.origin) ||
+      `${STORE.brand.seriesLabel} // ${category.toUpperCase()}`;
+    const status =
+      rawItem.status || (fallbackMatch && fallbackMatch.status) || "DISPONIBLE // STOCK ACTIVO";
 
-    let annotations = fallbackMatch && Array.isArray(fallbackMatch.annotations) ? fallbackMatch.annotations : null;
+    let annotations =
+      rawItem.annotations && Array.isArray(rawItem.annotations) && rawItem.annotations.length
+        ? rawItem.annotations
+        : fallbackMatch && Array.isArray(fallbackMatch.annotations)
+        ? fallbackMatch.annotations
+        : null;
+
     if (!annotations || annotations.length === 0) {
       const defaultPairs = [
-        ["UPPER", material],
-        ["SILUETA", (row.category || "ARCHIVE").toUpperCase()],
-        ["ORIGEN", origin],
-        ["OUTSOLE", outsole]
+        ["MATERIAL", material],
+        ["CATEGORÍA", category.toUpperCase()],
+        ["COLECCIÓN", origin],
+        ["ACABADO", outsole]
       ];
       annotations = anchors.map((anchor, idx) => ({
         ...anchor,
-        title: defaultPairs[idx] ? defaultPairs[idx][0] : `SPEC 0${idx + 1}`,
+        title: defaultPairs[idx] ? defaultPairs[idx][0] : `DETALLE 0${idx + 1}`,
         detail: defaultPairs[idx] ? defaultPairs[idx][1] : status
       }));
     }
@@ -1397,96 +1606,121 @@
       id,
       itemCode,
       dropCode,
-      name: row.name || (fallbackMatch && fallbackMatch.name) || `Modelo ${itemCode}`,
-      colorway: row.colorway || (fallbackMatch && fallbackMatch.colorway) || "",
-      brand: row.brand || (fallbackMatch && fallbackMatch.brand) || "",
-      category: row.category || (fallbackMatch && fallbackMatch.category) || "",
+      name: rawItem.name || (fallbackMatch && fallbackMatch.name) || `Producto ${itemCode}`,
+      colorway: rawItem.colorway || (fallbackMatch && fallbackMatch.colorway) || "Edición Estándar",
+      brand: rawItem.brand || (fallbackMatch && fallbackMatch.brand) || STORE.brand.name,
+      category,
+      subCategory,
       silhouette,
       price,
-      image: row.image || (fallbackMatch && fallbackMatch.image) || "Fotos/shoe-01.jpg",
-      sku: row.sku || (fallbackMatch && fallbackMatch.sku) || "",
+      image: rawItem.image || (fallbackMatch && fallbackMatch.image) || "Fotos/shoe-01.jpg",
+      sku: rawItem.sku || (fallbackMatch && fallbackMatch.sku) || `SKU-${paddedNum}`,
       material,
       outsole,
       origin,
       status,
-      sizes,
-      description: row.description || (fallbackMatch && fallbackMatch.description) || "",
+      sizes: sizesArray,
+      active:
+        rawItem.active === undefined
+          ? true
+          : rawItem.active === true || String(rawItem.active).trim().toUpperCase() === "TRUE",
+      description:
+        rawItem.description ||
+        (fallbackMatch && fallbackMatch.description) ||
+        `${rawItem.name || "Producto"} disponible con entrega rápida y confirmación directa por WhatsApp.`,
       annotations
     };
   }
 
+  function updateTotalCountBadges() {
+    document.querySelectorAll('[data-cfg="catalog-total-count"]').forEach((el) => {
+      el.textContent = String(PRODUCTS.length);
+    });
+  }
+
   async function loadCatalog() {
+    const catCfg = STORE.catalog || {};
     const csvUrl =
-      STORE.catalog && typeof STORE.catalog.googleSheetCsvUrl === "string"
-        ? STORE.catalog.googleSheetCsvUrl.trim()
-        : "";
+      typeof catCfg.googleSheetCsvUrl === "string" ? catCfg.googleSheetCsvUrl.trim() : "";
+    const hasCustomProducts = Array.isArray(catCfg.products) && catCfg.products.length > 0;
+    const preferSheets = catCfg.source === "sheets" && Boolean(csvUrl);
 
-    if (!csvUrl) {
-      console.warn("[Catálogo] googleSheetCsvUrl está vacío. Usando respaldo local (data.js).");
-      PRODUCTS = FALLBACK_PRODUCTS;
+    if (preferSheets || (!hasCustomProducts && csvUrl)) {
+      try {
+        const response = await fetch(csvUrl, { cache: "no-store" });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} al consultar Google Sheet CSV`);
+        }
+        const csvText = await response.text();
+        const rows = parseCSVText(csvText);
+        const activeProducts = rows
+          .filter((row) => String(row.active || "TRUE").trim().toUpperCase() === "TRUE")
+          .map((row, idx) => normalizeProductRecord(row, idx));
+
+        if (activeProducts.length > 0) {
+          PRODUCTS = activeProducts;
+          updateTotalCountBadges();
+          return PRODUCTS;
+        }
+      } catch (err) {
+        console.warn("[Catálogo] Error al consultar Google Sheets CSV; usando catálogo local.", err);
+      }
+    }
+
+    if (hasCustomProducts) {
+      PRODUCTS = catCfg.products
+        .map((item, idx) => normalizeProductRecord(item, idx))
+        .filter((item) => item.active !== false);
+      updateTotalCountBadges();
       return PRODUCTS;
     }
 
-    try {
-      const response = await fetch(csvUrl, { cache: "no-store" });
-      if (!response.ok) {
-        throw new Error(`HTTP ${response.status} al consultar Google Sheet CSV`);
-      }
-
-      const csvText = await response.text();
-      const rows = parseCSVText(csvText);
-
-      const activeProducts = rows
-        .filter((row) => String(row.active || "").trim().toUpperCase() === "TRUE")
-        .map((row, idx) => buildProductFromCsvRow(row, idx));
-
-      if (activeProducts.length === 0) {
-        throw new Error("El CSV no contiene productos activos (active === TRUE).");
-      }
-
-      PRODUCTS = activeProducts;
-      return PRODUCTS;
-    } catch (err) {
-      console.warn("[Catálogo] No se pudo cargar Google Sheet CSV; usando respaldo local (data.js).", err);
-      PRODUCTS = FALLBACK_PRODUCTS;
-      return PRODUCTS;
-    }
+    PRODUCTS = FALLBACK_PRODUCTS.map((item, idx) => normalizeProductRecord(item, idx)).filter(
+      (item) => item.active !== false
+    );
+    updateTotalCountBadges();
+    return PRODUCTS;
   }
 
   /* ========================================================================
-     6. CATÁLOGO DE LOS 25 PARES CON RELIEVE 3D TILT + FILTROS EN VIVO
+     6. CATÁLOGO MULTI-CATEGORÍA + FILTROS INTELIGENTES DE TALLA
      ======================================================================== */
-  const DEFAULT_BRANDS_ORDER = ["Nike", "Jordan", "Adidas", "New Balance", "Puma", "ASICS", "Vans"];
-  const DEFAULT_CATEGORIES_ORDER = [
-    "Terrace & Low-Profile",
-    "Court & High-Top",
-    "Techwear & Y2K",
-    "Skate & Chunky"
+  const FASHION_CATEGORIES_ORDER = ["Calzado", "Ropa", "Accesorios"];
+  const DEFAULT_BRANDS_ORDER = [
+    "Nike",
+    "Jordan",
+    "Adidas",
+    "New Balance",
+    "Essentials Studio",
+    "Vértice Goods",
+    "Puma",
+    "ASICS",
+    "Vans"
   ];
 
   function getDynamicFilterLists() {
-    const brandSet = new Set(PRODUCTS.map((p) => p.brand).filter(Boolean));
+    const catSet = new Set(PRODUCTS.map((p) => p.category).filter(Boolean));
+    const orderedCats = [
+      ...FASHION_CATEGORIES_ORDER.filter((c) => catSet.has(c)),
+      ...[...catSet].filter((c) => !FASHION_CATEGORIES_ORDER.includes(c))
+    ];
+
+    const productsForBrandAndSize =
+      state.filters.category === "Todas"
+        ? PRODUCTS
+        : PRODUCTS.filter((p) => p.category === state.filters.category);
+
+    const brandSet = new Set(productsForBrandAndSize.map((p) => p.brand).filter(Boolean));
     const orderedBrands = [
       ...DEFAULT_BRANDS_ORDER.filter((b) => brandSet.has(b)),
       ...[...brandSet].filter((b) => !DEFAULT_BRANDS_ORDER.includes(b))
     ];
 
-    const catSet = new Set(PRODUCTS.map((p) => p.category).filter(Boolean));
-    const orderedCats = [
-      ...DEFAULT_CATEGORIES_ORDER.filter((c) => catSet.has(c)),
-      ...[...catSet].filter((c) => !DEFAULT_CATEGORIES_ORDER.includes(c))
-    ];
-
     const sizeSet = new Set();
-    PRODUCTS.forEach((p) => {
+    productsForBrandAndSize.forEach((p) => {
       (p.sizes || []).forEach((s) => sizeSet.add(String(s).trim()));
     });
-    const orderedSizes = (sizeSet.size > 0 ? [...sizeSet] : ALL_SIZES.map(String)).sort((a, b) => {
-      const na = Number(a);
-      const nb = Number(b);
-      if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
-      return a.localeCompare(b);
-    });
+    const orderedSizes = sortFashionSizes([...sizeSet]);
 
     return {
       brands: ["Todas", ...orderedBrands],
@@ -1499,7 +1733,60 @@
     const brandContainer = document.getElementById("brand-filters");
     const catContainer = document.getElementById("category-filters");
     const sizeContainer = document.getElementById("size-filters");
-    const { brands: BRANDS_LIST, categories: CATEGORIES_LIST, sizes: SIZES_FILTER_LIST } = getDynamicFilterLists();
+    const {
+      brands: BRANDS_LIST,
+      categories: CATEGORIES_LIST,
+      sizes: SIZES_FILTER_LIST
+    } = getDynamicFilterLists();
+
+    // Si la marca o talla activa ya no existe dentro de la categoría elegida, reiniciar ese subfiltro
+    if (state.filters.brand !== "Todas" && !BRANDS_LIST.includes(state.filters.brand)) {
+      state.filters.brand = "Todas";
+    }
+    if (state.filters.size !== "Todas" && !SIZES_FILTER_LIST.includes(String(state.filters.size))) {
+      state.filters.size = "Todas";
+    }
+
+    if (catContainer) {
+      const catIcons = {
+        Todas: "layers",
+        Calzado: "footprints",
+        Ropa: "shirt",
+        Accesorios: "watch"
+      };
+      const pillsHtml = CATEGORIES_LIST.map((cat) => {
+        const active = state.filters.category === cat;
+        const count =
+          cat === "Todas"
+            ? PRODUCTS.length
+            : PRODUCTS.filter((p) => p.category === cat).length;
+        const iconName = catIcons[cat] || "tag";
+        return `
+          <button
+            type="button"
+            data-filter-cat="${cat}"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold shrink-0 transition-all ${
+              active
+                ? "bg-signal text-white border-signal shadow-sm"
+                : "bg-white text-carbon border-tech hover:border-signal"
+            }"
+          >
+            <i data-lucide="${iconName}" class="w-3.5 h-3.5"></i>
+            <span>${cat}</span>
+            <span class="text-[10px] font-mono ${active ? "text-white/85" : "text-graphite"}">(${count})</span>
+          </button>
+        `;
+      }).join("");
+      catContainer.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Categoría:</span>${pillsHtml}`;
+
+      catContainer.querySelectorAll("[data-filter-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.filters.category = btn.dataset.filterCat;
+          renderFilterControls();
+          renderCatalogGrid();
+        });
+      });
+    }
 
     if (brandContainer) {
       const pillsHtml = BRANDS_LIST.map((brand) => {
@@ -1508,49 +1795,21 @@
           <button
             type="button"
             data-filter-brand="${brand}"
-            class="px-3 py-1.5 rounded-full border font-mono text-[10.5px] uppercase tracking-[0.13em] shrink-0 transition-colors ${
+            class="px-3 py-1.5 rounded-full border text-xs font-medium shrink-0 transition-colors ${
               active
                 ? "bg-carbon text-white border-carbon"
-                : "bg-concrete text-carbon border-tech hover:border-carbon"
+                : "bg-white text-carbon border-tech hover:border-signal"
             }"
           >
             ${brand}
           </button>
         `;
       }).join("");
-      brandContainer.innerHTML = `<span class="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite mr-1 shrink-0">Marca:</span>${pillsHtml}`;
+      brandContainer.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Marca:</span>${pillsHtml}`;
 
       brandContainer.querySelectorAll("[data-filter-brand]").forEach((btn) => {
         btn.addEventListener("click", () => {
           state.filters.brand = btn.dataset.filterBrand;
-          renderFilterControls();
-          renderCatalogGrid();
-        });
-      });
-    }
-
-    if (catContainer) {
-      const pillsHtml = CATEGORIES_LIST.map((cat) => {
-        const active = state.filters.category === cat;
-        return `
-          <button
-            type="button"
-            data-filter-cat="${cat}"
-            class="px-3 py-1.5 rounded-full border font-mono text-[10.5px] uppercase tracking-[0.12em] shrink-0 transition-colors ${
-              active
-                ? "bg-carbon text-white border-carbon"
-                : "bg-concrete text-carbon border-tech hover:border-carbon"
-            }"
-          >
-            ${cat}
-          </button>
-        `;
-      }).join("");
-      catContainer.innerHTML = `<span class="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite mr-1 shrink-0">Colección:</span>${pillsHtml}`;
-
-      catContainer.querySelectorAll("[data-filter-cat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          state.filters.category = btn.dataset.filterCat;
           renderFilterControls();
           renderCatalogGrid();
         });
@@ -1564,17 +1823,17 @@
           <button
             type="button"
             data-filter-size="${sz}"
-            class="h-8 px-2.5 rounded-full border font-mono text-[10.5px] font-semibold transition-colors ${
+            class="h-8 px-3 rounded-full border text-xs font-semibold shrink-0 transition-colors ${
               active
-                ? "bg-signal text-white border-signal"
-                : "bg-concrete text-carbon border-tech hover:border-carbon"
+                ? "bg-signal text-white border-signal shadow-xs"
+                : "bg-white text-carbon border-tech hover:border-signal"
             }"
           >
             ${sz}
           </button>
         `;
       }).join("");
-      sizeContainer.innerHTML = `<span class="font-mono text-[10px] uppercase tracking-[0.18em] text-graphite mr-1">Talla:</span>${pillsHtml}`;
+      sizeContainer.innerHTML = `<span class="text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Talla:</span>${pillsHtml}`;
 
       sizeContainer.querySelectorAll("[data-filter-size]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -1585,6 +1844,7 @@
       });
     }
 
+    refreshIcons();
     updateResetButtonVisibility();
   }
 
@@ -1625,7 +1885,8 @@
     const query = state.filters.search.trim().toLowerCase();
     return PRODUCTS.filter((item) => {
       if (state.filters.brand !== "Todas" && item.brand !== state.filters.brand) return false;
-      if (state.filters.category !== "Todas" && item.category !== state.filters.category) return false;
+      if (state.filters.category !== "Todas" && item.category !== state.filters.category)
+        return false;
       if (state.filters.size !== "Todas") {
         const targetSize = String(state.filters.size);
         if (!(item.sizes || []).some((s) => String(s) === targetSize)) return false;
@@ -1636,8 +1897,10 @@
           item.colorway,
           item.brand,
           item.category,
+          item.subCategory,
           item.itemCode,
-          item.sku
+          item.sku,
+          ...(item.sizes || [])
         ]
           .join(" ")
           .toLowerCase();
@@ -1658,10 +1921,10 @@
         const nx = (x / rect.width) * 2 - 1;
         const ny = (y / rect.height) * 2 - 1;
 
-        const rotY = (nx * 6.5).toFixed(2);
-        const rotX = (-ny * 5.5).toFixed(2);
+        const rotY = (nx * 4.5).toFixed(2);
+        const rotX = (-ny * 4.0).toFixed(2);
 
-        card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(0, -5px, 0)`;
+        card.style.transform = `perspective(950px) rotateX(${rotX}deg) rotateY(${rotY}deg) translate3d(0, -4px, 0)`;
         card.style.setProperty("--glare-x", `${((x / rect.width) * 100).toFixed(1)}%`);
         card.style.setProperty("--glare-y", `${((y / rect.height) * 100).toFixed(1)}%`);
       });
@@ -1691,8 +1954,8 @@
 
     grid.innerHTML = filtered
       .map((item, idx) => {
-        const delayMs = (idx % 4) * 50;
-        const sizesText = item.sizes.join(" · ");
+        const delayMs = (idx % 4) * 40;
+        const sizesText = (item.sizes || []).join(" · ");
         return `
           <article
             class="product-card reveal-up flex flex-col justify-between"
@@ -1701,14 +1964,9 @@
           >
             <div class="product-card-glare" aria-hidden="true"></div>
 
-            <span class="reg-mark reg-mark--tl">+</span>
-            <span class="reg-mark reg-mark--tr">+</span>
-            <span class="reg-mark reg-mark--bl">+</span>
-            <span class="reg-mark reg-mark--br">+</span>
-
-            <div class="px-4 pt-3.5 pb-2 flex items-center justify-between border-b border-tech bg-concrete/80 font-mono text-[10px] tracking-[0.13em] uppercase">
-              <span class="text-carbon font-semibold">${STORE.brand.seriesLabel} // ${item.itemCode}</span>
-              <span class="text-graphite">${item.brand}</span>
+            <div class="px-4 py-2.5 flex items-center justify-between border-b border-tech bg-gallery/70 text-[11px] font-semibold">
+              <span class="text-carbon">${item.category}</span>
+              <span class="text-graphite font-medium">${item.brand}</span>
             </div>
 
             <div
@@ -1723,49 +1981,42 @@
                 class="product-card-img"
               />
 
-              <div class="card-hover-coords absolute top-2.5 left-3 z-10 bg-gallery/90 backdrop-blur-sm border border-tech px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-carbon">
-                ${STORE.brand.coordinates}
-              </div>
-
               <div class="absolute bottom-2.5 right-2.5 z-10">
-                <span class="drop-tab-badge">${item.dropCode}</span>
+                <span class="drop-tab-badge shadow-xs">${item.itemCode}</span>
               </div>
             </div>
 
-            <div class="p-4 flex-1 flex flex-col justify-between space-y-4 bg-concrete">
+            <div class="p-4 flex-1 flex flex-col justify-between space-y-4 bg-white">
               <div>
                 <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <span class="block font-mono text-[9.5px] uppercase tracking-[0.14em] text-graphite">
-                      ${item.category}
-                    </span>
+                  <div class="min-w-0">
                     <h3
-                      class="font-display font-bold text-base sm:text-lg text-carbon leading-snug mt-0.5 cursor-pointer hover:text-signal transition-colors"
+                      class="font-display font-bold text-base sm:text-lg text-carbon leading-snug cursor-pointer hover:text-signal transition-colors truncate"
                       data-open-qv="${item.id}"
                     >
                       ${item.name}
                     </h3>
-                    <p class="font-mono text-[11px] text-graphite mt-0.5">${item.colorway}</p>
+                    <p class="text-xs text-graphite mt-0.5 truncate">${item.colorway}</p>
                   </div>
 
                   <div class="text-right shrink-0">
-                    <span class="font-display font-bold text-lg text-carbon">${STORE.checkout.currencySymbol}${item.price}</span>
+                    <span class="font-display font-extrabold text-lg text-signal">${STORE.checkout.currencySymbol}${item.price}</span>
                     <span class="block font-mono text-[9px] text-graphite">${STORE.checkout.currency}</span>
                   </div>
                 </div>
 
-                <div class="mt-3 pt-2.5 border-t border-tech flex items-center justify-between font-mono text-[10px] text-graphite">
-                  <span>EUR:</span>
-                  <span class="text-carbon tracking-tight">${sizesText}</span>
+                <div class="mt-3 pt-2.5 border-t border-tech flex items-center justify-between gap-2 text-[11px] text-graphite">
+                  <span class="font-semibold shrink-0">Tallas:</span>
+                  <span class="font-mono text-carbon truncate">${sizesText}</span>
                 </div>
               </div>
 
               <button
                 type="button"
                 data-open-qv="${item.id}"
-                class="w-full btn-sweep btn-sweep--carbon rounded-full h-10 px-4 text-[11px] font-mono font-semibold uppercase tracking-[0.15em]"
+                class="w-full btn-sweep btn-sweep--signal rounded-full h-10 px-4 text-xs font-semibold"
               >
-                <span>Seleccionar Talla</span>
+                <span>Elegir Talla</span>
                 <span class="btn-arrow">→</span>
               </button>
             </div>
@@ -1776,10 +2027,9 @@
 
     grid.querySelectorAll("[data-open-qv]").forEach((el) => {
       el.addEventListener("click", () => {
-        const productId = Number(el.dataset.openQv);
-        const preselectedSize =
-          state.filters.size !== "Todas" ? Number(state.filters.size) : null;
-        openQuickView(productId, preselectedSize);
+        const rawId = el.dataset.openQv;
+        const preselectedSize = state.filters.size !== "Todas" ? state.filters.size : null;
+        openQuickView(rawId, preselectedSize);
       });
     });
 
@@ -1836,9 +2086,11 @@
       });
     }
 
-    document.querySelectorAll("[data-footer-cat]").forEach((btn) => {
+    document.querySelectorAll("[data-footer-cat], [data-hero-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.filters.category = btn.dataset.footerCat;
+        const targetCat = btn.dataset.footerCat || btn.dataset.heroCat || "Todas";
+        state.filters.category = targetCat;
+        state.filters.size = "Todas";
         renderFilterControls();
         renderCatalogGrid();
         const catSec = document.getElementById("catalogo");
@@ -1848,7 +2100,7 @@
   }
 
   /* ========================================================================
-     7. QUICK-VIEW MODAL CON SISTEMA BLUEPRINT COMPLETO (INTACTO)
+     7. QUICK-VIEW MODAL ADAPTATIVO (CALZADO 38-44 / ROPA S-XL / ACCESORIOS)
      ======================================================================== */
   function buildBlueprintAnnotationsSVG(annotations) {
     if (!annotations || !annotations.length) return "";
@@ -1893,6 +2145,39 @@
       .join("");
   }
 
+  function getSizeUniverseForProduct(product) {
+    const prodSizes = (product.sizes || []).map((s) => String(s).trim()).filter(Boolean);
+    const allNumericStandard =
+      prodSizes.length > 0 && prodSizes.every((s) => FOOTWEAR_SIZES.includes(s));
+
+    if (product.category === "Calzado" && allNumericStandard) {
+      return { universe: FOOTWEAR_SIZES, colsClass: "grid-cols-4 sm:grid-cols-7", hint: "Elige EUR (38–44)" };
+    }
+
+    const allApparel =
+      prodSizes.length > 0 && prodSizes.every((s) => APPAREL_SIZES.includes(s.toUpperCase()));
+    if (product.category === "Ropa" || allApparel) {
+      const universe = [...CORE_APPAREL_SIZES];
+      if (prodSizes.includes("XS") && !universe.includes("XS")) universe.unshift("XS");
+      if (prodSizes.includes("XXL") && !universe.includes("XXL")) universe.push("XXL");
+      return {
+        universe,
+        colsClass: universe.length > 4 ? "grid-cols-3 sm:grid-cols-6" : "grid-cols-4",
+        hint: "Tallas S – XL"
+      };
+    }
+
+    if (prodSizes.length === 1 && prodSizes[0] === "Talla Única") {
+      return { universe: ["Talla Única"], colsClass: "grid-cols-1", hint: "Ajuste Universal" };
+    }
+
+    return {
+      universe: prodSizes.length > 0 ? prodSizes : ["Talla Única"],
+      colsClass: prodSizes.length <= 3 ? "grid-cols-3" : "grid-cols-4",
+      hint: "Selecciona talla"
+    };
+  }
+
   function openQuickView(productId, preselectedSize = null) {
     const product = PRODUCTS.find((p) => String(p.id) === String(productId));
     if (!product) return;
@@ -1901,27 +2186,33 @@
     if (!modal) return;
 
     const bpAllowed = STORE.features.enableBlueprintOverlay !== false;
+    const prodSizes = (product.sizes || []).map(String);
+
+    let initialSize = null;
+    if (preselectedSize && prodSizes.includes(String(preselectedSize))) {
+      initialSize = String(preselectedSize);
+    } else if (prodSizes.length === 1) {
+      initialSize = prodSizes[0];
+    }
 
     state.quickView.product = product;
-    state.quickView.selectedSize =
-      preselectedSize && (product.sizes || []).some((s) => String(s) === String(preselectedSize))
-        ? Number(preselectedSize) || preselectedSize
-        : null;
+    state.quickView.selectedSize = initialSize;
     state.quickView.blueprintVisible = bpAllowed;
 
     const canvas = document.getElementById("qv-blueprint-canvas");
     const toggleBtn = document.getElementById("qv-toggle-blueprint");
     if (canvas) canvas.classList.toggle("blueprint-muted", !bpAllowed);
-    if (toggleBtn && bpAllowed) toggleBtn.textContent = "Plano Blueprint: ON";
+    if (toggleBtn && bpAllowed) toggleBtn.textContent = "Overlay Técnico: ON";
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
       if (el) el.textContent = val;
     };
 
-    setTxt("qv-top-code", `ARCHIVE // ITEM ${product.itemCode}`);
-    setTxt("qv-bp-series", `${STORE.brand.seriesLabel} // ITEM ${product.itemCode}`);
-    setTxt("qv-bp-drop-tab", product.dropCode);
+    setTxt("qv-top-code", `${product.category.toUpperCase()} • ${product.itemCode}`);
+    setTxt("qv-bp-series", `${STORE.brand.seriesLabel} • ${product.itemCode}`);
+    setTxt("qv-bp-drop-tab", product.itemCode);
+    setTxt("qv-bp-size-range", (product.sizes || []).join(" · "));
 
     setTxt("qv-spec-model", product.name.toUpperCase());
     setTxt("qv-spec-sku", product.sku);
@@ -1942,9 +2233,9 @@
       svgEl.innerHTML = buildBlueprintAnnotationsSVG(product.annotations);
     }
 
-    setTxt("qv-brand-cat", `${product.brand} // ${product.category}`);
+    setTxt("qv-brand-cat", `${product.brand} • ${product.category}`);
     setTxt("qv-product-title", product.name);
-    setTxt("qv-product-colorway", `${product.colorway} — SKU: ${product.sku}`);
+    setTxt("qv-product-colorway", `${product.colorway} • SKU: ${product.sku}`);
     setTxt("qv-product-price", `${STORE.checkout.currencySymbol}${product.price}`);
     setTxt("qv-product-desc", product.description);
 
@@ -1973,50 +2264,55 @@
     const errEl = document.getElementById("qv-size-error");
     if (!sizesGrid) return;
 
+    const { universe, colsClass, hint } = getSizeUniverseForProduct(product);
+    sizesGrid.className = `grid ${colsClass} gap-2`;
+
     if (state.quickView.selectedSize && convEl) {
       convEl.textContent = formatSizeEquiv(state.quickView.selectedSize);
     } else if (convEl) {
-      convEl.textContent = "Elige EUR (38–44)";
+      convEl.textContent = hint;
     }
 
-    sizesGrid.innerHTML = ALL_SIZES.map((sz) => {
-      const available = (product.sizes || []).some((s) => String(s) === String(sz));
-      const selected = String(state.quickView.selectedSize) === String(sz);
-      const us = SIZE_CHART[sz] ? SIZE_CHART[sz].us : "";
+    sizesGrid.innerHTML = universe
+      .map((sz) => {
+        const available = (product.sizes || []).some((s) => String(s) === String(sz));
+        const selected = String(state.quickView.selectedSize) === String(sz);
+        const us = SIZE_CHART[sz] ? SIZE_CHART[sz].us : "";
 
-      if (!available) {
+        if (!available) {
+          return `
+            <button
+              type="button"
+              disabled
+              class="h-12 rounded-xl border border-tech/70 bg-white/50 text-graphite/40 font-mono text-xs flex flex-col items-center justify-center line-through cursor-not-allowed"
+            >
+              <span>${sz}</span>
+              <span class="text-[9px]">AGOT.</span>
+            </button>
+          `;
+        }
+
         return `
           <button
             type="button"
-            disabled
-            class="h-12 rounded-lg border border-tech/60 bg-studio/50 text-graphite/45 font-mono text-xs flex flex-col items-center justify-center line-through cursor-not-allowed"
+            data-qv-size="${sz}"
+            class="size-pill h-12 px-3 rounded-xl border border-tech bg-white hover:border-signal flex flex-col items-center justify-center ${
+              selected ? "is-selected" : "text-carbon"
+            }"
           >
-            <span>${sz}</span>
-            <span class="text-[9px]">AGOT.</span>
+            <span class="font-display font-bold text-sm leading-none">${sz}</span>
+            ${us ? `<span class="font-mono text-[9px] opacity-80 mt-0.5">US ${us}</span>` : ""}
           </button>
         `;
-      }
-
-      return `
-        <button
-          type="button"
-          data-qv-size="${sz}"
-          class="size-pill h-12 rounded-lg border border-tech bg-gallery hover:border-carbon flex flex-col items-center justify-center ${
-            selected ? "is-selected" : "text-carbon"
-          }"
-        >
-          <span class="font-display font-bold text-sm leading-none">${sz}</span>
-          <span class="font-mono text-[9px] opacity-75 mt-0.5">US ${us}</span>
-        </button>
-      `;
-    }).join("");
+      })
+      .join("");
 
     sizesGrid.querySelectorAll("[data-qv-size]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const sz = Number(btn.dataset.qvSize);
+        const sz = btn.dataset.qvSize;
         state.quickView.selectedSize = sz;
         sizesGrid.querySelectorAll("[data-qv-size]").forEach((b) => {
-          b.classList.toggle("is-selected", Number(b.dataset.qvSize) === sz);
+          b.classList.toggle("is-selected", b.dataset.qvSize === sz);
         });
         if (convEl) convEl.textContent = formatSizeEquiv(sz);
         if (errEl) errEl.classList.add("hidden");
@@ -2054,7 +2350,7 @@
         state.quickView.blueprintVisible = !state.quickView.blueprintVisible;
         const on = state.quickView.blueprintVisible;
         bpCanvas.classList.toggle("blueprint-muted", !on);
-        toggleBpBtn.textContent = on ? "Plano Blueprint: ON" : "Plano Blueprint: OFF";
+        toggleBpBtn.textContent = on ? "Overlay Técnico: ON" : "Overlay Técnico: OFF";
       });
     }
 
@@ -2079,19 +2375,18 @@
         }
         const p = state.quickView.product;
         const sz = state.quickView.selectedSize;
-        const info = SIZE_CHART[sz];
         const sym = STORE.checkout.currencySymbol;
         const cur = STORE.checkout.currency;
         const msg = [
-          `*${STORE.brand.fullName} — CONSULTA DIRECTA DE ARCHIVO*`,
+          `*${STORE.brand.fullName || STORE.brand.name} — PEDIDO DIRECTO*`,
           `────────────────────────`,
-          `• *Modelo:* ${p.name} (${p.colorway})`,
-          `• *Código:* ${STORE.brand.seriesLabel} // ${p.itemCode}`,
+          `• *Producto:* ${p.name} (${p.colorway})`,
+          `• *Categoría:* ${p.category} | *Código:* ${p.itemCode}`,
           `• *SKU:* ${p.sku}`,
-          `• *Talla seleccionada:* EUR ${sz} (US ${info ? info.us : ""} / ${info ? info.cm : ""} cm)`,
+          `• *Talla:* ${formatSizeShortBadge(sz)}`,
           `• *Precio:* ${sym}${p.price} ${cur}`,
           `────────────────────────`,
-          `Hola equipo ${STORE.brand.name}, deseo asegurar este par verificado.`
+          `¡Hola equipo ${STORE.brand.name}! Quiero consultar disponibilidad para comprar este producto.`
         ].join("\n");
 
         const url = `https://wa.me/${getSanitizedWhatsAppNumber()}?text=${encodeURIComponent(msg)}`;
@@ -2101,9 +2396,11 @@
   }
 
   /* ========================================================================
-     8. DROP DE LA SEMANA — CONTADOR EN VIVO & TALLAS CIRCULARES (INTACTO)
+     8. DROP DE LA SEMANA
      ======================================================================== */
   function initWeeklyDrop() {
+    if (!DROP_DATA) return;
+
     const sizesList = document.getElementById("drop-sizes-list");
     const sizeEquiv = document.getElementById("drop-size-equiv");
     const sizeContainer = document.getElementById("drop-size-container");
@@ -2118,7 +2415,7 @@
           <button
             type="button"
             data-drop-size="${sz}"
-            class="size-pill size-pill--dark w-11 h-11 rounded-full border border-white/25 hover:border-signal font-display text-xs font-bold text-white flex items-center justify-center"
+            class="size-pill size-pill--dark w-11 h-11 rounded-full border border-white/25 hover:border-white font-display text-xs font-bold text-white flex items-center justify-center"
           >
             ${sz}
           </button>
@@ -2128,10 +2425,10 @@
 
       sizesList.querySelectorAll("[data-drop-size]").forEach((btn) => {
         btn.addEventListener("click", () => {
-          const sz = Number(btn.dataset.dropSize);
+          const sz = btn.dataset.dropSize;
           state.drop.selectedSize = sz;
           sizesList.querySelectorAll("[data-drop-size]").forEach((b) => {
-            b.classList.toggle("is-selected", Number(b.dataset.dropSize) === sz);
+            b.classList.toggle("is-selected", b.dataset.dropSize === sz);
           });
           if (sizeEquiv) sizeEquiv.textContent = formatSizeEquiv(sz);
           if (sizeAlert) sizeAlert.classList.add("hidden");
@@ -2145,12 +2442,13 @@
           triggerSizeWarning(sizeContainer, sizeAlert);
           return;
         }
-        const jordanProduct =
+        const dropProd =
           PRODUCTS.find((p) => String(p.id) === String(DROP_DATA.productId)) ||
           FALLBACK_PRODUCTS.find((p) => String(p.id) === String(DROP_DATA.productId)) ||
-          PRODUCTS[7] ||
-          FALLBACK_PRODUCTS[7];
-        addToCart(jordanProduct, state.drop.selectedSize);
+          PRODUCTS[0];
+        if (dropProd) {
+          addToCart(dropProd, state.drop.selectedSize);
+        }
       });
     }
 
@@ -2193,16 +2491,15 @@
   }
 
   /* ========================================================================
-     9. CARRITO LATERAL CON LOCALSTORAGE & CHECKOUT POR WHATSAPP (INTACTO)
+     9. BOLSA LATERAL CON LOCALSTORAGE & CHECKOUT POR WHATSAPP
      ======================================================================== */
   function loadCartFromStorage() {
     try {
       const raw = localStorage.getItem(CART_STORAGE_KEY);
-      if (raw) {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          state.cart = parsed;
-        }
+      if (!raw) return;
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        state.cart = parsed;
       }
     } catch (_) {
       state.cart = [];
@@ -2215,33 +2512,34 @@
     } catch (_) {}
   }
 
-  function addToCart(product, sizeEur) {
-    if (!product || !sizeEur) return;
-    const key = `${product.id}-${sizeEur}`;
+  function addToCart(product, selectedSize) {
+    if (!product || !selectedSize) return;
+    const sizeStr = String(selectedSize).trim();
+    const key = `${product.id}-${sizeStr}`;
     const existing = state.cart.find((item) => item.key === key);
 
     if (existing) {
       existing.qty += 1;
     } else {
-      const sizeInfo = SIZE_CHART[sizeEur] || { eur: sizeEur, us: "-", cm: "-" };
       state.cart.push({
         key,
         productId: product.id,
         itemCode: product.itemCode,
+        category: product.category || "Moda",
         name: product.name,
         colorway: product.colorway,
         sku: product.sku,
         price: product.price,
         image: product.image,
-        sizeEur: sizeEur,
-        sizeUs: sizeInfo.us,
+        size: sizeStr,
+        sizeDisplay: formatSizeShortBadge(sizeStr),
         qty: 1
       });
     }
 
     saveCartToStorage();
     renderCartUI(true);
-    showToast(`${product.name} (EUR ${sizeEur}) añadido a la bolsa.`);
+    showToast(`${product.name} (${formatSizeShortBadge(sizeStr)}) añadido a tu bolsa.`);
     openCartDrawer();
   }
 
@@ -2312,16 +2610,16 @@
 
     if (state.cart.length === 0) {
       container.innerHTML = `
-        <div class="h-full min-h-[250px] flex flex-col items-center justify-center text-center px-4 border border-dashed border-tech bg-concrete/70">
-          <span class="font-mono text-[10px] uppercase tracking-[0.2em] text-graphite mb-2">// BOLSA VACÍA</span>
-          <p class="font-display font-semibold text-lg text-carbon mb-1">Ningún par en bolsa</p>
+        <div class="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-4 rounded-2xl border border-dashed border-tech bg-gallery">
+          <span class="text-xs font-bold uppercase tracking-wider text-graphite mb-2">Bolsa vacía</span>
+          <p class="font-display font-bold text-lg text-carbon mb-1">Aún no has agregado productos</p>
           <p class="text-xs text-graphite mb-5 max-w-xs">
-            Selecciona una silueta verificada y elige tu talla EUR.
+            Explora nuestro catálogo de calzado, ropa y accesorios y elige tu talla.
           </p>
           <a
             href="#catalogo"
             id="empty-cart-explore-btn"
-            class="btn-sweep btn-sweep--carbon rounded-full h-10 px-5 text-[11px] font-mono uppercase tracking-[0.15em]"
+            class="btn-sweep btn-sweep--signal rounded-full h-10 px-5 text-xs font-semibold"
           >
             <span>Explorar Catálogo</span>
             <span class="btn-arrow">→</span>
@@ -2334,41 +2632,42 @@
     }
 
     container.innerHTML = state.cart
-      .map(
-        (item) => `
-        <div class="bg-concrete border border-tech p-3 flex gap-3.5 items-center relative">
-          <div class="w-20 h-20 bg-studio border border-tech shrink-0 overflow-hidden">
+      .map((item) => {
+        const displaySize = item.sizeDisplay || formatSizeShortBadge(item.size || item.sizeEur);
+        return `
+        <div class="rounded-2xl bg-gallery border border-tech p-3 flex gap-3.5 items-center relative">
+          <div class="w-20 h-20 rounded-xl bg-white border border-tech shrink-0 overflow-hidden">
             <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />
           </div>
 
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
-              <span class="font-mono text-[9.5px] uppercase tracking-[0.14em] text-signal font-semibold">
-                ITEM ${item.itemCode}
+              <span class="text-[10px] font-bold uppercase tracking-wider text-signal">
+                ${item.category || "ITEM"} • ${item.itemCode}
               </span>
               <button
                 type="button"
                 data-cart-remove="${item.key}"
-                aria-label="Eliminar par"
-                class="text-graphite hover:text-signal font-mono text-xs leading-none"
+                aria-label="Eliminar artículo"
+                class="text-graphite hover:text-signal text-xs leading-none"
               >
                 ✕
               </button>
             </div>
 
             <h4 class="font-display font-bold text-sm text-carbon truncate">${item.name}</h4>
-            <p class="font-mono text-[10.5px] text-graphite truncate">${item.colorway}</p>
-            <div class="mt-1 inline-block px-2 py-0.5 bg-studio font-mono text-[10px] text-carbon">
-              TALLA: <strong>EUR ${item.sizeEur}</strong> (US ${item.sizeUs})
+            <p class="text-[11px] text-graphite truncate">${item.colorway}</p>
+            <div class="mt-1 inline-block px-2 py-0.5 rounded-md bg-white border border-tech font-mono text-[10px] text-carbon">
+              Talla: <strong>${displaySize}</strong>
             </div>
 
             <div class="mt-2.5 flex items-center justify-between">
-              <div class="inline-flex items-center border border-tech bg-gallery rounded-full overflow-hidden">
+              <div class="inline-flex items-center border border-tech bg-white rounded-full overflow-hidden">
                 <button
                   type="button"
                   data-cart-dec="${item.key}"
                   aria-label="Disminuir cantidad"
-                  class="w-7 h-7 flex items-center justify-center font-mono text-xs hover:bg-carbon hover:text-white transition-colors"
+                  class="w-7 h-7 flex items-center justify-center text-xs hover:bg-signal hover:text-white transition-colors"
                 >
                   −
                 </button>
@@ -2379,20 +2678,20 @@
                   type="button"
                   data-cart-inc="${item.key}"
                   aria-label="Aumentar cantidad"
-                  class="w-7 h-7 flex items-center justify-center font-mono text-xs hover:bg-carbon hover:text-white transition-colors"
+                  class="w-7 h-7 flex items-center justify-center text-xs hover:bg-signal hover:text-white transition-colors"
                 >
                   +
                 </button>
               </div>
 
-              <span class="font-display font-bold text-sm text-carbon">
+              <span class="font-display font-extrabold text-sm text-signal">
                 ${sym}${item.price * item.qty} <span class="font-mono text-[10px] font-normal text-graphite">${cur}</span>
               </span>
             </div>
           </div>
         </div>
-      `
-      )
+      `;
+      })
       .join("");
 
     container.querySelectorAll("[data-cart-dec]").forEach((btn) => {
@@ -2436,33 +2735,35 @@
 
     const itemsSubtotal = state.cart.reduce((acc, item) => acc + item.price * item.qty, 0);
     const grandTotal = itemsSubtotal + shippingInfo.cost;
-    const totalPairs = state.cart.reduce((acc, item) => acc + item.qty, 0);
+    const totalUnits = state.cart.reduce((acc, item) => acc + item.qty, 0);
 
-    const itemLines = state.cart.map(
-      (item, i) =>
+    const itemLines = state.cart.map((item, i) => {
+      const displaySize = item.sizeDisplay || formatSizeShortBadge(item.size || item.sizeEur);
+      return (
         `${i + 1}. *${item.name}* (${item.colorway})\n` +
-        `   • Código: ${item.itemCode} | SKU: ${item.sku}\n` +
-        `   • Talla: *EUR ${item.sizeEur}* (US ${item.sizeUs}) | Cant: ${item.qty} | Subtotal: *${sym}${
+        `   • Categoría: ${item.category || "Moda"} | SKU: ${item.sku}\n` +
+        `   • Talla: *${displaySize}* | Cant: ${item.qty} | Subtotal: *${sym}${
           item.price * item.qty
         } ${cur}*`
-    );
+      );
+    });
 
     const shippingSuffix =
       shippingInfo.cost > 0 ? ` (+${sym}${shippingInfo.cost} ${cur})` : "";
 
     const messageParts = [
-      `*${STORE.brand.fullName} — ORDEN DE ARCHIVO*`,
-      `${STORE.brand.location} // 100% Verified`,
+      `*${STORE.brand.fullName || STORE.brand.name} — NUEVO PEDIDO ONLINE*`,
+      STORE.brand.location,
       STORE.checkout.messageHeader ? `\n${STORE.checkout.messageHeader}` : null,
       `────────────────────────────────`,
       ...itemLines,
       `────────────────────────────────`,
-      `• *Pares solicitados:* ${totalPairs}`,
-      `• *Modalidad de entrega:* ${shippingInfo.label}${shippingSuffix}`,
+      `• *Artículos solicitados:* ${totalUnits}`,
+      `• *Método de entrega:* ${shippingInfo.label}${shippingSuffix}`,
       customerNote ? `• *Cliente / Destino:* ${customerNote}` : null,
-      `• *TOTAL VERIFICADO:* *${sym}${grandTotal} ${cur}*`,
+      `• *TOTAL A PAGAR:* *${sym}${grandTotal} ${cur}*`,
       `────────────────────────────────`,
-      `Hola equipo ${STORE.brand.name}, deseo confirmar disponibilidad inmediata y coordinar el pago de mi pedido.`
+      `¡Hola equipo ${STORE.brand.name}! Deseo confirmar disponibilidad y coordinar el pago de mi pedido.`
     ].filter(Boolean);
 
     const waUrl = `https://wa.me/${getSanitizedWhatsAppNumber()}?text=${encodeURIComponent(
@@ -2489,8 +2790,8 @@
           opt.detail ||
           (cost > 0 ? `Costo de envío: +${sym}${cost} ${cur}` : "Entrega coordinada • Gratis");
         return `
-          <label class="flex items-start gap-2.5 p-2.5 border ${
-            isFirst ? "border-carbon bg-studio" : "border-tech hover:border-carbon bg-gallery"
+          <label class="flex items-start gap-2.5 p-3 rounded-xl border ${
+            isFirst ? "border-signal bg-white shadow-xs" : "border-tech hover:border-signal bg-white/60"
           } cursor-pointer text-xs transition-colors">
             <input
               type="radio"
@@ -2502,7 +2803,7 @@
               style="accent-color: var(--accent);"
             />
             <span class="leading-tight">
-              <strong class="block font-mono text-[11px] uppercase text-carbon">${opt.label}</strong>
+              <strong class="block font-semibold text-carbon">${opt.label}</strong>
               <span class="text-[11px] text-graphite">${detailText}</span>
             </span>
           </label>
@@ -2533,10 +2834,11 @@
         radio.addEventListener("change", () => {
           shippingGroup.querySelectorAll("label").forEach((lbl) => {
             const checked = lbl.querySelector("input").checked;
-            lbl.classList.toggle("border-carbon", checked);
-            lbl.classList.toggle("bg-studio", checked);
+            lbl.classList.toggle("border-signal", checked);
+            lbl.classList.toggle("bg-white", checked);
+            lbl.classList.toggle("shadow-xs", checked);
             lbl.classList.toggle("border-tech", !checked);
-            lbl.classList.toggle("bg-gallery", !checked);
+            lbl.classList.toggle("bg-white/60", !checked);
           });
           renderCartUI(false);
         });
@@ -2545,7 +2847,7 @@
   }
 
   /* ========================================================================
-     10. NAVEGACIÓN MÓVIL & TECLA ESCAPE GLOBAL
+     10. NAVEGACIÓN MÓVIL, ESCAPE & SINCRONIZACIÓN EN VIVO CON ADMIN
      ======================================================================== */
   function initMobileNavAndShortcuts() {
     const menuBtn = document.getElementById("mobile-menu-btn");
@@ -2572,10 +2874,17 @@
         closeCartDrawer();
       }
     });
+
+    // Si el usuario guarda cambios desde admin.html en otra pestaña, refrescar automáticamente
+    window.addEventListener("storage", (e) => {
+      if (e.key === SAAS_STORAGE_KEY) {
+        window.location.reload();
+      }
+    });
   }
 
   /* ========================================================================
-     ARRANQUE DE LA APLICACIÓN (PLANTILLA SAAS MARCA BLANCA)
+     ARRANQUE DE LA TIENDA MARCA BLANCA
      ======================================================================== */
   document.addEventListener("DOMContentLoaded", async () => {
     applyStoreTheme();

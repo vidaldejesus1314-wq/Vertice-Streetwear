@@ -1,26 +1,27 @@
 /* ==========================================================================
-   VÉRTICE STREETWEAR — FLAGSHIP EDITORIAL STYLESHEET (60FPS GPU)
-   Paleta Gris Claro Arquitectónica (#E9E9E7 / #E1E1DE / #D9D9D5) + Obsidiana + #FF4500
+   VÉRTICE SAAS MARCA BLANCA — NEUTRAL FASHION ENGINE STYLESHEET (60FPS GPU)
+   Estética Ultra Limpia (#F8F9FA / #FFFFFF) + Tipografía Inter + Color Activo (--accent)
    ========================================================================== */
 
 :root {
-  --bg-main: #E9E9E7;
-  --bg-section: #E1E1DE;
-  --bg-card: #D9D9D5;
-  --border-tech: #C8C8C3;
+  --bg-main: #F8F9FA;
+  --bg-section: #FFFFFF;
+  --bg-card: #FFFFFF;
+  --border-tech: #E2E8F0;
   --text-main: #111111;
-  --text-muted: #52525B;
+  --text-muted: #64748B;
   --bg-dark: #0A0A0A;
   --accent: #FF4500;
   --accent-hover: #E03D00;
+  --accent-on-dark: #FF4500;
 
   /* Canales RGB dinámicos para transparencias y utilidades Tailwind (/alpha) */
-  --bg-main-rgb: 233 233 231;
-  --bg-section-rgb: 225 225 222;
-  --bg-card-rgb: 217 217 213;
-  --border-tech-rgb: 200 200 195;
+  --bg-main-rgb: 248 249 250;
+  --bg-section-rgb: 255 255 255;
+  --bg-card-rgb: 255 255 255;
+  --border-tech-rgb: 226 232 240;
   --text-main-rgb: 17 17 17;
-  --text-muted-rgb: 82 82 91;
+  --text-muted-rgb: 100 116 139;
   --bg-dark-rgb: 10 10 10;
   --accent-rgb: 255 69 0;
   --accent-hover-rgb: 224 61 0;
@@ -35,9 +36,9 @@
   --accent-signal: var(--accent);
   --accent-signal-hover: var(--accent-hover);
 
-  --font-display: 'Space Grotesk', sans-serif;
-  --font-body: 'Plus Jakarta Sans', sans-serif;
-  --font-mono: 'JetBrains Mono', monospace;
+  --font-display: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
 
   --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-curtain: cubic-bezier(0.76, 0, 0.24, 1);
@@ -70,22 +71,23 @@ body {
   color: #FFFFFF;
 }
 
-/* Scrollbar industrial minimalista */
+/* Scrollbar minimalista limpia */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--bg-concrete);
+  background: var(--bg-gallery);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #9E9E98;
+  background: #CBD5E1;
+  border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--ink-carbon);
+  background: var(--ink-graphite);
 }
 
 .font-display {
@@ -108,7 +110,7 @@ body {
   top: 0;
   left: 0;
   width: 100%;
-  height: 2px;
+  height: 2.5px;
   background-color: var(--accent-signal);
   transform-origin: 0 50%;
   transform: scaleX(0);
@@ -119,13 +121,13 @@ body {
 
 .navbar-capsule {
   border-radius: 9999px;
-  background: rgb(var(--bg-main-rgb) / 0.78);
-  backdrop-filter: blur(20px) saturate(140%);
-  -webkit-backdrop-filter: blur(20px) saturate(140%);
+  background: rgba(255, 255, 255, 0.84);
+  backdrop-filter: blur(20px) saturate(160%);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
   border: 1px solid rgb(var(--border-tech-rgb) / 0.95);
   box-shadow:
-    0 14px 34px -14px rgba(17, 17, 17, 0.14),
-    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    0 10px 30px -12px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 0.7);
   transition:
     background-color 0.3s ease,
     border-color 0.3s ease,
@@ -134,15 +136,15 @@ body {
 }
 
 #main-navbar.is-scrolled .navbar-capsule {
-  background: rgb(var(--bg-section-rgb) / 0.9);
+  background: rgba(255, 255, 255, 0.94);
   border-color: var(--border-tech);
   box-shadow:
-    0 18px 40px -16px rgba(17, 17, 17, 0.2),
-    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+    0 16px 36px -14px rgba(15, 23, 42, 0.12),
+    inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 /* ==========================================================================
-   2. CURSOR PERSONALIZADO ANIMADO (SOLO DESKTOP PUNTERO FINO)
+   2. CURSOR PERSONALIZADO ANIMADO (OPCIONAL / DESKTOP PUNTERO FINO)
    ========================================================================== */
 .custom-cursor-dot,
 .custom-cursor-ring {
@@ -160,7 +162,7 @@ body {
     cursor: none;
   }
 
-  .custom-cursor-dot {
+  body.custom-cursor-ready .custom-cursor-dot {
     display: block;
     position: fixed;
     top: 0;
@@ -177,7 +179,7 @@ body {
     transition: opacity 0.2s ease, background-color 0.2s ease;
   }
 
-  .custom-cursor-ring {
+  body.custom-cursor-ready .custom-cursor-ring {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -189,7 +191,7 @@ body {
     margin-left: -16px;
     margin-top: -16px;
     border-radius: 9999px;
-    border: 1px solid rgb(var(--text-main-rgb) / 0.52);
+    border: 1px solid rgb(var(--text-main-rgb) / 0.45);
     background-color: transparent;
     color: #FFFFFF;
     font-family: var(--font-mono);
@@ -230,10 +232,10 @@ body {
     height: 34px;
     margin-left: -48px;
     margin-top: -17px;
-    background-color: var(--ink-carbon);
-    border-color: var(--ink-carbon);
-    color: var(--bg-gallery);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+    background-color: var(--accent-signal);
+    border-color: var(--accent-signal);
+    color: #FFFFFF;
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.18);
   }
 
   .custom-cursor-ring.is-card span,
@@ -250,7 +252,7 @@ body {
     background-color: var(--accent-signal);
     border-color: var(--accent-signal);
     color: #FFFFFF;
-    box-shadow: 0 10px 26px rgb(var(--accent-rgb) / 0.36);
+    box-shadow: 0 10px 26px rgb(var(--accent-rgb) / 0.32);
   }
 
   .custom-cursor-dot.is-hidden {
@@ -259,7 +261,7 @@ body {
 }
 
 /* ==========================================================================
-   3. PRELOADER ARQUITECTÓNICO DE CORTINA DIVIDIDA
+   3. PRELOADER DE CORTINA DIVIDIDA (OPCIONAL SEGÚN FEATURES)
    ========================================================================== */
 #preloader {
   position: fixed;
@@ -284,8 +286,8 @@ body {
   height: 50.5%;
   background-color: var(--bg-obsidian);
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
   background-size: 64px 64px;
   will-change: transform;
   transition: transform 0.95s var(--ease-curtain);
@@ -345,26 +347,26 @@ body {
 .preloader-line-fill {
   position: absolute;
   inset: 0;
-  background: var(--accent-signal);
+  background: var(--accent-on-dark);
   transform-origin: left center;
   transform: scaleX(0);
   will-change: transform;
 }
 
 /* ==========================================================================
-   4. RETÍCULAS INDUSTRIALES, MÓDULO VIDEO BLUEPRINT DEL HERO Y SEPARADORES
+   4. RETÍCULAS SUTILES, MÓDULO VIDEO DEL HERO Y SEPARADORES
    ========================================================================== */
 .bg-tech-grid {
   background-image:
-    linear-gradient(to right, rgb(var(--text-main-rgb) / 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgb(var(--text-main-rgb) / 0.055) 1px, transparent 1px);
-  background-size: 68px 68px;
+    linear-gradient(to right, rgba(15, 23, 42, 0.028) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.028) 1px, transparent 1px);
+  background-size: 72px 72px;
 }
 
 .bg-obsidian-grid {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
   background-size: 72px 72px;
 }
 
@@ -378,21 +380,21 @@ body {
   to { transform: rotate(360deg); }
 }
 
-/* Módulo Arquitectónico de Video en el Hero (Estética Blueprint Limpia) */
+/* Módulo Limpio de Video en el Hero */
 .hero-3d-viewport {
   perspective: 1200px;
 }
 
 .hero-video-module {
   position: relative;
-  border-radius: 16px;
-  background-color: var(--bg-studio);
+  border-radius: 20px;
+  background-color: #FFFFFF;
   border: 1px solid var(--border-tech);
   padding: 14px;
-  box-shadow: 0 22px 48px -22px rgba(17, 17, 17, 0.2);
+  box-shadow: 0 20px 44px -20px rgba(15, 23, 42, 0.12);
   transform-style: preserve-3d;
   will-change: transform;
-  transition: transform 0.16s ease-out, border-color 0.3s ease;
+  transition: transform 0.16s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
 }
 
 @media (min-width: 640px) {
@@ -402,14 +404,15 @@ body {
 }
 
 .hero-video-module:hover {
-  border-color: rgb(var(--text-main-rgb) / 0.45);
+  border-color: rgb(var(--accent-rgb) / 0.45);
+  box-shadow: 0 24px 50px -20px rgba(15, 23, 42, 0.16);
 }
 
 .hero-video-viewport {
   position: relative;
-  border-radius: 10px;
-  border: 1px solid rgb(var(--text-main-rgb) / 0.28);
-  background-color: var(--bg-studio);
+  border-radius: 14px;
+  border: 1px solid var(--border-tech);
+  background-color: #F1F5F9;
   overflow: hidden;
 }
 
@@ -418,15 +421,15 @@ body {
   height: 100%;
   object-fit: cover;
   display: block;
-  transform: scale(1.06);
-  transition: transform 1.5s var(--ease-expo);
+  transform: scale(1.04);
+  transition: transform 1.4s var(--ease-expo);
 }
 
 body.site-loaded .hero-video-element {
   transform: scale(1);
 }
 
-/* Separadores gráficos vivos de telemetría */
+/* Separadores gráficos vivos */
 .signal-eq {
   display: inline-flex;
   align-items: flex-end;
@@ -471,8 +474,8 @@ body.site-loaded .hero-video-element {
   transform: translate3d(0, 105%, 0);
   opacity: 0;
   transition:
-    transform 0.9s var(--ease-expo),
-    opacity 0.7s ease;
+    transform 0.85s var(--ease-expo),
+    opacity 0.65s ease;
   will-change: transform, opacity;
 }
 
@@ -484,10 +487,10 @@ body.site-loaded .hero-video-element {
 
 .reveal-up {
   opacity: 0;
-  transform: translate3d(0, 26px, 0);
+  transform: translate3d(0, 22px, 0);
   transition:
-    opacity 0.72s ease,
-    transform 0.85s var(--ease-expo);
+    opacity 0.68s ease,
+    transform 0.8s var(--ease-expo);
   will-change: transform, opacity;
 }
 
@@ -497,20 +500,22 @@ body.site-loaded .hero-video-element {
 }
 
 /* ==========================================================================
-   5. BOTONES CON FILL-SWEEP Y ENLACES EDITORIALES
+   5. BOTONES CON COLOR ACTIVO (--accent) Y FILL-SWEEP
    ========================================================================== */
 .btn-sweep {
   position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.625rem;
+  gap: 0.6rem;
   overflow: hidden;
   isolation: isolate;
   transition:
-    color 0.35s var(--ease-expo),
-    border-color 0.35s var(--ease-expo),
-    transform 0.25s var(--ease-expo);
+    color 0.3s var(--ease-expo),
+    border-color 0.3s var(--ease-expo),
+    background-color 0.3s ease,
+    transform 0.25s var(--ease-expo),
+    box-shadow 0.25s ease;
   will-change: transform;
 }
 
@@ -522,7 +527,7 @@ body.site-loaded .hero-video-element {
   border-radius: inherit;
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 0.42s var(--ease-expo);
+  transition: transform 0.38s var(--ease-expo);
 }
 
 .btn-sweep:hover::before {
@@ -531,17 +536,18 @@ body.site-loaded .hero-video-element {
 }
 
 .btn-sweep--carbon {
-  background-color: var(--ink-carbon);
+  background-color: var(--accent-signal);
   color: #FFFFFF;
-  border: 1px solid var(--ink-carbon);
+  border: 1px solid var(--accent-signal);
+  box-shadow: 0 8px 20px -8px rgb(var(--accent-rgb) / 0.45);
 }
 
 .btn-sweep--carbon::before {
-  background-color: var(--accent-signal);
+  background-color: var(--accent-signal-hover);
 }
 
 .btn-sweep--carbon:hover {
-  border-color: var(--accent-signal);
+  border-color: var(--accent-signal-hover);
   color: #FFFFFF;
 }
 
@@ -549,21 +555,22 @@ body.site-loaded .hero-video-element {
   background-color: var(--accent-signal);
   color: #FFFFFF;
   border: 1px solid var(--accent-signal);
+  box-shadow: 0 8px 20px -8px rgb(var(--accent-rgb) / 0.45);
 }
 
 .btn-sweep--signal::before {
-  background-color: var(--ink-carbon);
+  background-color: var(--accent-signal-hover);
 }
 
 .btn-sweep--signal:hover {
-  border-color: var(--ink-carbon);
+  border-color: var(--accent-signal-hover);
   color: #FFFFFF;
 }
 
 .btn-sweep--signal-dark {
   background-color: var(--accent-signal);
   color: #FFFFFF;
-  border: 1px solid var(--accent-signal);
+  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .btn-sweep--signal-dark::before {
@@ -572,29 +579,34 @@ body.site-loaded .hero-video-element {
 
 .btn-sweep--signal-dark:hover {
   border-color: #FFFFFF;
-  color: var(--ink-carbon);
+  color: #111111;
 }
 
 .btn-sweep--outline {
-  background-color: transparent;
+  background-color: #FFFFFF;
   color: var(--ink-carbon);
-  border: 1px solid var(--ink-carbon);
+  border: 1px solid var(--border-tech);
 }
 
 .btn-sweep--outline::before {
-  background-color: var(--ink-carbon);
+  background-color: var(--accent-signal);
 }
 
 .btn-sweep--outline:hover {
+  border-color: var(--accent-signal);
+  color: #FFFFFF;
+}
+
+.btn-sweep--outline:hover .text-signal {
   color: #FFFFFF;
 }
 
 .btn-arrow {
-  transition: transform 0.32s var(--ease-expo);
+  transition: transform 0.3s var(--ease-expo);
 }
 
 .btn-sweep:hover .btn-arrow {
-  transform: translate3d(5px, 0, 0);
+  transform: translate3d(4px, 0, 0);
 }
 
 .nav-link {
@@ -608,11 +620,12 @@ body.site-loaded .hero-video-element {
   left: 0;
   bottom: -2px;
   width: 100%;
-  height: 1.5px;
+  height: 2px;
+  border-radius: 9999px;
   background-color: var(--accent-signal);
   transform: scaleX(0);
   transform-origin: right center;
-  transition: transform 0.35s var(--ease-expo);
+  transition: transform 0.32s var(--ease-expo);
 }
 
 .nav-link:hover::after {
@@ -631,7 +644,7 @@ body.site-loaded .hero-video-element {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: marqueeScroll 30s linear infinite;
+  animation: marqueeScroll 32s linear infinite;
   will-change: transform;
 }
 
@@ -649,11 +662,11 @@ body.site-loaded .hero-video-element {
    ========================================================================== */
 .visor-giant-word {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-size: clamp(4.4rem, 16.5vw, 16rem);
-  line-height: 0.84;
-  letter-spacing: -0.055em;
-  color: rgb(var(--text-main-rgb) / 0.065);
+  font-weight: 800;
+  font-size: clamp(4.2rem, 15vw, 15rem);
+  line-height: 0.85;
+  letter-spacing: -0.05em;
+  color: rgba(15, 23, 42, 0.04);
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
@@ -663,9 +676,10 @@ body.site-loaded .hero-video-element {
 .visor-stage-frame {
   position: relative;
   perspective: 1300px;
-  background-color: var(--bg-studio);
+  background-color: #FFFFFF;
   border: 1px solid var(--border-tech);
-  border-radius: 14px;
+  border-radius: 20px;
+  box-shadow: 0 18px 40px -20px rgba(15, 23, 42, 0.1);
   touch-action: pan-y;
   user-select: none;
   overflow: hidden;
@@ -685,14 +699,13 @@ body.site-loaded .hero-video-element {
   bottom: 11%;
   height: 32px;
   border-radius: 9999px;
-  background: radial-gradient(ellipse at center, rgba(17, 17, 17, 0.22) 0%, rgba(17, 17, 17, 0.06) 55%, transparent 78%);
+  background: radial-gradient(ellipse at center, rgba(15, 23, 42, 0.16) 0%, rgba(15, 23, 42, 0.04) 55%, transparent 78%);
   filter: blur(8px);
   pointer-events: none;
   z-index: 4;
   will-change: transform;
 }
 
-/* 4 vistas limpias sin máscara recortada extraña */
 .visor-frame-img {
   position: absolute;
   inset: 0;
@@ -714,7 +727,6 @@ body.site-loaded .hero-video-element {
   transform: scale(var(--frame-scale, 1)) translate3d(0, 0, 0);
 }
 
-/* Hotspots Naranja Señal (#FF4500) + Micro-etiqueta flotante con conector SVG */
 .visor-hotspot {
   position: absolute;
   width: 26px;
@@ -724,7 +736,7 @@ body.site-loaded .hero-video-element {
   border-radius: 9999px;
   background-color: var(--accent-signal);
   color: #FFFFFF;
-  border: 2px solid var(--bg-gallery);
+  border: 2px solid #FFFFFF;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -732,7 +744,7 @@ body.site-loaded .hero-video-element {
   font-size: 10px;
   font-weight: 700;
   z-index: 25;
-  box-shadow: 0 6px 16px rgb(var(--accent-rgb) / 0.42);
+  box-shadow: 0 6px 16px rgb(var(--accent-rgb) / 0.38);
   transition: transform 0.25s var(--ease-expo), background-color 0.2s ease;
 }
 
@@ -760,14 +772,15 @@ body.site-loaded .hero-video-element {
   position: absolute;
   transform: translate(-50%, -50%);
   z-index: 26;
-  background: rgb(var(--text-main-rgb) / 0.92);
+  background: rgba(17, 17, 17, 0.92);
   backdrop-filter: blur(8px);
-  color: var(--bg-gallery);
-  border: 1px solid rgb(var(--accent-rgb) / 0.7);
+  color: #FFFFFF;
+  border-radius: 8px;
+  border: 1px solid rgb(var(--accent-rgb) / 0.65);
   padding: 5px 10px;
   pointer-events: none;
   white-space: nowrap;
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.22);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.2);
   animation: tagPopIn 0.26s var(--ease-expo) forwards;
 }
 
@@ -783,7 +796,7 @@ body.site-loaded .hero-video-element {
 }
 
 /* ==========================================================================
-   8. TARJETAS DEL CATÁLOGO EN GRIS ESTUDIO CON RELIEVE 3D TILT
+   8. TARJETAS DEL CATÁLOGO NEUTRAS (#FFFFFF) CON RELIEVE SUTIL
    ========================================================================== */
 .catalog-card-perspective {
   perspective: 1000px;
@@ -791,9 +804,12 @@ body.site-loaded .hero-video-element {
 
 .product-card {
   position: relative;
-  background-color: var(--bg-studio);
+  background-color: #FFFFFF;
   border: 1px solid var(--border-tech);
+  border-radius: 18px;
+  overflow: hidden;
   transform-style: preserve-3d;
+  box-shadow: 0 4px 14px -4px rgba(15, 23, 42, 0.05);
   transition:
     border-color 0.28s ease,
     transform 0.22s ease-out,
@@ -802,8 +818,8 @@ body.site-loaded .hero-video-element {
 }
 
 .product-card:hover {
-  border-color: var(--ink-carbon);
-  box-shadow: 0 22px 42px -18px rgba(17, 17, 17, 0.24);
+  border-color: var(--accent-signal);
+  box-shadow: 0 20px 38px -16px rgba(15, 23, 42, 0.14);
 }
 
 .product-card-glare {
@@ -814,7 +830,7 @@ body.site-loaded .hero-video-element {
   opacity: 0;
   background: radial-gradient(
     circle 230px at var(--glare-x, 50%) var(--glare-y, 35%),
-    rgba(255, 255, 255, 0.28),
+    rgba(255, 255, 255, 0.32),
     transparent 72%
   );
   transition: opacity 0.28s ease;
@@ -824,37 +840,32 @@ body.site-loaded .hero-video-element {
   opacity: 1;
 }
 
-/* Marcas de registro (+) */
+/* Marcas de registro (+) discretas */
 .reg-mark {
   position: absolute;
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 600;
   line-height: 1;
-  color: #70706B;
+  color: #CBD5E1;
   pointer-events: none;
   z-index: 20;
   transition: color 0.25s ease, transform 0.32s var(--ease-expo);
 }
 
-.reg-mark--tl { top: 7px; left: 8px; }
-.reg-mark--tr { top: 7px; right: 8px; }
-.reg-mark--bl { bottom: 7px; left: 8px; }
-.reg-mark--br { bottom: 7px; right: 8px; }
+.reg-mark--tl { top: 8px; left: 10px; }
+.reg-mark--tr { top: 8px; right: 10px; }
+.reg-mark--bl { bottom: 8px; left: 10px; }
+.reg-mark--br { bottom: 8px; right: 10px; }
 
 .product-card:hover .reg-mark {
   color: var(--accent-signal);
 }
 
-.product-card:hover .reg-mark--tl { transform: translate3d(-3px, -3px, 0) scale(1.18); }
-.product-card:hover .reg-mark--tr { transform: translate3d(3px, -3px, 0) scale(1.18); }
-.product-card:hover .reg-mark--bl { transform: translate3d(-3px, 3px, 0) scale(1.18); }
-.product-card:hover .reg-mark--br { transform: translate3d(3px, 3px, 0) scale(1.18); }
-
 .product-card-media {
   position: relative;
   aspect-ratio: 1 / 1;
-  background-color: var(--bg-studio);
+  background-color: #F8F9FA;
   overflow: hidden;
   border-bottom: 1px solid var(--border-tech);
 }
@@ -868,7 +879,7 @@ body.site-loaded .hero-video-element {
 }
 
 .product-card:hover .product-card-img {
-  transform: scale(1.065);
+  transform: scale(1.055);
 }
 
 .drop-tab-badge {
@@ -878,14 +889,14 @@ body.site-loaded .hero-video-element {
   font-family: var(--font-mono);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  padding: 3px 9px 3px 13px;
-  clip-path: polygon(8px 0, 100% 0, 100% 100%, 0 100%);
+  letter-spacing: 0.06em;
+  padding: 3px 10px;
+  border-radius: 9999px;
   transition: transform 0.3s var(--ease-expo), background-color 0.25s ease;
 }
 
 .product-card:hover .drop-tab-badge {
-  transform: translate3d(-2px, -2px, 0) scale(1.04);
+  transform: translate3d(0, -1px, 0);
   background-color: var(--accent-signal-hover);
 }
 
@@ -901,11 +912,11 @@ body.site-loaded .hero-video-element {
 }
 
 /* ==========================================================================
-   9. SISTEMA BLUEPRINT COMPLETO EN QUICK-VIEW MODAL (INTACTO)
+   9. SISTEMA BLUEPRINT / OVERLAY TÉCNICO EN QUICK-VIEW MODAL
    ========================================================================== */
 .blueprint-canvas {
   position: relative;
-  background-color: var(--bg-studio);
+  background-color: #F8F9FA;
   padding: 18px;
   user-select: none;
   overflow: hidden;
@@ -921,14 +932,15 @@ body.site-loaded .hero-video-element {
   position: relative;
   aspect-ratio: 1 / 1;
   width: 100%;
-  border: 1px solid rgb(var(--text-main-rgb) / 0.52);
-  background-color: var(--bg-studio);
+  border-radius: 14px;
+  border: 1px solid var(--border-tech);
+  background-color: #FFFFFF;
   overflow: hidden;
 }
 
 .bp-crop-tick {
   position: absolute;
-  background-color: rgb(var(--text-main-rgb) / 0.55);
+  background-color: rgb(var(--text-main-rgb) / 0.35);
   pointer-events: none;
   z-index: 20;
 }
@@ -982,15 +994,16 @@ body.site-loaded .hero-video-element {
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.08em;
-  padding: 2px 8px 2px 14px;
-  clip-path: polygon(9px 0, 100% 0, 100% 100%, 0 100%);
+  padding: 2px 9px;
+  border-radius: 6px 6px 0 0;
   margin-bottom: -1px;
 }
 
 .bp-tolerance-box {
-  border: 1px solid rgb(var(--text-main-rgb) / 0.75);
-  background-color: rgb(var(--bg-card-rgb) / 0.88);
-  backdrop-filter: blur(3px);
+  border: 1px solid var(--border-tech);
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(4px);
+  border-radius: 6px 0 6px 6px;
   padding: 5px 8px;
   text-align: right;
   font-family: var(--font-mono);
@@ -1000,12 +1013,12 @@ body.site-loaded .hero-video-element {
 }
 
 /* ==========================================================================
-   10. MODAL QUICK-VIEW, CARRITO DRAWER Y ESTADOS DE TALLA
+   10. MODAL QUICK-VIEW, CARRITO DRAWER Y ESTADOS DE TALLA CON --accent
    ========================================================================== */
 .modal-backdrop {
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.35s ease;
+  transition: opacity 0.32s ease;
 }
 
 .modal-backdrop.is-open {
@@ -1014,11 +1027,12 @@ body.site-loaded .hero-video-element {
 }
 
 .modal-panel {
-  transform: translate3d(0, 24px, 0) scale(0.98);
+  transform: translate3d(0, 20px, 0) scale(0.985);
   opacity: 0;
+  border-radius: 22px;
   transition:
-    transform 0.45s var(--ease-expo),
-    opacity 0.35s ease;
+    transform 0.42s var(--ease-expo),
+    opacity 0.32s ease;
 }
 
 .modal-backdrop.is-open .modal-panel {
@@ -1028,7 +1042,7 @@ body.site-loaded .hero-video-element {
 
 .cart-drawer {
   transform: translate3d(100%, 0, 0);
-  transition: transform 0.5s var(--ease-expo);
+  transition: transform 0.48s var(--ease-expo);
   will-change: transform;
 }
 
@@ -1041,19 +1055,26 @@ body.site-loaded .hero-video-element {
     background-color 0.2s ease,
     color 0.2s ease,
     border-color 0.2s ease,
+    box-shadow 0.2s ease,
     transform 0.2s var(--ease-expo);
 }
 
 .size-pill.is-selected {
-  background-color: var(--ink-carbon);
+  background-color: var(--accent-signal);
   color: #FFFFFF;
-  border-color: var(--ink-carbon);
+  border-color: var(--accent-signal);
+  box-shadow: 0 6px 16px -6px rgb(var(--accent-rgb) / 0.48);
 }
 
 .size-pill--dark.is-selected {
   background-color: var(--accent-signal);
   color: #FFFFFF;
-  border-color: var(--accent-signal);
+  border-color: rgba(255, 255, 255, 0.35);
+}
+
+/* Textos y acentos sobre fondos oscuros (#0A0A0A) */
+.text-accent-dark {
+  color: var(--accent-on-dark);
 }
 
 @keyframes shakeAlert {
@@ -1071,7 +1092,7 @@ body.site-loaded .hero-video-element {
 
 @keyframes badgePop {
   0% { transform: scale(1); }
-  45% { transform: scale(1.38); }
+  45% { transform: scale(1.35); }
   100% { transform: scale(1); }
 }
 

@@ -807,11 +807,128 @@ window.CATALOG_PRODUCTS = [
       ["3D PUFFED SIDESTRIPE™", "FRANJA MOLDEADA EN RELIEVE"],
       ["VULCANIZADO WAFFLE GUM", "PLACA ROJA OFF THE WALL EN TALÓN"]
     ]
+  },
+  {
+    id: 26,
+    itemCode: "#026",
+    dropCode: "NEW // #026",
+    name: "Heavyweight Boxy Hoodie",
+    colorway: "Washed Charcoal",
+    brand: "Essentials Studio",
+    category: "Ropa",
+    subCategory: "Hoodies & Outerwear",
+    silhouette: "chunky",
+    price: 75,
+    image: "Fotos/lookbook-urban.jpg",
+    sku: "APP-HD-026 // VRT-RP-026",
+    material: "ALGODÓN FRENCH TERRY 480 GSM",
+    outsole: "COSTURA DOBLE & PUÑOS ACANALADOS",
+    origin: "CAPSULE APPAREL // UNISEX",
+    status: "DISPONIBLE // ENVÍO INMEDIATO",
+    sizes: ["S", "M", "L", "XL"],
+    active: true,
+    description:
+      "Hoodie de corte boxy contemporáneo confeccionado en algodón French Terry de 480 GSM con lavado enzimático suave, capucha de doble capa sin cordones y caída estructurada.",
+    specs: [
+      ["FRENCH TERRY 480 GSM", "ALGODÓN PEINADO ALTO GRAMAJE"],
+      ["CAPUCHA DOBLE CAPA", "ESTRUCTURA MINIMALISTA SIN CORDÓN"],
+      ["CORTE BOXY RELAJADO", "HOMBRO CAÍDO PROPORCIÓN MODERNA"],
+      ["RIBETE ELASTIZADO 2X2", "PRE-ENCOGIDO DE FÁBRICA"]
+    ]
+  },
+  {
+    id: 27,
+    itemCode: "#027",
+    dropCode: "NEW // #027",
+    name: "Oversized Graphic Tee",
+    colorway: "Optic White / Ink",
+    brand: "Essentials Studio",
+    category: "Ropa",
+    subCategory: "T-Shirts & Tops",
+    silhouette: "terrace",
+    price: 38,
+    image: "Fotos/hero-streetwear.jpg",
+    sku: "APP-TS-027 // VRT-RP-027",
+    material: "JERSEY ALGODÓN ORGÁNICO 280 GSM",
+    outsole: "CUELLO MOCK-NECK REFORZADO",
+    origin: "STUDIO LINE // UNISEX",
+    status: "DISPONIBLE // ENVÍO INMEDIATO",
+    sizes: ["S", "M", "L", "XL"],
+    active: true,
+    description:
+      "Franela oversized de caída limpia en algodón peinado de 280 GSM. Cuello acanalado alto que mantiene su forma lavado tras lavado y tacto fresco ideal para uso diario.",
+    specs: [
+      ["ALGODÓN ORGÁNICO 280 GSM", "TEJIDO DENSO TRANSPIRABLE"],
+      ["CUELLO ALTO 2.8 CM", "COSTURA CUBIERTA ANTI-DEFORMACIÓN"],
+      ["FIT OVERSIZED LIMPIO", "MANGA MEDIA ESTRUCTURADA"],
+      ["ACABADO SOFT-WASH", "TACTO SUAVE DESDE EL PRIMER USO"]
+    ]
+  },
+  {
+    id: 28,
+    itemCode: "#028",
+    dropCode: "ACC // #028",
+    name: "Structured Twill Cap",
+    colorway: "Obsidian Black",
+    brand: "Vértice Goods",
+    category: "Accesorios",
+    subCategory: "Headwear & Caps",
+    silhouette: "terrace",
+    price: 28,
+    image: "Fotos/about-vault.jpg",
+    sku: "ACC-CP-028 // VRT-AC-028",
+    material: "SARGA DE ALGODÓN 100% & HEBILLA METÁLICA",
+    outsole: "AJUSTE UNIVERSAL TRASERO",
+    origin: "ESSENTIAL GOODS // UNISEX",
+    status: "DISPONIBLE // ENVÍO INMEDIATO",
+    sizes: ["Talla Única"],
+    active: true,
+    description:
+      "Gorra de 6 paneles de perfil medio en sarga de algodón cepillado con bordado minimalista tonal, visera precurvada y correa trasera ajustable con hebilla metálica mate.",
+    specs: [
+      ["SARGA DE ALGODÓN DENSO", "6 PANELES CON OJALES BORDADOS"],
+      ["BORDADO FRONTAL 3D", "HILO DE ALTA DENSIDAD"],
+      ["VISERA PRECURVADA", "NÚCLEO FLEXIBLE INDEFORMABLE"],
+      ["CIERRE METÁLICO MATE", "AJUSTE UNIVERSAL TALLA ÚNICA"]
+    ]
+  },
+  {
+    id: 29,
+    itemCode: "#029",
+    dropCode: "ACC // #029",
+    name: "Crossbody Tech Bag",
+    colorway: "Stealth Matte",
+    brand: "Vértice Goods",
+    category: "Accesorios",
+    subCategory: "Bags & Carry",
+    silhouette: "runner",
+    price: 45,
+    image: "Fotos/packaging-delivery.jpg",
+    sku: "ACC-BG-029 // VRT-AC-029",
+    material: "NYLON CORDURA® REPELENTE AL AGUA",
+    outsole: "CREMALLERAS SELLADAS YKK®",
+    origin: "URBAN CARRY // UNISEX",
+    status: "DISPONIBLE // ENVÍO INMEDIATO",
+    sizes: ["Talla Única"],
+    active: true,
+    description:
+      "Bolso cruzado compacto fabricado en nylon balístico repelente al agua con compartimento principal acolchado, bolsillo rápido magnético y correa regulable de liberación rápida.",
+    specs: [
+      ["NYLON CORDURA® 1000D", "RECUBRIMIENTO HIDRORREPELENTE"],
+      ["CIERRES SELLADOS", "TIRADORES TÁCTICOS ANTIDESLIZANTES"],
+      ["ORGANIZADOR INTERNO", "DIVISIÓN PARA MÓVIL Y LLAVES"],
+      ["CORREA AJUSTABLE", "HEBILLA RÁPIDA TALLA ÚNICA"]
+    ]
   }
 ].map((item) => {
   const anchors = SILHOUETTE_ANCHORS[item.silhouette] || SILHOUETTE_ANCHORS.terrace;
+  const isMainCategory =
+    item.category === "Calzado" || item.category === "Ropa" || item.category === "Accesorios";
   return {
     ...item,
+    active: item.active !== false,
+    subCategory: item.subCategory || (!isMainCategory ? item.category : "Edición Verificada"),
+    category: isMainCategory ? item.category : "Calzado",
     annotations: item.specs.map((pair, idx) => ({
       ...anchors[idx],
       title: pair[0],
