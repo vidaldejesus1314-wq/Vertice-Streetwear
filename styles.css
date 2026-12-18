@@ -4,15 +4,36 @@
    ========================================================================== */
 
 :root {
-  --bg-gallery: #E9E9E7;
-  --bg-concrete: #E1E1DE;
-  --bg-studio: #D9D9D5;
+  --bg-main: #E9E9E7;
+  --bg-section: #E1E1DE;
+  --bg-card: #D9D9D5;
   --border-tech: #C8C8C3;
-  --ink-carbon: #111111;
-  --ink-graphite: #4E4E56;
-  --bg-obsidian: #0A0A0A;
-  --accent-signal: #FF4500;
-  --accent-signal-hover: #E03D00;
+  --text-main: #111111;
+  --text-muted: #52525B;
+  --bg-dark: #0A0A0A;
+  --accent: #FF4500;
+  --accent-hover: #E03D00;
+
+  /* Canales RGB dinámicos para transparencias y utilidades Tailwind (/alpha) */
+  --bg-main-rgb: 233 233 231;
+  --bg-section-rgb: 225 225 222;
+  --bg-card-rgb: 217 217 213;
+  --border-tech-rgb: 200 200 195;
+  --text-main-rgb: 17 17 17;
+  --text-muted-rgb: 82 82 91;
+  --bg-dark-rgb: 10 10 10;
+  --accent-rgb: 255 69 0;
+  --accent-hover-rgb: 224 61 0;
+
+  /* Alias semánticos conectados al motor de Marca Blanca */
+  --bg-gallery: var(--bg-main);
+  --bg-concrete: var(--bg-section);
+  --bg-studio: var(--bg-card);
+  --ink-carbon: var(--text-main);
+  --ink-graphite: var(--text-muted);
+  --bg-obsidian: var(--bg-dark);
+  --accent-signal: var(--accent);
+  --accent-signal-hover: var(--accent-hover);
 
   --font-display: 'Space Grotesk', sans-serif;
   --font-body: 'Plus Jakarta Sans', sans-serif;
@@ -98,10 +119,10 @@ body {
 
 .navbar-capsule {
   border-radius: 9999px;
-  background: rgba(233, 233, 231, 0.78);
+  background: rgb(var(--bg-main-rgb) / 0.78);
   backdrop-filter: blur(20px) saturate(140%);
   -webkit-backdrop-filter: blur(20px) saturate(140%);
-  border: 1px solid rgba(200, 200, 195, 0.95);
+  border: 1px solid rgb(var(--border-tech-rgb) / 0.95);
   box-shadow:
     0 14px 34px -14px rgba(17, 17, 17, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.35);
@@ -113,8 +134,8 @@ body {
 }
 
 #main-navbar.is-scrolled .navbar-capsule {
-  background: rgba(225, 225, 222, 0.9);
-  border-color: #B6B6B0;
+  background: rgb(var(--bg-section-rgb) / 0.9);
+  border-color: var(--border-tech);
   box-shadow:
     0 18px 40px -16px rgba(17, 17, 17, 0.2),
     inset 0 1px 0 rgba(255, 255, 255, 0.4);
@@ -168,7 +189,7 @@ body {
     margin-left: -16px;
     margin-top: -16px;
     border-radius: 9999px;
-    border: 1px solid rgba(17, 17, 17, 0.52);
+    border: 1px solid rgb(var(--text-main-rgb) / 0.52);
     background-color: transparent;
     color: #FFFFFF;
     font-family: var(--font-mono);
@@ -201,7 +222,7 @@ body {
     margin-left: -25px;
     margin-top: -25px;
     border-color: var(--accent-signal);
-    background-color: rgba(255, 69, 0, 0.1);
+    background-color: rgb(var(--accent-rgb) / 0.1);
   }
 
   .custom-cursor-ring.is-card {
@@ -229,7 +250,7 @@ body {
     background-color: var(--accent-signal);
     border-color: var(--accent-signal);
     color: #FFFFFF;
-    box-shadow: 0 10px 26px rgba(255, 69, 0, 0.36);
+    box-shadow: 0 10px 26px rgb(var(--accent-rgb) / 0.36);
   }
 
   .custom-cursor-dot.is-hidden {
@@ -335,8 +356,8 @@ body {
    ========================================================================== */
 .bg-tech-grid {
   background-image:
-    linear-gradient(to right, rgba(17, 17, 17, 0.055) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(17, 17, 17, 0.055) 1px, transparent 1px);
+    linear-gradient(to right, rgb(var(--text-main-rgb) / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(var(--text-main-rgb) / 0.055) 1px, transparent 1px);
   background-size: 68px 68px;
 }
 
@@ -381,13 +402,13 @@ body {
 }
 
 .hero-video-module:hover {
-  border-color: rgba(17, 17, 17, 0.45);
+  border-color: rgb(var(--text-main-rgb) / 0.45);
 }
 
 .hero-video-viewport {
   position: relative;
   border-radius: 10px;
-  border: 1px solid rgba(17, 17, 17, 0.28);
+  border: 1px solid rgb(var(--text-main-rgb) / 0.28);
   background-color: var(--bg-studio);
   overflow: hidden;
 }
@@ -632,7 +653,7 @@ body.site-loaded .hero-video-element {
   font-size: clamp(4.4rem, 16.5vw, 16rem);
   line-height: 0.84;
   letter-spacing: -0.055em;
-  color: rgba(17, 17, 17, 0.065);
+  color: rgb(var(--text-main-rgb) / 0.065);
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
@@ -711,7 +732,7 @@ body.site-loaded .hero-video-element {
   font-size: 10px;
   font-weight: 700;
   z-index: 25;
-  box-shadow: 0 6px 16px rgba(255, 69, 0, 0.42);
+  box-shadow: 0 6px 16px rgb(var(--accent-rgb) / 0.42);
   transition: transform 0.25s var(--ease-expo), background-color 0.2s ease;
 }
 
@@ -739,10 +760,10 @@ body.site-loaded .hero-video-element {
   position: absolute;
   transform: translate(-50%, -50%);
   z-index: 26;
-  background: rgba(17, 17, 17, 0.92);
+  background: rgb(var(--text-main-rgb) / 0.92);
   backdrop-filter: blur(8px);
   color: var(--bg-gallery);
-  border: 1px solid rgba(255, 69, 0, 0.7);
+  border: 1px solid rgb(var(--accent-rgb) / 0.7);
   padding: 5px 10px;
   pointer-events: none;
   white-space: nowrap;
@@ -900,14 +921,14 @@ body.site-loaded .hero-video-element {
   position: relative;
   aspect-ratio: 1 / 1;
   width: 100%;
-  border: 1px solid rgba(17, 17, 17, 0.52);
+  border: 1px solid rgb(var(--text-main-rgb) / 0.52);
   background-color: var(--bg-studio);
   overflow: hidden;
 }
 
 .bp-crop-tick {
   position: absolute;
-  background-color: rgba(17, 17, 17, 0.55);
+  background-color: rgb(var(--text-main-rgb) / 0.55);
   pointer-events: none;
   z-index: 20;
 }
@@ -931,14 +952,14 @@ body.site-loaded .hero-video-element {
 
 .bp-leader-polyline {
   fill: none;
-  stroke: #111111;
+  stroke: var(--text-main);
   stroke-width: 1.05;
   stroke-dasharray: 2.4 2.4;
   opacity: 0.84;
 }
 
 .bp-anchor-dot {
-  fill: #111111;
+  fill: var(--text-main);
 }
 
 .bp-anchor-ring {
@@ -967,8 +988,8 @@ body.site-loaded .hero-video-element {
 }
 
 .bp-tolerance-box {
-  border: 1px solid rgba(17, 17, 17, 0.75);
-  background-color: rgba(217, 217, 213, 0.88);
+  border: 1px solid rgb(var(--text-main-rgb) / 0.75);
+  background-color: rgb(var(--bg-card-rgb) / 0.88);
   backdrop-filter: blur(3px);
   padding: 5px 8px;
   text-align: right;

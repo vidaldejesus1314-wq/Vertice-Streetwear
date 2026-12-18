@@ -1,18 +1,499 @@
 /* ==========================================================================
-   VÉRTICE STREETWEAR — INTERACTIVE ENGINE (60FPS VANILLA JS)
-   Hero Video Blueprint • Visor Especializado Multi-Ángulo • Catálogo 3D • Cart
+   WHITE-LABEL SAAS STREETWEAR ENGINE — INTERACTIVE ENGINE (60FPS VANILLA JS)
+   Impulsado 100% por STORE_CONFIG (config.js) • Hero Video • Visor • Blueprint • Cart
    ========================================================================== */
 
 (function () {
   "use strict";
 
-  const CONFIG = window.VERTICE_CONFIG;
+  const RAW_STORE_CONFIG =
+    window.STORE_CONFIG || (typeof STORE_CONFIG !== "undefined" ? STORE_CONFIG : {});
+  const LEGACY_CONFIG = window.VERTICE_CONFIG || {};
+
+  /* Normalización segura de STORE_CONFIG con valores por defecto */
+  const STORE = {
+    brand: Object.assign(
+      {
+        name: "VÉRTICE",
+        subtitle: "STREETWEAR",
+        fullName: "VÉRTICE STREETWEAR",
+        tagline: "EL ARCHIVO URBANO DEFINITIVO",
+        location: LEGACY_CONFIG.location || "Acarigua-Araure, Portuguesa, Venezuela",
+        coordinates: LEGACY_CONFIG.coordinates || "10.5562° N, 69.2135° W",
+        seriesLabel: LEGACY_CONFIG.series || "SERIES 01",
+        badgeText: "VÉRTICE ARCHIVE • 100% VERIFIED • ACARIGUA-ARAURE •",
+        instagram: LEGACY_CONFIG.instagramHandle || "@verticestreetwear",
+        schedule: LEGACY_CONFIG.hours || "Lun–Sáb • 9:00 AM – 7:00 PM"
+      },
+      RAW_STORE_CONFIG.brand || {}
+    ),
+    theme: Object.assign(
+      {
+        bgMain: "#E9E9E7",
+        bgSection: "#E1E1DE",
+        bgCard: "#D9D9D5",
+        borderTech: "#C8C8C3",
+        textMain: "#111111",
+        textMuted: "#52525B",
+        bgDark: "#0A0A0A",
+        accent: "#FF4500",
+        accentHover: "#E03D00"
+      },
+      RAW_STORE_CONFIG.theme || {}
+    ),
+    checkout: Object.assign(
+      {
+        whatsappNumber: LEGACY_CONFIG.whatsappNumber || "584120000000",
+        currency: "USD",
+        currencySymbol: "$",
+        deliveryOptions: [
+          {
+            id: "local",
+            label: "Delivery Acarigua-Araure",
+            detail: "Entrega express hoy mismo • Gratis",
+            cost: 0
+          },
+          {
+            id: "national",
+            label: "Envío Nacional (Zoom / MRW)",
+            detail: "Collector Box doble blindaje • Toda Venezuela",
+            cost: 0
+          }
+        ],
+        messageHeader: "¡Hola! Quiero confirmar el siguiente pedido:"
+      },
+      RAW_STORE_CONFIG.checkout || {}
+    ),
+    features: Object.assign(
+      {
+        enablePreloader: true,
+        enableCustomCursor: true,
+        enableBlueprintOverlay: true,
+        enableSpecializedViewer: true,
+        enableWeeklyDrop: true,
+        enableVaultSection: true
+      },
+      RAW_STORE_CONFIG.features || {}
+    ),
+    media: Object.assign(
+      {
+        heroVideo: "Fotos/video-hero-vomero.mp4",
+        heroPoster: "Fotos/visor-01-side.jpg",
+        dropVideo: "Fotos/video-drop-jordan.mp4",
+        dropPoster: "Fotos/drop-banner-jordan.jpg",
+        lookbookVideo: "Fotos/video-street-lookbook.mp4",
+        aboutVault: "Fotos/about-vault.jpg",
+        packaging: "Fotos/packaging-delivery.jpg",
+        lookbook: "Fotos/lookbook-urban.jpg"
+      },
+      RAW_STORE_CONFIG.media || {}
+    ),
+    catalog: Object.assign(
+      {
+        googleSheetCsvUrl: ""
+      },
+      RAW_STORE_CONFIG.catalog || {}
+    )
+  };
+
+  if (!STORE.brand.fullName) {
+    STORE.brand.fullName = [STORE.brand.name, STORE.brand.subtitle].filter(Boolean).join(" ").trim();
+  }
+
+  const SIZE_CHART = RAW_STORE_CONFIG.sizeChart ||
+    LEGACY_CONFIG.sizeChart || {
+      38: { eur: 38, us: "6", cm: "24.0" },
+      39: { eur: 39, us: "6.5", cm: "24.5" },
+      40: { eur: 40, us: "7.5", cm: "25.5" },
+      41: { eur: 41, us: "8", cm: "26.0" },
+      42: { eur: 42, us: "9", cm: "27.0" },
+      43: { eur: 43, us: "10", cm: "27.5" },
+      44: { eur: 44, us: "11", cm: "28.0" }
+    };
+
   const VISOR_DATA = window.VISOR_DATA || window.VISOR_360_DATA;
   const DROP_DATA = window.WEEKLY_DROP_DATA;
-  const PRODUCTS = window.CATALOG_PRODUCTS || [];
+  const FALLBACK_PRODUCTS = Array.isArray(window.CATALOG_PRODUCTS) ? window.CATALOG_PRODUCTS : [];
+  let PRODUCTS = FALLBACK_PRODUCTS;
   const ALL_SIZES = [38, 39, 40, 41, 42, 43, 44];
-  const CART_STORAGE_KEY = "vertice_archive_cart_v1";
+
+  const BRAND_SLUG =
+    (STORE.brand.name || "store")
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .replace(/[^a-z0-9]+/g, "_")
+      .replace(/^_+|_+$/g, "") || "store";
+  const CART_STORAGE_KEY =
+    BRAND_SLUG === "vertice" ? "vertice_archive_cart_v1" : `${BRAND_SLUG}_archive_cart_v1`;
   const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  /* ========================================================================
+     0A. INYECCIÓN DINÁMICA DE TEMA, MARCA, MEDIOS Y FEATURES (MARCA BLANCA)
+     ======================================================================== */
+  function colorToRgbChannels(colorValue) {
+    if (!colorValue || typeof colorValue !== "string") return null;
+    const trimmed = colorValue.trim();
+    const hexMatch = trimmed.match(/^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/);
+    if (hexMatch) {
+      let hex = hexMatch[1];
+      if (hex.length === 3) {
+        hex = hex[0] + hex[0] + hex[1] + hex[1] + hex[2] + hex[2];
+      }
+      const r = parseInt(hex.slice(0, 2), 16);
+      const g = parseInt(hex.slice(2, 4), 16);
+      const b = parseInt(hex.slice(4, 6), 16);
+      return `${r} ${g} ${b}`;
+    }
+    const rgbMatch = trimmed.match(/rgba?\(\s*(\d+)\s*[, ]\s*(\d+)\s*[, ]\s*(\d+)/i);
+    if (rgbMatch) {
+      return `${rgbMatch[1]} ${rgbMatch[2]} ${rgbMatch[3]}`;
+    }
+    return null;
+  }
+
+  function applyStoreTheme() {
+    const rootStyle = document.documentElement.style;
+    const t = STORE.theme;
+    const themeMap = [
+      ["--bg-main", t.bgMain],
+      ["--bg-section", t.bgSection],
+      ["--bg-card", t.bgCard],
+      ["--border-tech", t.borderTech],
+      ["--text-main", t.textMain],
+      ["--text-muted", t.textMuted],
+      ["--bg-dark", t.bgDark],
+      ["--accent", t.accent],
+      ["--accent-hover", t.accentHover]
+    ];
+
+    themeMap.forEach(([cssVar, val]) => {
+      if (val) {
+        rootStyle.setProperty(cssVar, val);
+        const rgb = colorToRgbChannels(val);
+        if (rgb) {
+          rootStyle.setProperty(`${cssVar}-rgb`, rgb);
+        }
+      }
+    });
+
+    const faviconEl = document.getElementById("dynamic-favicon");
+    if (faviconEl && t.textMain && t.bgMain && t.accent) {
+      const cDark = encodeURIComponent(t.textMain);
+      const cLight = encodeURIComponent(t.bgMain);
+      const cAccent = encodeURIComponent(t.accent);
+      faviconEl.href = `data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='${cDark}'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='${cLight}' stroke-width='5.5' stroke-linecap='square'/%3E%3Cpath d='M24 16L32 32L40 16' fill='none' stroke='${cAccent}' stroke-width='4.5' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='51' r='3.2' fill='${cAccent}'/%3E%3C/svg%3E`;
+    }
+  }
+
+  function parseLocationParts(locationStr) {
+    const raw = String(locationStr || "").trim();
+    const parts = raw
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const cityRaw = parts[0] || raw || " Sede Principal";
+    const regionRaw = parts[1] || cityRaw;
+    const countryRaw = parts[2] || (parts.length === 2 ? parts[1] : "");
+
+    const countryIsoMap = {
+      venezuela: "VE",
+      colombia: "CO",
+      mexico: "MX",
+      méxico: "MX",
+      argentina: "AR",
+      chile: "CL",
+      peru: "PE",
+      perú: "PE",
+      espana: "ES",
+      españa: "ES",
+      panama: "PA",
+      panamá: "PA",
+      ecuador: "EC",
+      uruguay: "UY",
+      paraguay: "PY",
+      bolivia: "BO",
+      "costa rica": "CR",
+      "republica dominicana": "DO",
+      "república dominicana": "DO",
+      "estados unidos": "US",
+      usa: "US"
+    };
+
+    const countryKey = countryRaw.toLowerCase();
+    const countryCode = countryKey
+      ? countryIsoMap[countryKey] || countryRaw.slice(0, 2).toUpperCase()
+      : "";
+
+    const cityUpper = cityRaw.toUpperCase();
+    const regionUpper = regionRaw.toUpperCase();
+    const cityCountryUpper = countryCode ? `${cityUpper}, ${countryCode}` : cityUpper;
+    const regionCountryUpper =
+      countryCode && regionUpper !== countryCode ? `${regionUpper}, ${countryCode}` : regionUpper;
+
+    return {
+      cityRaw,
+      regionRaw,
+      countryRaw,
+      countryCode,
+      cityUpper,
+      regionUpper,
+      cityCountryUpper,
+      regionCountryUpper
+    };
+  }
+
+  const LOC_INFO = parseLocationParts(STORE.brand.location);
+
+  function getSanitizedWhatsAppNumber() {
+    return String(STORE.checkout.whatsappNumber || "").replace(/[^0-9]/g, "");
+  }
+
+  function applyStoreBrandAndMedia() {
+    const b = STORE.brand;
+    const c = STORE.checkout;
+    const m = STORE.media;
+
+    /* <title> y meta description */
+    document.title = [b.fullName, b.tagline ? `— ${b.tagline}` : "", LOC_INFO.cityRaw ? `| ${LOC_INFO.cityRaw}` : ""]
+      .filter(Boolean)
+      .join(" ");
+
+    const metaDesc = document.getElementById("meta-description");
+    if (metaDesc) {
+      metaDesc.setAttribute("content", `${b.fullName} — ${b.tagline}. ${b.location}.`);
+    }
+
+    const preloader = document.getElementById("preloader");
+    if (preloader) preloader.setAttribute("aria-label", `Cargando archivo ${b.name}`);
+
+    const cartDrawer = document.getElementById("cart-drawer");
+    if (cartDrawer) cartDrawer.setAttribute("aria-label", `Bolsa de compras ${b.name}`);
+
+    const subtitleWithDot = b.subtitle
+      ? b.subtitle.endsWith(".")
+        ? b.subtitle
+        : `${b.subtitle}.`
+      : "";
+
+    const textBindings = {
+      "brand-name": b.name,
+      "brand-fullname": b.fullName,
+      "brand-subtitle-dot": subtitleWithDot,
+      "hero-tagline": b.tagline,
+      "brand-sys-header": `${b.name} // ARCHIVE SYS`,
+      "fullname-archive": `${b.fullName} // ARCHIVE`,
+      "brand-visor-header": `${b.name} // VISOR ESPECIALIZADO`,
+      "series-label": b.seriesLabel,
+      "series-edition": `${b.seriesLabel} // ARCHIVE EDITION`,
+      "catalog-series-vault": `// ${b.seriesLabel} • VERIFIED VAULT`,
+      coordinates: b.coordinates,
+      "coords-city": `${b.coordinates} // ${LOC_INFO.cityUpper}`,
+      "coords-region-country": `${b.coordinates} // ${LOC_INFO.regionCountryUpper}`,
+      "city-country": LOC_INFO.cityCountryUpper,
+      "region-short": LOC_INFO.regionUpper,
+      "region-country": LOC_INFO.regionCountryUpper,
+      "location-full": b.location,
+      schedule: b.schedule,
+      "badge-text": b.badgeText,
+      "drop-vault-city": `6 PARES EN BÓVEDA • ${LOC_INFO.cityUpper}`,
+      "vault-city-tag": `03 // ${LOC_INFO.cityUpper.replace(/-/g, " — ")}`,
+      "currency-code": c.currency
+    };
+
+    Object.entries(textBindings).forEach(([key, value]) => {
+      if (value === undefined || value === null) return;
+      document.querySelectorAll(`[data-cfg="${key}"]`).forEach((el) => {
+        el.textContent = String(value);
+      });
+    });
+
+    /* Precios fijos de secciones destacadas con símbolo de moneda dinámico */
+    const visorPriceEl = document.getElementById("visor-price-val");
+    if (visorPriceEl && VISOR_DATA) {
+      visorPriceEl.textContent = `${c.currencySymbol}${VISOR_DATA.price}`;
+    }
+    const dropPriceEl = document.getElementById("drop-price-val");
+    if (dropPriceEl && DROP_DATA) {
+      dropPriceEl.textContent = `${c.currencySymbol}${DROP_DATA.price}`;
+    }
+
+    /* Footer: inicial, biografía, Instagram, copyright y línea de envíos */
+    const initialEl = document.getElementById("footer-brand-initial");
+    if (initialEl) {
+      initialEl.textContent = (b.name || "S").trim().charAt(0).toUpperCase();
+    }
+
+    const bioEl = document.getElementById("footer-brand-bio");
+    if (bioEl) {
+      const countryDest = LOC_INFO.countryRaw
+        ? LOC_INFO.countryRaw.toLowerCase() === "venezuela"
+          ? "toda Venezuela"
+          : LOC_INFO.countryRaw
+        : "todo el país";
+      bioEl.textContent = `Archivo especializado en calzado urbano 100% verificado desde ${LOC_INFO.cityRaw} hacia ${countryDest}.`;
+    }
+
+    const igLink = document.getElementById("footer-ig-link");
+    if (igLink) {
+      if (b.instagram) {
+        const rawIg = String(b.instagram).trim();
+        const cleanHandle = rawIg
+          .replace(/^@/, "")
+          .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+          .replace(/\/$/, "");
+        const displayIg = rawIg.startsWith("http") ? `@${cleanHandle}` : rawIg.startsWith("@") ? rawIg : `@${rawIg}`;
+        igLink.textContent = displayIg.toUpperCase();
+        igLink.href = rawIg.startsWith("http") ? rawIg : `https://instagram.com/${cleanHandle}`;
+      } else {
+        igLink.style.display = "none";
+      }
+    }
+
+    const copyEl = document.getElementById("footer-copyright");
+    if (copyEl) {
+      copyEl.textContent = `© ${new Date().getFullYear()} ${b.fullName} — TODOS LOS DERECHOS RESERVADOS`;
+    }
+
+    const shipLineEl = document.getElementById("footer-shipping-line");
+    if (shipLineEl) {
+      const opts = Array.isArray(c.deliveryOptions) ? c.deliveryOptions : [];
+      const hasZoomMrw = opts.some((o) => /zoom|mrw/i.test(o.label || ""));
+      if (LOC_INFO.countryRaw.toLowerCase() === "venezuela" && hasZoomMrw) {
+        shipLineEl.textContent = `${LOC_INFO.cityUpper} • ENVÍOS ZOOM / MRW A TODA VENEZUELA`;
+      } else if (opts.length > 0) {
+        shipLineEl.textContent = `${LOC_INFO.cityUpper} • ${opts
+          .map((o) => String(o.label || "").toUpperCase())
+          .join(" • ")}`;
+      } else {
+        shipLineEl.textContent = `${LOC_INFO.cityUpper} • ${b.location.toUpperCase()}`;
+      }
+    }
+
+    /* Enlaces de WhatsApp en Footer y Botón Flotante Concierge */
+    const waNumber = getSanitizedWhatsAppNumber();
+    const defaultGreeting = encodeURIComponent(
+      `Hola equipo ${b.fullName} (${LOC_INFO.cityRaw}), quisiera atención personalizada sobre su catálogo verificado.`
+    );
+    ["footer-wa-link", "floating-wa-btn"].forEach((id) => {
+      const link = document.getElementById(id);
+      if (link) {
+        link.href = `https://wa.me/${waNumber}?text=${defaultGreeting}`;
+      }
+    });
+
+    /* Rutas dinámicas de medios desde STORE_CONFIG.media */
+    const heroVideo = document.getElementById("hero-video-el");
+    if (heroVideo) {
+      if (m.heroVideo && heroVideo.getAttribute("src") !== m.heroVideo) heroVideo.src = m.heroVideo;
+      if (m.heroPoster) heroVideo.poster = m.heroPoster;
+    }
+
+    const dropVideo = document.getElementById("drop-video-el");
+    if (dropVideo) {
+      if (m.dropVideo && dropVideo.getAttribute("src") !== m.dropVideo) dropVideo.src = m.dropVideo;
+      if (m.dropPoster) dropVideo.poster = m.dropPoster;
+    }
+
+    const lookbookVideo = document.getElementById("vault-lookbook-video");
+    if (lookbookVideo) {
+      if (m.lookbookVideo && lookbookVideo.getAttribute("src") !== m.lookbookVideo) {
+        lookbookVideo.src = m.lookbookVideo;
+      }
+      if (m.lookbook) lookbookVideo.poster = m.lookbook;
+    }
+
+    const aboutImg = document.getElementById("vault-about-img");
+    if (aboutImg) {
+      if (m.aboutVault) aboutImg.src = m.aboutVault;
+      aboutImg.alt = `Inspección UV en La Bóveda ${b.name}`;
+    }
+
+    const lookbookImg = document.getElementById("vault-lookbook-img");
+    if (lookbookImg) {
+      if (m.lookbook) lookbookImg.src = m.lookbook;
+      lookbookImg.alt = `Lookbook Urbano ${b.name}`;
+    }
+
+    const packagingImg = document.getElementById("vault-packaging-img");
+    if (packagingImg) {
+      if (m.packaging) packagingImg.src = m.packaging;
+      packagingImg.alt = `Empaque Collector Box ${b.name}`;
+    }
+
+    const heroThumb = document.getElementById("hero-vault-thumb");
+    if (heroThumb) {
+      if (m.heroThumb) heroThumb.src = m.heroThumb;
+      heroThumb.alt = `Espacio Bóveda ${b.name}`;
+    }
+  }
+
+  function applyFeatureFlags() {
+    const f = STORE.features;
+
+    /* 1. Secciones modulares contratables por cliente */
+    ["enableSpecializedViewer", "enableWeeklyDrop", "enableVaultSection"].forEach((flagName) => {
+      if (f[flagName] === false) {
+        document.querySelectorAll(`[data-feature="${flagName}"]`).forEach((el) => {
+          el.style.display = "none";
+          el.setAttribute("aria-hidden", "true");
+        });
+      }
+    });
+
+    if (f.enableSpecializedViewer === false) {
+      const heroScrollLink = document.getElementById("hero-bottom-scroll-link");
+      const heroScrollLabel = document.getElementById("hero-bottom-scroll-label");
+      if (heroScrollLink) heroScrollLink.setAttribute("href", "#catalogo");
+      if (heroScrollLabel) heroScrollLabel.textContent = "EXPLORAR CATÁLOGO";
+    }
+
+    /* 2. Preloader desactivable */
+    if (f.enablePreloader === false) {
+      const preloader = document.getElementById("preloader");
+      if (preloader) {
+        preloader.classList.add("is-done");
+        preloader.style.display = "none";
+      }
+      document.body.classList.add("site-loaded");
+    }
+
+    /* 3. Cursor personalizado desactivable */
+    if (f.enableCustomCursor === false) {
+      const dot = document.getElementById("cursor-dot");
+      const ring = document.getElementById("cursor-ring");
+      if (dot) dot.style.display = "none";
+      if (ring) ring.style.display = "none";
+      document.body.classList.remove("custom-cursor-ready");
+    }
+
+    /* 4. Overlay técnico Blueprint desactivable */
+    if (f.enableBlueprintOverlay === false) {
+      state.visor.blueprintVisible = false;
+      state.quickView.blueprintVisible = false;
+
+      const visorBpToggle = document.getElementById("visor-blueprint-toggle");
+      const visorBpTop = document.getElementById("visor-bp-overlay-top");
+      const visorOpenBpBtn = document.getElementById("visor-open-blueprint-btn");
+      const dropInspectBpBtn = document.getElementById("drop-inspect-bp-btn");
+      const qvToggleBp = document.getElementById("qv-toggle-blueprint");
+      const qvCanvas = document.getElementById("qv-blueprint-canvas");
+      const qvSubtitle = document.getElementById("qv-top-subtitle");
+
+      if (visorBpToggle) visorBpToggle.style.display = "none";
+      if (visorBpTop) visorBpTop.style.opacity = "0";
+      if (visorOpenBpBtn) {
+        visorOpenBpBtn.textContent = `Ver Ficha [${VISOR_DATA ? VISOR_DATA.code : "#020"}]`;
+      }
+      if (dropInspectBpBtn) dropInspectBpBtn.textContent = "Ver Ficha";
+      if (qvToggleBp) qvToggleBp.style.display = "none";
+      if (qvCanvas) qvCanvas.classList.add("blueprint-muted");
+      if (qvSubtitle) qvSubtitle.textContent = "// FICHA TÉCNICA & TALLA";
+    }
+  }
+
+  /* Inyectar colores inmediatamente antes del primer repintado */
+  applyStoreTheme();
 
   /* Estado centralizado */
   const state = {
@@ -34,7 +515,7 @@
       curTiltY: 0,
       selectedHotspotIndex: 0,
       selectedSize: null,
-      blueprintVisible: true,
+      blueprintVisible: STORE.features.enableBlueprintOverlay !== false,
       lastManualInteraction: 0
     },
     drop: {
@@ -43,7 +524,7 @@
     quickView: {
       product: null,
       selectedSize: null,
-      blueprintVisible: true
+      blueprintVisible: STORE.features.enableBlueprintOverlay !== false
     },
     cart: []
   };
@@ -115,7 +596,7 @@
   }
 
   function formatSizeEquiv(eur) {
-    const info = CONFIG.sizeChart[eur];
+    const info = SIZE_CHART[eur];
     if (!info) return `EUR ${eur}`;
     return `EUR ${info.eur} // US ${info.us} // ${info.cm} CM`;
   }
@@ -124,6 +605,11 @@
      1. PRELOADER ARQUITECTÓNICO DE CORTINA DIVIDIDA
      ======================================================================== */
   function initPreloader() {
+    if (STORE.features.enablePreloader === false) {
+      document.body.classList.add("site-loaded");
+      return;
+    }
+
     const preloader = document.getElementById("preloader");
     const counterEl = document.getElementById("preloader-counter");
     const barEl = document.getElementById("preloader-bar");
@@ -176,7 +662,7 @@
      2. CURSOR PERSONALIZADO ANIMADO + EFECTO MAGNÉTICO (SOLO DESKTOP)
      ======================================================================== */
   function initCustomCursor() {
-    if (!IS_FINE_POINTER) return;
+    if (!IS_FINE_POINTER || STORE.features.enableCustomCursor === false) return;
 
     const dot = document.getElementById("cursor-dot");
     const ring = document.getElementById("cursor-ring");
@@ -310,7 +796,7 @@
         if (liveCoords) {
           const px = String(Math.round(e.clientX)).padStart(4, "0");
           const py = String(Math.round(e.clientY)).padStart(4, "0");
-          liveCoords.textContent = `10.5562° N, 69.2135° W // X:${px} Y:${py}`;
+          liveCoords.textContent = `${STORE.brand.coordinates} // X:${px} Y:${py}`;
         }
       },
       { passive: true }
@@ -402,7 +888,7 @@
       }
 
       /* Parallax tipografía VOMERO 5 + transición multi-ángulo suave al hacer scroll en Desktop */
-      if (visorSection) {
+      if (visorSection && STORE.features.enableSpecializedViewer !== false) {
         const rect = visorSection.getBoundingClientRect();
         const viewH = window.innerHeight;
 
@@ -472,11 +958,11 @@
         <polyline
           points="${hs.x},${hs.y} ${midX.toFixed(1)},${tagY} ${tagX},${tagY}"
           fill="none"
-          stroke="#FF4500"
+          stroke="var(--accent)"
           stroke-width="0.38"
           stroke-dasharray="0.9 0.7"
         />
-        <circle cx="${tagX}" cy="${tagY}" r="0.7" fill="#FF4500" />
+        <circle cx="${tagX}" cy="${tagY}" r="0.7" fill="var(--accent)" />
       `;
 
       floatingHtml = `
@@ -769,14 +1255,18 @@
           triggerSizeWarning(sizeBox, sizeAlert);
           return;
         }
-        const vomeroProduct = PRODUCTS.find((p) => p.id === VISOR_DATA.productId) || PRODUCTS[19];
+        const vomeroProduct =
+          PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId)) ||
+          FALLBACK_PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId)) ||
+          PRODUCTS[19] ||
+          FALLBACK_PRODUCTS[19];
         addToCart(vomeroProduct, state.visor.selectedSize);
       });
     }
 
-    if (openBpModalBtn) {
+      if (openBpModalBtn) {
       openBpModalBtn.addEventListener("click", () => {
-        const vomeroProduct = PRODUCTS.find((p) => p.id === VISOR_DATA.productId);
+        const vomeroProduct = PRODUCTS.find((p) => String(p.id) === String(VISOR_DATA.productId));
         if (vomeroProduct) {
           openQuickView(vomeroProduct.id, state.visor.selectedSize);
         }
@@ -785,22 +1275,231 @@
   }
 
   /* ========================================================================
+     5B. CARGA DINÁMICA DE CATÁLOGO DESDE GOOGLE SHEETS CSV (CON FALLBACK LOCAL)
+     ======================================================================== */
+  function parseCSVText(csvText) {
+    const text = String(csvText || "").replace(/^\uFEFF/, "");
+    const rows = [];
+    let currentRow = [];
+    let currentField = "";
+    let inQuotes = false;
+
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      const next = text[i + 1];
+
+      if (inQuotes) {
+        if (ch === '"' && next === '"') {
+          currentField += '"';
+          i++;
+        } else if (ch === '"') {
+          inQuotes = false;
+        } else {
+          currentField += ch;
+        }
+      } else {
+        if (ch === '"') {
+          inQuotes = true;
+        } else if (ch === ",") {
+          currentRow.push(currentField);
+          currentField = "";
+        } else if (ch === "\r" && next === "\n") {
+          currentRow.push(currentField);
+          rows.push(currentRow);
+          currentRow = [];
+          currentField = "";
+          i++;
+        } else if (ch === "\n" || ch === "\r") {
+          currentRow.push(currentField);
+          rows.push(currentRow);
+          currentRow = [];
+          currentField = "";
+        } else {
+          currentField += ch;
+        }
+      }
+    }
+
+    if (currentField.length > 0 || currentRow.length > 0) {
+      currentRow.push(currentField);
+      rows.push(currentRow);
+    }
+
+    if (rows.length < 2) return [];
+
+    const headers = rows[0].map((h) => h.trim());
+    const records = [];
+
+    for (let r = 1; r < rows.length; r++) {
+      const values = rows[r];
+      if (values.length === 1 && values[0].trim() === "") continue;
+      const obj = {};
+      headers.forEach((header, idx) => {
+        if (!header) return;
+        obj[header] = values[idx] !== undefined ? values[idx].trim() : "";
+      });
+      records.push(obj);
+    }
+
+    return records;
+  }
+
+  function buildProductFromCsvRow(row, index) {
+    const rawId = row.id !== undefined && row.id !== "" ? row.id : index + 1;
+    const numId = Number(rawId);
+    const id = Number.isFinite(numId) && numId > 0 ? numId : rawId;
+
+    const fallbackMatch =
+      FALLBACK_PRODUCTS.find((p) => String(p.id) === String(id)) ||
+      (row.sku ? FALLBACK_PRODUCTS.find((p) => p.sku === row.sku) : null) ||
+      null;
+
+    const paddedNum = String(typeof id === "number" ? id : index + 1).padStart(3, "0");
+    const itemCode = row.itemCode || row.item_code || (fallbackMatch && fallbackMatch.itemCode) || `#${paddedNum}`;
+    const dropCode = row.dropCode || row.drop_code || (fallbackMatch && fallbackMatch.dropCode) || `DROP // ${itemCode}`;
+
+    const parsedPrice = Number(String(row.price || "0").replace(/[^0-9.-]+/g, ""));
+    const price = Number.isFinite(parsedPrice) ? parsedPrice : 0;
+
+    const sizes = String(row.sizes || "")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+
+    const silhouette =
+      row.silhouette || (fallbackMatch && fallbackMatch.silhouette) || "terrace";
+    const anchorsMap =
+      typeof SILHOUETTE_ANCHORS !== "undefined" ? SILHOUETTE_ANCHORS : null;
+    const anchors =
+      (anchorsMap && (anchorsMap[silhouette] || anchorsMap.terrace)) || [];
+
+    const material = row.material || (fallbackMatch && fallbackMatch.material) || "VERIFICADO EN BÓVEDA";
+    const outsole = row.outsole || (fallbackMatch && fallbackMatch.outsole) || "SUELA DE ARCHIVO";
+    const origin = row.origin || (fallbackMatch && fallbackMatch.origin) || `${STORE.brand.seriesLabel} // ARCHIVE`;
+    const status = row.status || (fallbackMatch && fallbackMatch.status) || "EN BÓVEDA // 100% VERIFICADO";
+
+    let annotations = fallbackMatch && Array.isArray(fallbackMatch.annotations) ? fallbackMatch.annotations : null;
+    if (!annotations || annotations.length === 0) {
+      const defaultPairs = [
+        ["UPPER", material],
+        ["SILUETA", (row.category || "ARCHIVE").toUpperCase()],
+        ["ORIGEN", origin],
+        ["OUTSOLE", outsole]
+      ];
+      annotations = anchors.map((anchor, idx) => ({
+        ...anchor,
+        title: defaultPairs[idx] ? defaultPairs[idx][0] : `SPEC 0${idx + 1}`,
+        detail: defaultPairs[idx] ? defaultPairs[idx][1] : status
+      }));
+    }
+
+    return {
+      id,
+      itemCode,
+      dropCode,
+      name: row.name || (fallbackMatch && fallbackMatch.name) || `Modelo ${itemCode}`,
+      colorway: row.colorway || (fallbackMatch && fallbackMatch.colorway) || "",
+      brand: row.brand || (fallbackMatch && fallbackMatch.brand) || "",
+      category: row.category || (fallbackMatch && fallbackMatch.category) || "",
+      silhouette,
+      price,
+      image: row.image || (fallbackMatch && fallbackMatch.image) || "Fotos/shoe-01.jpg",
+      sku: row.sku || (fallbackMatch && fallbackMatch.sku) || "",
+      material,
+      outsole,
+      origin,
+      status,
+      sizes,
+      description: row.description || (fallbackMatch && fallbackMatch.description) || "",
+      annotations
+    };
+  }
+
+  async function loadCatalog() {
+    const csvUrl =
+      STORE.catalog && typeof STORE.catalog.googleSheetCsvUrl === "string"
+        ? STORE.catalog.googleSheetCsvUrl.trim()
+        : "";
+
+    if (!csvUrl) {
+      console.warn("[Catálogo] googleSheetCsvUrl está vacío. Usando respaldo local (data.js).");
+      PRODUCTS = FALLBACK_PRODUCTS;
+      return PRODUCTS;
+    }
+
+    try {
+      const response = await fetch(csvUrl, { cache: "no-store" });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status} al consultar Google Sheet CSV`);
+      }
+
+      const csvText = await response.text();
+      const rows = parseCSVText(csvText);
+
+      const activeProducts = rows
+        .filter((row) => String(row.active || "").trim().toUpperCase() === "TRUE")
+        .map((row, idx) => buildProductFromCsvRow(row, idx));
+
+      if (activeProducts.length === 0) {
+        throw new Error("El CSV no contiene productos activos (active === TRUE).");
+      }
+
+      PRODUCTS = activeProducts;
+      return PRODUCTS;
+    } catch (err) {
+      console.warn("[Catálogo] No se pudo cargar Google Sheet CSV; usando respaldo local (data.js).", err);
+      PRODUCTS = FALLBACK_PRODUCTS;
+      return PRODUCTS;
+    }
+  }
+
+  /* ========================================================================
      6. CATÁLOGO DE LOS 25 PARES CON RELIEVE 3D TILT + FILTROS EN VIVO
      ======================================================================== */
-  const BRANDS_LIST = ["Todas", "Nike", "Jordan", "Adidas", "New Balance", "Puma", "ASICS", "Vans"];
-  const CATEGORIES_LIST = [
-    "Todas",
+  const DEFAULT_BRANDS_ORDER = ["Nike", "Jordan", "Adidas", "New Balance", "Puma", "ASICS", "Vans"];
+  const DEFAULT_CATEGORIES_ORDER = [
     "Terrace & Low-Profile",
     "Court & High-Top",
     "Techwear & Y2K",
     "Skate & Chunky"
   ];
-  const SIZES_FILTER_LIST = ["Todas", ...ALL_SIZES.map(String)];
+
+  function getDynamicFilterLists() {
+    const brandSet = new Set(PRODUCTS.map((p) => p.brand).filter(Boolean));
+    const orderedBrands = [
+      ...DEFAULT_BRANDS_ORDER.filter((b) => brandSet.has(b)),
+      ...[...brandSet].filter((b) => !DEFAULT_BRANDS_ORDER.includes(b))
+    ];
+
+    const catSet = new Set(PRODUCTS.map((p) => p.category).filter(Boolean));
+    const orderedCats = [
+      ...DEFAULT_CATEGORIES_ORDER.filter((c) => catSet.has(c)),
+      ...[...catSet].filter((c) => !DEFAULT_CATEGORIES_ORDER.includes(c))
+    ];
+
+    const sizeSet = new Set();
+    PRODUCTS.forEach((p) => {
+      (p.sizes || []).forEach((s) => sizeSet.add(String(s).trim()));
+    });
+    const orderedSizes = (sizeSet.size > 0 ? [...sizeSet] : ALL_SIZES.map(String)).sort((a, b) => {
+      const na = Number(a);
+      const nb = Number(b);
+      if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb;
+      return a.localeCompare(b);
+    });
+
+    return {
+      brands: ["Todas", ...orderedBrands],
+      categories: ["Todas", ...orderedCats],
+      sizes: ["Todas", ...orderedSizes]
+    };
+  }
 
   function renderFilterControls() {
     const brandContainer = document.getElementById("brand-filters");
     const catContainer = document.getElementById("category-filters");
     const sizeContainer = document.getElementById("size-filters");
+    const { brands: BRANDS_LIST, categories: CATEGORIES_LIST, sizes: SIZES_FILTER_LIST } = getDynamicFilterLists();
 
     if (brandContainer) {
       const pillsHtml = BRANDS_LIST.map((brand) => {
@@ -928,8 +1627,8 @@
       if (state.filters.brand !== "Todas" && item.brand !== state.filters.brand) return false;
       if (state.filters.category !== "Todas" && item.category !== state.filters.category) return false;
       if (state.filters.size !== "Todas") {
-        const targetSize = Number(state.filters.size);
-        if (!item.sizes.includes(targetSize)) return false;
+        const targetSize = String(state.filters.size);
+        if (!(item.sizes || []).some((s) => String(s) === targetSize)) return false;
       }
       if (query) {
         const haystack = [
@@ -1008,7 +1707,7 @@
             <span class="reg-mark reg-mark--br">+</span>
 
             <div class="px-4 pt-3.5 pb-2 flex items-center justify-between border-b border-tech bg-concrete/80 font-mono text-[10px] tracking-[0.13em] uppercase">
-              <span class="text-carbon font-semibold">SERIES 01 // ${item.itemCode}</span>
+              <span class="text-carbon font-semibold">${STORE.brand.seriesLabel} // ${item.itemCode}</span>
               <span class="text-graphite">${item.brand}</span>
             </div>
 
@@ -1025,7 +1724,7 @@
               />
 
               <div class="card-hover-coords absolute top-2.5 left-3 z-10 bg-gallery/90 backdrop-blur-sm border border-tech px-2 py-0.5 font-mono text-[9px] tracking-[0.1em] text-carbon">
-                10.5562° N, 69.2135° W
+                ${STORE.brand.coordinates}
               </div>
 
               <div class="absolute bottom-2.5 right-2.5 z-10">
@@ -1050,8 +1749,8 @@
                   </div>
 
                   <div class="text-right shrink-0">
-                    <span class="font-display font-bold text-lg text-carbon">$${item.price}</span>
-                    <span class="block font-mono text-[9px] text-graphite">USD</span>
+                    <span class="font-display font-bold text-lg text-carbon">${STORE.checkout.currencySymbol}${item.price}</span>
+                    <span class="block font-mono text-[9px] text-graphite">${STORE.checkout.currency}</span>
                   </div>
                 </div>
 
@@ -1172,7 +1871,7 @@
               x="${textX}"
               y="${textY1}"
               text-anchor="${textAnchor}"
-              fill="#111111"
+              fill="var(--text-main)"
               font-family="JetBrains Mono, monospace"
               font-size="8.4"
               font-weight="700"
@@ -1182,7 +1881,7 @@
               x="${textX}"
               y="${textY2}"
               text-anchor="${textAnchor}"
-              fill="#4E4E56"
+              fill="var(--text-muted)"
               font-family="JetBrains Mono, monospace"
               font-size="7.9"
               font-weight="500"
@@ -1195,21 +1894,25 @@
   }
 
   function openQuickView(productId, preselectedSize = null) {
-    const product = PRODUCTS.find((p) => p.id === productId);
+    const product = PRODUCTS.find((p) => String(p.id) === String(productId));
     if (!product) return;
 
     const modal = document.getElementById("quickview-modal");
     if (!modal) return;
 
+    const bpAllowed = STORE.features.enableBlueprintOverlay !== false;
+
     state.quickView.product = product;
     state.quickView.selectedSize =
-      preselectedSize && product.sizes.includes(preselectedSize) ? preselectedSize : null;
-    state.quickView.blueprintVisible = true;
+      preselectedSize && (product.sizes || []).some((s) => String(s) === String(preselectedSize))
+        ? Number(preselectedSize) || preselectedSize
+        : null;
+    state.quickView.blueprintVisible = bpAllowed;
 
     const canvas = document.getElementById("qv-blueprint-canvas");
     const toggleBtn = document.getElementById("qv-toggle-blueprint");
-    if (canvas) canvas.classList.remove("blueprint-muted");
-    if (toggleBtn) toggleBtn.textContent = "Plano Blueprint: ON";
+    if (canvas) canvas.classList.toggle("blueprint-muted", !bpAllowed);
+    if (toggleBtn && bpAllowed) toggleBtn.textContent = "Plano Blueprint: ON";
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
@@ -1217,7 +1920,7 @@
     };
 
     setTxt("qv-top-code", `ARCHIVE // ITEM ${product.itemCode}`);
-    setTxt("qv-bp-series", `SERIES 01 // ITEM ${product.itemCode}`);
+    setTxt("qv-bp-series", `${STORE.brand.seriesLabel} // ITEM ${product.itemCode}`);
     setTxt("qv-bp-drop-tab", product.dropCode);
 
     setTxt("qv-spec-model", product.name.toUpperCase());
@@ -1242,7 +1945,7 @@
     setTxt("qv-brand-cat", `${product.brand} // ${product.category}`);
     setTxt("qv-product-title", product.name);
     setTxt("qv-product-colorway", `${product.colorway} — SKU: ${product.sku}`);
-    setTxt("qv-product-price", `$${product.price}`);
+    setTxt("qv-product-price", `${STORE.checkout.currencySymbol}${product.price}`);
     setTxt("qv-product-desc", product.description);
 
     const mobileSpecs = document.getElementById("qv-mobile-specs");
@@ -1277,9 +1980,9 @@
     }
 
     sizesGrid.innerHTML = ALL_SIZES.map((sz) => {
-      const available = product.sizes.includes(sz);
-      const selected = state.quickView.selectedSize === sz;
-      const us = CONFIG.sizeChart[sz] ? CONFIG.sizeChart[sz].us : "";
+      const available = (product.sizes || []).some((s) => String(s) === String(sz));
+      const selected = String(state.quickView.selectedSize) === String(sz);
+      const us = SIZE_CHART[sz] ? SIZE_CHART[sz].us : "";
 
       if (!available) {
         return `
@@ -1376,20 +2079,22 @@
         }
         const p = state.quickView.product;
         const sz = state.quickView.selectedSize;
-        const info = CONFIG.sizeChart[sz];
+        const info = SIZE_CHART[sz];
+        const sym = STORE.checkout.currencySymbol;
+        const cur = STORE.checkout.currency;
         const msg = [
-          `*VÉRTICE STREETWEAR — CONSULTA DIRECTA DE ARCHIVO*`,
+          `*${STORE.brand.fullName} — CONSULTA DIRECTA DE ARCHIVO*`,
           `────────────────────────`,
           `• *Modelo:* ${p.name} (${p.colorway})`,
-          `• *Código:* SERIES 01 // ${p.itemCode}`,
+          `• *Código:* ${STORE.brand.seriesLabel} // ${p.itemCode}`,
           `• *SKU:* ${p.sku}`,
           `• *Talla seleccionada:* EUR ${sz} (US ${info ? info.us : ""} / ${info ? info.cm : ""} cm)`,
-          `• *Precio:* $${p.price} USD`,
+          `• *Precio:* ${sym}${p.price} ${cur}`,
           `────────────────────────`,
-          `Hola equipo VÉRTICE, deseo asegurar este par verificado.`
+          `Hola equipo ${STORE.brand.name}, deseo asegurar este par verificado.`
         ].join("\n");
 
-        const url = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(msg)}`;
+        const url = `https://wa.me/${getSanitizedWhatsAppNumber()}?text=${encodeURIComponent(msg)}`;
         window.open(url, "_blank", "noopener,noreferrer");
       });
     }
@@ -1440,7 +2145,11 @@
           triggerSizeWarning(sizeContainer, sizeAlert);
           return;
         }
-        const jordanProduct = PRODUCTS.find((p) => p.id === DROP_DATA.productId) || PRODUCTS[7];
+        const jordanProduct =
+          PRODUCTS.find((p) => String(p.id) === String(DROP_DATA.productId)) ||
+          FALLBACK_PRODUCTS.find((p) => String(p.id) === String(DROP_DATA.productId)) ||
+          PRODUCTS[7] ||
+          FALLBACK_PRODUCTS[7];
         addToCart(jordanProduct, state.drop.selectedSize);
       });
     }
@@ -1514,7 +2223,7 @@
     if (existing) {
       existing.qty += 1;
     } else {
-      const sizeInfo = CONFIG.sizeChart[sizeEur] || { eur: sizeEur, us: "-", cm: "-" };
+      const sizeInfo = SIZE_CHART[sizeEur] || { eur: sizeEur, us: "-", cm: "-" };
       state.cart.push({
         key,
         productId: product.id,
@@ -1554,6 +2263,21 @@
     renderCartUI(false);
   }
 
+  function getSelectedShippingInfo() {
+    const selectedRadio = document.querySelector('input[name="vertice-shipping"]:checked');
+    if (selectedRadio) {
+      return {
+        label: selectedRadio.value,
+        cost: Number(selectedRadio.dataset.shippingCost) || 0
+      };
+    }
+    const fallbackOpt = (STORE.checkout.deliveryOptions || [])[0];
+    return {
+      label: fallbackOpt ? fallbackOpt.label : "Coordinar entrega",
+      cost: fallbackOpt ? Number(fallbackOpt.cost) || 0 : 0
+    };
+  }
+
   function renderCartUI(animateBadge = false) {
     const badge = document.getElementById("cart-count-badge");
     const drawerTag = document.getElementById("drawer-count-tag");
@@ -1561,8 +2285,12 @@
     const totalEl = document.getElementById("cart-total-usd");
     const checkoutBtn = document.getElementById("checkout-whatsapp-btn");
 
+    const sym = STORE.checkout.currencySymbol;
+    const cur = STORE.checkout.currency;
     const totalItems = state.cart.reduce((acc, item) => acc + item.qty, 0);
-    const totalUsd = state.cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+    const itemsSubtotal = state.cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+    const shippingCost = state.cart.length > 0 ? getSelectedShippingInfo().cost : 0;
+    const totalAmount = itemsSubtotal + shippingCost;
 
     if (badge) {
       badge.textContent = String(totalItems);
@@ -1573,7 +2301,7 @@
       }
     }
     if (drawerTag) drawerTag.textContent = `[${totalItems}]`;
-    if (totalEl) totalEl.textContent = `$${totalUsd}`;
+    if (totalEl) totalEl.textContent = `${sym}${totalAmount}`;
     if (checkoutBtn) {
       checkoutBtn.disabled = state.cart.length === 0;
       checkoutBtn.classList.toggle("opacity-50", state.cart.length === 0);
@@ -1658,7 +2386,7 @@
               </div>
 
               <span class="font-display font-bold text-sm text-carbon">
-                $${item.price * item.qty} <span class="font-mono text-[10px] font-normal text-graphite">USD</span>
+                ${sym}${item.price * item.qty} <span class="font-mono text-[10px] font-normal text-graphite">${cur}</span>
               </span>
             </div>
           </div>
@@ -1700,46 +2428,93 @@
   function checkoutViaWhatsApp() {
     if (state.cart.length === 0) return;
 
-    const selectedRadio = document.querySelector('input[name="vertice-shipping"]:checked');
-    const shippingMethod = selectedRadio
-      ? selectedRadio.value
-      : "Delivery Express Acarigua-Araure";
+    const sym = STORE.checkout.currencySymbol;
+    const cur = STORE.checkout.currency;
+    const shippingInfo = getSelectedShippingInfo();
     const customerNoteEl = document.getElementById("cart-customer-note");
     const customerNote = customerNoteEl ? customerNoteEl.value.trim() : "";
 
-    const totalUsd = state.cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+    const itemsSubtotal = state.cart.reduce((acc, item) => acc + item.price * item.qty, 0);
+    const grandTotal = itemsSubtotal + shippingInfo.cost;
     const totalPairs = state.cart.reduce((acc, item) => acc + item.qty, 0);
 
     const itemLines = state.cart.map(
       (item, i) =>
         `${i + 1}. *${item.name}* (${item.colorway})\n` +
         `   • Código: ${item.itemCode} | SKU: ${item.sku}\n` +
-        `   • Talla: *EUR ${item.sizeEur}* (US ${item.sizeUs}) | Cant: ${item.qty} | Subtotal: *$${
+        `   • Talla: *EUR ${item.sizeEur}* (US ${item.sizeUs}) | Cant: ${item.qty} | Subtotal: *${sym}${
           item.price * item.qty
-        } USD*`
+        } ${cur}*`
     );
 
+    const shippingSuffix =
+      shippingInfo.cost > 0 ? ` (+${sym}${shippingInfo.cost} ${cur})` : "";
+
     const messageParts = [
-      `*VÉRTICE STREETWEAR — ORDEN DE ARCHIVO*`,
-      `Acarigua-Araure, Portuguesa // 100% Verified`,
+      `*${STORE.brand.fullName} — ORDEN DE ARCHIVO*`,
+      `${STORE.brand.location} // 100% Verified`,
+      STORE.checkout.messageHeader ? `\n${STORE.checkout.messageHeader}` : null,
       `────────────────────────────────`,
       ...itemLines,
       `────────────────────────────────`,
       `• *Pares solicitados:* ${totalPairs}`,
-      `• *Modalidad de entrega:* ${shippingMethod}`,
+      `• *Modalidad de entrega:* ${shippingInfo.label}${shippingSuffix}`,
       customerNote ? `• *Cliente / Destino:* ${customerNote}` : null,
-      `• *TOTAL VERIFICADO:* *$${totalUsd} USD*`,
+      `• *TOTAL VERIFICADO:* *${sym}${grandTotal} ${cur}*`,
       `────────────────────────────────`,
-      `Hola equipo VÉRTICE, deseo confirmar disponibilidad inmediata y coordinar el pago de mi pedido.`
+      `Hola equipo ${STORE.brand.name}, deseo confirmar disponibilidad inmediata y coordinar el pago de mi pedido.`
     ].filter(Boolean);
 
-    const waUrl = `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(
+    const waUrl = `https://wa.me/${getSanitizedWhatsAppNumber()}?text=${encodeURIComponent(
       messageParts.join("\n")
     )}`;
     window.open(waUrl, "_blank", "noopener,noreferrer");
   }
 
+  function renderDeliveryOptions(shippingGroup) {
+    if (!shippingGroup) return;
+    const opts = Array.isArray(STORE.checkout.deliveryOptions)
+      ? STORE.checkout.deliveryOptions
+      : [];
+    if (opts.length === 0) return;
+
+    const sym = STORE.checkout.currencySymbol;
+    const cur = STORE.checkout.currency;
+
+    shippingGroup.innerHTML = opts
+      .map((opt, idx) => {
+        const isFirst = idx === 0;
+        const cost = Number(opt.cost) || 0;
+        const detailText =
+          opt.detail ||
+          (cost > 0 ? `Costo de envío: +${sym}${cost} ${cur}` : "Entrega coordinada • Gratis");
+        return `
+          <label class="flex items-start gap-2.5 p-2.5 border ${
+            isFirst ? "border-carbon bg-studio" : "border-tech hover:border-carbon bg-gallery"
+          } cursor-pointer text-xs transition-colors">
+            <input
+              type="radio"
+              name="vertice-shipping"
+              value="${opt.label}"
+              data-shipping-cost="${cost}"
+              ${isFirst ? "checked" : ""}
+              class="mt-0.5"
+              style="accent-color: var(--accent);"
+            />
+            <span class="leading-tight">
+              <strong class="block font-mono text-[11px] uppercase text-carbon">${opt.label}</strong>
+              <span class="text-[11px] text-graphite">${detailText}</span>
+            </span>
+          </label>
+        `;
+      })
+      .join("");
+  }
+
   function initCart() {
+    const shippingGroup = document.getElementById("shipping-options-group");
+    renderDeliveryOptions(shippingGroup);
+
     loadCartFromStorage();
     renderCartUI(false);
 
@@ -1747,7 +2522,6 @@
     const closeBtn = document.getElementById("close-cart-btn");
     const backdrop = document.getElementById("cart-backdrop");
     const checkoutBtn = document.getElementById("checkout-whatsapp-btn");
-    const shippingGroup = document.getElementById("shipping-options-group");
 
     if (openBtn) openBtn.addEventListener("click", openCartDrawer);
     if (closeBtn) closeBtn.addEventListener("click", closeCartDrawer);
@@ -1764,19 +2538,10 @@
             lbl.classList.toggle("border-tech", !checked);
             lbl.classList.toggle("bg-gallery", !checked);
           });
+          renderCartUI(false);
         });
       });
     }
-
-    const defaultGreeting = encodeURIComponent(
-      "Hola equipo VÉRTICE STREETWEAR (Acarigua-Araure), quisiera atención personalizada sobre su catálogo verificado."
-    );
-    ["footer-wa-link", "floating-wa-btn"].forEach((id) => {
-      const link = document.getElementById(id);
-      if (link) {
-        link.href = `https://wa.me/${CONFIG.whatsappNumber}?text=${defaultGreeting}`;
-      }
-    });
   }
 
   /* ========================================================================
@@ -1810,19 +2575,27 @@
   }
 
   /* ========================================================================
-     ARRANQUE DE LA APLICACIÓN VÉRTICE
+     ARRANQUE DE LA APLICACIÓN (PLANTILLA SAAS MARCA BLANCA)
      ======================================================================== */
-  document.addEventListener("DOMContentLoaded", () => {
+  document.addEventListener("DOMContentLoaded", async () => {
+    applyStoreTheme();
+    applyStoreBrandAndMedia();
+    applyFeatureFlags();
     installImageExtensionFallback();
     refreshIcons();
     initPreloader();
     initRevealObserver();
     initCustomCursor();
     initHeroParallax();
-    initVisorEspecializado();
+    await loadCatalog();
+    if (STORE.features.enableSpecializedViewer !== false) {
+      initVisorEspecializado();
+    }
     initCatalog();
     initQuickView();
-    initWeeklyDrop();
+    if (STORE.features.enableWeeklyDrop !== false) {
+      initWeeklyDrop();
+    }
     initCart();
     initMobileNavAndShortcuts();
     initMasterScroll();
