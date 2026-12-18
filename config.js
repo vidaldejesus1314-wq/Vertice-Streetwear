@@ -1,44 +1,47 @@
-// config.js — Archivo Maestro de Configuración SaaS Marca Blanca Studio (VÉRTICE by Smachina)
+// config.js — Archivo de Configuración de tu Tienda (VÉRTICE by Smachina)
 const STORE_CONFIG = {
   brand: {
     name: "VÉRTICE",
     subtitle: "STUDIO",
     fullName: "VÉRTICE STUDIO",
-    tagline: "CALZADO, STREETWEAR Y ACCESORIOS • NUEVA COLECCIÓN",
+    tagline: "CALZADO, ROPA Y ACCESORIOS • NUEVA COLECCIÓN",
     heroDescription:
-      "Curaduría especializada en sneakers verificados, prendas de alto gramaje y accesorios esenciales con pedido directo a WhatsApp.",
+      "Encuentra tus próximos zapatos, prendas urbanas y accesorios favoritos con envío rápido y atención directa por WhatsApp.",
     logoUrl: "",
     faviconUrl: "",
-    location: "Caracas, Distrito Capital, Venezuela",
+    location: "Caracas, Venezuela",
     coordinates: "10.4806° N, 66.9036° W",
-    seriesLabel: "SERIES 01",
+    seriesLabel: "COLECCIÓN 01",
     badgeText: "VÉRTICE STUDIO • CALZADO • ROPA • ACCESORIOS •",
     instagram: "@vertice.studio",
     schedule: "Lun–Sáb • 9:00 AM – 7:00 PM"
   },
 
-  // Paleta Dual + Presets de Tema + Tipografía
+  // Colores, Estilo y Tipografía (incluye soporte para letra propia .ttf/.otf/.woff2 y Google Fonts)
   theme: {
     preset: "gallery",          // "gallery" | "architectural" | "obsidian" | "cream" | "custom"
-    bgMain: "#F6F7F9",          // Fondo general limpio con profundidad
-    bgSection: "#FFFFFF",       // Secciones alternas
-    bgCard: "#FFFFFF",          // Fondo de tarjetas
-    borderTech: "#E2E5EC",      // Bordes estructurales
-    textMain: "#0F1115",        // Tinta principal
-    textMuted: "#5E6573",       // Texto secundario
-    bgDark: "#0A0A0C",          // Secciones alto contraste (Drop / Footer)
-    accentPrimary: "#FF4500",   // Color Primario de Marca
-    accentSecondary: "#2563EB", // Color Secundario de Marca (degradados, badges duales, bordes activos)
-    accent: "#FF4500",          // Alias de compatibilidad
+    bgMain: "#F6F7F9",
+    bgSection: "#FFFFFF",
+    bgCard: "#FFFFFF",
+    borderTech: "#E2E5EC",
+    textMain: "#0F1115",
+    textMuted: "#5E6573",
+    bgDark: "#0A0A0C",
+    accentPrimary: "#FF4500",
+    accentSecondary: "#2563EB",
+    accent: "#FF4500",
     accentHover: "#E03D00",
-    fontPreset: "streetwear"    // "apple" (Inter) | "streetwear" (Space Grotesk) | "luxury" (Playfair) | "urban" (Syne)
+    fontPreset: "apple",        // "apple" | "streetwear" | "luxury" | "urban" | "google" | "custom"
+    googleFontName: "",
+    customFontName: "",
+    customFontDataUrl: ""
   },
 
-  // Estructura, Layout y Orden Dinámico de Secciones
+  // Diseño y Orden de Secciones
   layout: {
     navbarStyle: "capsule",     // "capsule" | "full" | "minimal"
-    borderRadius: 16,           // 0 (Recto Brutalista) | 12 (Moderno) | 24 (Suave) o valor libre px
-    catalogColumns: 4,          // 3 | 4 columnas en Desktop
+    borderRadius: 16,           // 0 (Cuadradas) | 12 (Semi-redondeadas) | 24 (Muy redondeadas)
+    catalogColumns: 4,          // 3 | 4
     cardStyle: "editorial",     // "editorial" | "blueprint" | "floating"
     sectionOrder: ["bento", "catalog", "outfit", "visor", "drop", "vault"],
     sectionsEnabled: {
@@ -52,7 +55,7 @@ const STORE_CONFIG = {
     }
   },
 
-  // Contacto, Moneda y Checkout por WhatsApp
+  // Contacto, Moneda y Pedidos a WhatsApp
   checkout: {
     whatsappNumber: "584120000000",
     currency: "USD",            // "USD" | "EUR" | "VES"
@@ -74,7 +77,7 @@ const STORE_CONFIG = {
     messageHeader: "¡Hola! Quiero confirmar disponibilidad para el siguiente pedido:"
   },
 
-  // Compatibilidad directa con switches clásicos de features
+  // Módulos Activables
   features: {
     enablePreloader: true,
     enableCustomCursor: false,
@@ -84,7 +87,7 @@ const STORE_CONFIG = {
     enableVaultSection: true
   },
 
-  // Multimedia Editable (Fotos y Videos)
+  // Fotos y Videos
   media: {
     heroType: "video",          // "video" | "image"
     heroVideo: "Fotos/video-hero-vomero.mp4",
@@ -113,33 +116,33 @@ const STORE_CONFIG = {
     heroThumb: "Fotos/hero-streetwear.jpg"
   },
 
-  // Elementos Gráficos & Widgets
+  // Elementos Decorativos
   widgets: {
     ticker: {
       enabled: true,
-      text: "ENVÍOS SEGUROS A TODO EL PAÍS • NUEVOS DROPS DE CALZADO Y STREETWEAR CADA VIERNES • ATENCIÓN INMEDIATA POR WHATSAPP"
+      text: "ENVÍOS SEGUROS A TODO EL PAÍS • NUEVOS LANZAMIENTOS CADA VIERNES • PEDIDOS DIRECTOS A WHATSAPP"
     },
     rotatingSeal: {
       enabled: true,
-      text: "VÉRTICE STUDIO • 100% VERIFIED • CALZADO & STREETWEAR •",
+      text: "VÉRTICE STUDIO • 100% ORIGINAL • ZAPATOS Y ROPA •",
       placement: "both"         // "hero" | "visor" | "both"
     },
     techGrid: {
       enabled: true,
-      opacity: 0.04             // 0.01 a 0.15
+      opacity: 0.04
     },
     marquee: {
       enabled: true,
-      text: "CALZADO (38–44 EUR) • STREETWEAR (XS–XXL) • ACCESORIOS • NIKE • AIR JORDAN • ADIDAS ORIGINALS • NEW BALANCE • VÉRTICE ESSENTIALS • ASICS • PUMA"
+      text: "CALZADO (38–44) • ROPA URBANA (XS–XXL) • ACCESORIOS • NIKE • AIR JORDAN • ADIDAS • NEW BALANCE • VÉRTICE ESSENTIALS"
     },
     floatingWhatsapp: {
       enabled: true,
       position: "right",        // "right" | "left"
-      welcomeMessage: "¡Hola! Vi su tienda online y quisiera atención personalizada."
+      welcomeMessage: "¡Hola! Vi tu tienda online y quiero consultar por un producto."
     }
   },
 
-  // Animaciones, Hovers, Preloader y Cursor
+  // Efectos y Animaciones
   animations: {
     cardHover: "tilt-3d",       // "tilt-3d" | "zoom-clean" | "border-glow" | "image-swap"
     buttonStyle: "fill-sweep",  // "fill-sweep" | "magnetic" | "neon-glow" | "scale-clean"
@@ -148,19 +151,19 @@ const STORE_CONFIG = {
     customCursor: "native"      // "magnetic-ring" | "minimal-dot" | "native"
   },
 
-  // Sección Interactiva "Completa el Outfit" (Shop the Look)
+  // Arma el Outfit
   outfit: {
-    title: "Completa el Outfit",
-    subtitle: "Toca los pines pulsantes (+) sobre el look editorial para inspeccionar cada prenda y agregarla directo a tu bolsa.",
+    title: "Arma el Outfit",
+    subtitle: "Toca cada botón (+) sobre la foto para ver las prendas del look, elegir tu talla y agregarlas a tu bolsa.",
     hotspots: [
       { id: "pin-1", x: 51, y: 18, label: "Gorra", productId: 29 },
       { id: "pin-2", x: 47, y: 42, label: "Hoodie Oversize", productId: 26 },
       { id: "pin-3", x: 53, y: 67, label: "Cargo Pants", productId: 27 },
-      { id: "pin-4", x: 46, y: 88, label: "Sneakers", productId: 20 }
+      { id: "pin-4", x: 46, y: 88, label: "Zapatos", productId: 20 }
     ]
   },
 
-  // Catálogo Inteligente (Tabla Local o Google Sheets CSV)
+  // Productos y Conexión con Google Sheets
   catalog: {
     source: "local",            // "local" | "sheets"
     googleSheetCsvUrl: "",

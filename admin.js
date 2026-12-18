@@ -1,14 +1,14 @@
 /* ==========================================================================
-   VÉRTICE SAAS MARCA BLANCA STUDIO — 6-TAB NO-CODE BUILDER (admin.js)
-   Control Total: Identidad & Paleta Dual • Layout & Orden de Secciones •
-   Multimedia • Widgets • Animaciones con Playground • Catálogo Inteligente
+   VÉRTICE — EDITOR VISUAL EN VIVO PARA DUEÑOS DE TIENDA (admin.js)
+   Lenguaje 100% humano • Vista Previa en Tiempo Real (postMessage sin recarga)
+   Soporte para tipografía propia (.ttf/.otf/.woff2), Google Fonts y Google Sheets
    ========================================================================== */
 
 (function () {
   "use strict";
 
   const SAAS_STORAGE_KEY = "VERTICE_SAAS_CONFIG";
-  const DEFAULT_SAMPLE_SHEET_URL =
+  const SAMPLE_SHEET_URL =
     (window.STORE_CONFIG &&
       window.STORE_CONFIG.catalog &&
       window.STORE_CONFIG.catalog.sampleGoogleSheetCsvUrl) ||
@@ -53,19 +53,19 @@
     }
   };
 
-  const SECTION_LABELS = {
-    bento: { title: "Bento Grid de Categorías", desc: "Bloques clicables de Calzado, Ropa, Accesorios y Drops" },
-    catalog: { title: "Catálogo Principal", desc: "Grilla completa con filtros, tallas y swatches" },
-    outfit: { title: "Completa el Outfit (Shop the Look)", desc: "Foto editorial con pines (+) interactivos" },
-    visor: { title: "Visor Especializado 360°", desc: "Escenario multi-ángulo de 4 vistas con hotspots" },
-    drop: { title: "Drop de la Semana", desc: "Lanzamiento de alto contraste con cuenta regresiva" },
-    vault: { title: "Bóveda, Lookbook & Envíos", desc: "Mosaico de garantías, video urbano y logística" }
+  const SECTION_HUMAN_NAMES = {
+    bento: { title: "Cuadrícula de Categorías", desc: "Bloques grandes para Zapatos, Ropa y Accesorios" },
+    visor: { title: "Visor del Producto Estrella", desc: "Muestra tu producto destacado desde 4 ángulos" },
+    catalog: { title: "Catálogo", desc: "Todos tus productos con buscador y filtros por talla" },
+    drop: { title: "Lanzamiento de la Semana", desc: "Espacio especial oscuro con cuenta regresiva" },
+    outfit: { title: "Arma el Outfit", desc: "Foto de look completo con botones (+) para comprar cada prenda" },
+    vault: { title: "Envíos / Tienda", desc: "Galería de confianza, entregas rápidas y empaques" }
   };
 
-  const FIT_OPTIONS_BY_TYPE = {
-    Calzado: ["True to Size", "Horma Amplia", "Horma Ajustada"],
-    Ropa: ["Oversize", "Boxy Fit", "Regular", "Relaxed"],
-    Accesorios: ["Ajustable", "Ajuste Universal", "Talla Estándar"]
+  const FIT_BY_TYPE = {
+    Calzado: ["Calce Normal", "Horma Amplia", "Horma Ajustada"],
+    Ropa: ["Oversize", "Boxy Fit", "Corte Regular", "Corte Relajado"],
+    Accesorios: ["Ajustable", "Talla Única Universal"]
   };
 
   const SIZE_CHIPS_BY_TYPE = {
@@ -81,7 +81,8 @@
   function darkenHexColor(hexValue, factor = 0.14) {
     if (!hexValue || typeof hexValue !== "string") return "#E03D00";
     const clean = hexValue.trim().replace(/^#/, "");
-    let full = clean.length === 3 ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2] : clean;
+    let full =
+      clean.length === 3 ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2] : clean;
     if (!/^[0-9a-fA-F]{6}$/.test(full)) return hexValue;
     const r = parseInt(full.slice(0, 2), 16);
     const g = parseInt(full.slice(2, 4), 16);
@@ -110,19 +111,17 @@
     return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
   }
 
-  function sanitizeProductForStudio(item, idx) {
+  function sanitizeProduct(item, idx) {
     const padded = String(idx + 1).padStart(3, "0");
     let category = String(item.category || "Calzado").trim();
-    const lowerCat = category.toLowerCase();
+    const low = category.toLowerCase();
     if (
-      ["terrace & low-profile", "court & high-top", "techwear & y2k", "skate & chunky", "zapatos", "sneakers"].includes(
-        lowerCat
-      )
+      ["terrace & low-profile", "court & high-top", "techwear & y2k", "skate & chunky", "zapatos", "zapato", "sneakers"].includes(low)
     ) {
       category = "Calzado";
-    } else if (lowerCat === "ropa" || lowerCat === "streetwear") {
+    } else if (low === "ropa" || low === "streetwear") {
       category = "Ropa";
-    } else if (lowerCat === "accesorios" || lowerCat === "accesorio") {
+    } else if (low === "accesorios" || low === "accesorio") {
       category = "Accesorios";
     }
 
@@ -135,7 +134,7 @@
         .map((s) => s.trim())
         .filter(Boolean);
     }
-    if (sizes.length === 0) {
+    if (!sizes.length) {
       sizes =
         category === "Ropa"
           ? ["S", "M", "L", "XL"]
@@ -145,7 +144,7 @@
     }
 
     const colors =
-      Array.isArray(item.colors) && item.colors.length > 0
+      Array.isArray(item.colors) && item.colors.length
         ? item.colors.map((c) => ({ name: c.name || "Color", hex: c.hex || "#111111" }))
         : [{ name: item.colorway || "Original", hex: "#111111" }];
 
@@ -153,18 +152,18 @@
       id: item.id !== undefined && item.id !== "" ? item.id : Date.now() + idx,
       itemCode: item.itemCode || `#${padded}`,
       name: String(item.name || `Producto #${padded}`).trim(),
-      brand: String(item.brand || "Vértice").trim(),
+      brand: String(item.brand || "Mi Marca").trim(),
       category,
       fit:
         item.fit ||
-        (category === "Calzado" ? "True to Size" : category === "Ropa" ? "Oversize" : "Ajustable"),
+        (category === "Calzado" ? "Calce Normal" : category === "Ropa" ? "Oversize" : "Ajustable"),
       colorway: String(item.colorway || "Original").trim(),
       price: Number(item.price) || 0,
       sizes,
       colors,
       image: String(item.image || "Fotos/shoe-01.jpg").trim(),
       imageHover: String(item.imageHover || "").trim(),
-      sku: String(item.sku || `SKU-${padded}`).trim(),
+      sku: String(item.sku || `COD-${padded}`).trim(),
       description: String(item.description || "").trim(),
       isNewDrop: Boolean(item.isNewDrop),
       active:
@@ -174,10 +173,10 @@
     };
   }
 
-  function buildInitialStudioState() {
+  function buildInitialConfig() {
     const base = window.STORE_CONFIG ? deepClone(window.STORE_CONFIG) : {};
     const fallbackProducts = Array.isArray(window.CATALOG_PRODUCTS)
-      ? window.CATALOG_PRODUCTS.map(sanitizeProductForStudio)
+      ? window.CATALOG_PRODUCTS.map(sanitizeProduct)
       : [];
 
     let saved = null;
@@ -194,15 +193,15 @@
           name: "VÉRTICE",
           subtitle: "STUDIO",
           fullName: "VÉRTICE STUDIO",
-          tagline: "CALZADO, STREETWEAR Y ACCESORIOS • NUEVA COLECCIÓN",
+          tagline: "CALZADO, ROPA Y ACCESORIOS • NUEVA COLECCIÓN",
           heroDescription:
-            "Curaduría especializada en sneakers verificados, prendas de alto gramaje y accesorios esenciales con pedido directo a WhatsApp.",
+            "Encuentra tus próximos zapatos, prendas urbanas y accesorios favoritos con envío rápido y atención directa por WhatsApp.",
           logoUrl: "",
           faviconUrl: "",
-          location: "Caracas, Distrito Capital, Venezuela",
+          location: "Caracas, Venezuela",
           coordinates: "10.4806° N, 66.9036° W",
-          seriesLabel: "SERIES 01",
-          badgeText: "VÉRTICE STUDIO • CALZADO • ROPA • ACCESORIOS •",
+          seriesLabel: "COLECCIÓN 01",
+          badgeText: "VÉRTICE STUDIO • 100% ORIGINAL • ZAPATOS Y ROPA •",
           instagram: "@vertice.studio",
           schedule: "Lun–Sáb • 9:00 AM – 7:00 PM"
         },
@@ -223,7 +222,10 @@
           accentSecondary: "#2563EB",
           accent: "#FF4500",
           accentHover: "#E03D00",
-          fontPreset: "streetwear"
+          fontPreset: "apple",
+          googleFontName: "",
+          customFontName: "",
+          customFontDataUrl: ""
         },
         base.theme,
         saved && saved.theme
@@ -231,7 +233,7 @@
       layout: merge(
         {
           navbarStyle: "capsule",
-          borderRadius: 16,
+          borderRadius: 12,
           catalogColumns: 4,
           cardStyle: "editorial",
           sectionOrder: ["bento", "catalog", "outfit", "visor", "drop", "vault"],
@@ -255,7 +257,7 @@
           currencySymbol: "$",
           deliveryOptions: [
             { id: "local", label: "Delivery Express Local", detail: "Entrega rápida el mismo día • Gratis", cost: 0 },
-            { id: "national", label: "Envío Nacional Asegurado (Zoom / MRW)", detail: "Doble protección a todo el país", cost: 0 }
+            { id: "national", label: "Envío Nacional Asegurado (Zoom / MRW)", detail: "Empaque de doble protección a todo el país", cost: 0 }
           ],
           messageHeader: "¡Hola! Quiero confirmar disponibilidad para el siguiente pedido:"
         },
@@ -308,7 +310,7 @@
         ticker: merge(
           {
             enabled: true,
-            text: "ENVÍOS SEGUROS A TODO EL PAÍS • NUEVOS DROPS DE CALZADO Y STREETWEAR CADA VIERNES • ATENCIÓN INMEDIATA POR WHATSAPP"
+            text: "ENVÍOS SEGUROS A TODO EL PAÍS • NUEVOS LANZAMIENTOS CADA VIERNES • PEDIDOS DIRECTOS A WHATSAPP"
           },
           base.widgets && base.widgets.ticker,
           saved && saved.widgets && saved.widgets.ticker
@@ -316,7 +318,7 @@
         rotatingSeal: merge(
           {
             enabled: true,
-            text: "VÉRTICE STUDIO • 100% VERIFIED • CALZADO & STREETWEAR •",
+            text: "VÉRTICE STUDIO • 100% ORIGINAL • ZAPATOS Y ROPA •",
             placement: "both"
           },
           base.widgets && base.widgets.rotatingSeal,
@@ -330,7 +332,7 @@
         marquee: merge(
           {
             enabled: true,
-            text: "CALZADO (38–44 EUR) • STREETWEAR (XS–XXL) • ACCESORIOS • NIKE • AIR JORDAN • ADIDAS ORIGINALS • NEW BALANCE • VÉRTICE ESSENTIALS"
+            text: "CALZADO (38–44) • ROPA URBANA (XS–XXL) • ACCESORIOS • NIKE • AIR JORDAN • ADIDAS • NEW BALANCE • VÉRTICE ESSENTIALS"
           },
           base.widgets && base.widgets.marquee,
           saved && saved.widgets && saved.widgets.marquee
@@ -339,7 +341,7 @@
           {
             enabled: true,
             position: "right",
-            welcomeMessage: "¡Hola! Vi su tienda online y quisiera atención personalizada."
+            welcomeMessage: "¡Hola! Vi tu tienda online y quiero consultar por un producto."
           },
           base.widgets && base.widgets.floatingWhatsapp,
           saved && saved.widgets && saved.widgets.floatingWhatsapp
@@ -358,14 +360,13 @@
       ),
       outfit: merge(
         {
-          title: "Completa el Outfit",
-          subtitle:
-            "Toca los pines pulsantes (+) sobre el look editorial para inspeccionar cada prenda y agregarla directo a tu bolsa.",
+          title: "Arma el Outfit",
+          subtitle: "Toca cada botón (+) sobre la foto para ver las prendas del look, elegir tu talla y agregarlas a tu bolsa.",
           hotspots: [
             { id: "pin-1", x: 51, y: 18, label: "Gorra", productId: 29 },
             { id: "pin-2", x: 47, y: 42, label: "Hoodie Oversize", productId: 26 },
             { id: "pin-3", x: 53, y: 67, label: "Cargo Pants", productId: 27 },
-            { id: "pin-4", x: 46, y: 88, label: "Sneakers", productId: 20 }
+            { id: "pin-4", x: 46, y: 88, label: "Zapatos", productId: 20 }
           ]
         },
         base.outfit,
@@ -375,7 +376,7 @@
         {
           source: "local",
           googleSheetCsvUrl: "",
-          sampleGoogleSheetCsvUrl: DEFAULT_SAMPLE_SHEET_URL,
+          sampleGoogleSheetCsvUrl: SAMPLE_SHEET_URL,
           products: null
         },
         base.catalog,
@@ -389,13 +390,12 @@
       saved && saved.layout && saved.layout.sectionsEnabled
     );
 
-    // Garantizar que las 6 secciones reordenables estén presentes
-    const allSecs = ["bento", "catalog", "outfit", "visor", "drop", "vault"];
-    const validOrder = (cfg.layout.sectionOrder || []).filter((s) => allSecs.includes(s));
-    allSecs.forEach((s) => {
-      if (!validOrder.includes(s)) validOrder.push(s);
+    const requiredOrder = ["bento", "catalog", "outfit", "visor", "drop", "vault"];
+    const cleanOrder = (cfg.layout.sectionOrder || []).filter((s) => requiredOrder.includes(s));
+    requiredOrder.forEach((s) => {
+      if (!cleanOrder.includes(s)) cleanOrder.push(s);
     });
-    cfg.layout.sectionOrder = validOrder;
+    cfg.layout.sectionOrder = cleanOrder;
 
     cfg.media.bento = merge(
       {
@@ -408,47 +408,102 @@
       saved && saved.media && saved.media.bento
     );
 
-    if (!Array.isArray(cfg.media.visorFrames) || cfg.media.visorFrames.length < 4) {
-      cfg.media.visorFrames = [
-        "Fotos/visor-01-side.jpg",
-        "Fotos/visor-02-front.jpg",
-        "Fotos/visor-03-rear.jpg",
-        "Fotos/visor-04-top.jpg"
-      ];
-    }
-
     cfg.theme.accentPrimary = cfg.theme.accentPrimary || cfg.theme.accent || "#FF4500";
     cfg.theme.accent = cfg.theme.accentPrimary;
 
     cfg.catalog.products =
       Array.isArray(cfg.catalog.products) && cfg.catalog.products.length > 0
-        ? cfg.catalog.products.map(sanitizeProductForStudio)
+        ? cfg.catalog.products.map(sanitizeProduct)
         : fallbackProducts;
 
     return cfg;
   }
 
-  const studio = {
-    activeTab: "identity",
-    productSearch: "",
-    productCatFilter: "Todas",
-    modalSwatches: [],
-    config: buildInitialStudioState()
+  const editor = {
+    activeTab: "marca",
+    prodSearch: "",
+    prodCatFilter: "Todas",
+    modalColors: [],
+    config: buildInitialConfig()
   };
 
   /* ========================================================================
-     UTILIDADES, SUBIDA DE IMÁGENES BASE64 Y PERSISTENCIA
+     SINCRONIZACIÓN EN TIEMPO REAL CON LA VISTA PREVIA (IFRAME + LOCALSTORAGE)
      ======================================================================== */
-  function refreshIcons() {
-    if (window.lucide && typeof window.lucide.createIcons === "function") {
-      window.lucide.createIcons();
+  function syncDerivedFields() {
+    const cfg = editor.config;
+    cfg.brand.fullName = [cfg.brand.name, cfg.brand.subtitle].filter(Boolean).join(" ").trim();
+    cfg.theme.accent = cfg.theme.accentPrimary;
+    cfg.theme.accentHover = darkenHexColor(cfg.theme.accentPrimary);
+
+    cfg.features.enableSpecializedViewer = cfg.layout.sectionsEnabled.visor !== false;
+    cfg.features.enableWeeklyDrop = cfg.layout.sectionsEnabled.drop !== false;
+    cfg.features.enableVaultSection = cfg.layout.sectionsEnabled.vault !== false;
+    cfg.features.enablePreloader = cfg.animations.preloader !== "disabled";
+
+    document.documentElement.style.setProperty("--panel-primary", cfg.theme.accentPrimary);
+    document.documentElement.style.setProperty("--panel-secondary", cfg.theme.accentSecondary);
+  }
+
+  function pushLivePreview() {
+    syncDerivedFields();
+    const frame = document.getElementById("live-store-iframe");
+    if (frame && frame.contentWindow) {
+      try {
+        frame.contentWindow.postMessage(
+          {
+            type: "VERTICE_LIVE_CONFIG_UPDATE",
+            config: editor.config
+          },
+          "*"
+        );
+      } catch (err) {
+        console.warn("[Vista previa] Aviso de envío:", err);
+      }
+    }
+  }
+
+  function saveConfigNow(showGreenConfirmation = false) {
+    syncDerivedFields();
+    pushLivePreview();
+    try {
+      localStorage.setItem(SAAS_STORAGE_KEY, JSON.stringify(editor.config));
+      if (showGreenConfirmation) {
+        const badge = document.getElementById("saved-green-badge");
+        if (badge) {
+          badge.classList.remove("hidden");
+          badge.classList.add("inline-flex");
+          setTimeout(() => {
+            badge.classList.add("hidden");
+            badge.classList.remove("inline-flex");
+          }, 3200);
+        }
+        showToast("¡Listo! Tu tienda se actualizó");
+      }
+      return true;
+    } catch (err) {
+      showToast("Alguna foto o letra es muy pesada. Prueba con un archivo más liviano o un enlace.");
+      return false;
+    }
+  }
+
+  function notifyLiveChange() {
+    saveConfigNow(false);
+  }
+
+  function scrollPreviewTo(sectionId) {
+    const frame = document.getElementById("live-store-iframe");
+    if (frame && frame.contentWindow) {
+      try {
+        frame.contentWindow.postMessage({ type: "VERTICE_SCROLL_TO_SECTION", sectionId }, "*");
+      } catch (_) {}
     }
   }
 
   let toastTimer = null;
-  function showStudioToast(msg) {
-    const toast = document.getElementById("admin-toast");
-    const txt = document.getElementById("admin-toast-msg");
+  function showToast(msg) {
+    const toast = document.getElementById("editor-toast");
+    const txt = document.getElementById("editor-toast-msg");
     if (!toast || !txt) return;
     txt.textContent = msg;
     toast.classList.remove("opacity-0", "translate-y-2");
@@ -457,22 +512,22 @@
     toastTimer = setTimeout(() => {
       toast.classList.add("opacity-0", "translate-y-2");
       toast.classList.remove("opacity-100", "translate-y-0");
-    }, 2500);
+    }, 2600);
   }
 
-  function fileToOptimizedDataUrl(file, maxSide = 680, quality = 0.84) {
+  function fileToOptimizedImage(file, maxSide = 720, quality = 0.84) {
     return new Promise((resolve, reject) => {
-      if (!file) return reject(new Error("Sin archivo"));
+      if (!file) return reject(new Error("Archivo vacío"));
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("Error lectura"));
+      reader.onerror = () => reject(new Error("No se pudo leer"));
       reader.onload = () => {
-        const rawUrl = reader.result;
+        const dataUrl = reader.result;
         if (file.type === "image/svg+xml" || file.size < 110 * 1024) {
-          resolve(rawUrl);
+          resolve(dataUrl);
           return;
         }
         const img = new Image();
-        img.onerror = () => resolve(rawUrl);
+        img.onerror = () => resolve(dataUrl);
         img.onload = () => {
           let w = img.width;
           let h = img.height;
@@ -491,168 +546,81 @@
           canvas.getContext("2d").drawImage(img, 0, 0, w, h);
           resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", quality));
         };
-        img.src = rawUrl;
+        img.src = dataUrl;
       };
       reader.readAsDataURL(file);
     });
   }
 
-  function syncLegacyFeatureFlags() {
-    const cfg = studio.config;
-    cfg.brand.fullName = [cfg.brand.name, cfg.brand.subtitle].filter(Boolean).join(" ").trim();
-    cfg.theme.accent = cfg.theme.accentPrimary;
-    cfg.theme.accentHover = darkenHexColor(cfg.theme.accentPrimary);
-
-    cfg.features.enableSpecializedViewer = cfg.layout.sectionsEnabled.visor !== false;
-    cfg.features.enableWeeklyDrop = cfg.layout.sectionsEnabled.drop !== false;
-    cfg.features.enableVaultSection = cfg.layout.sectionsEnabled.vault !== false;
-    cfg.features.enablePreloader = cfg.animations.preloader !== "disabled";
-    cfg.features.enableCustomCursor = cfg.animations.customCursor !== "native";
-  }
-
-  function saveToLocalStorage(silent = true) {
-    syncLegacyFeatureFlags();
-    try {
-      localStorage.setItem(SAAS_STORAGE_KEY, JSON.stringify(studio.config));
-      if (!silent) showStudioToast("Configuración guardada en tiempo real.");
-      return true;
-    } catch (err) {
-      console.error("[Studio] Quota error:", err);
-      showStudioToast("Imagen muy pesada para almacenamiento local. Usa URL o imagen más liviana.");
-      return false;
+  function refreshIcons() {
+    if (window.lucide && typeof window.lucide.createIcons === "function") {
+      window.lucide.createIcons();
     }
   }
 
   /* ========================================================================
-     NAVEGACIÓN DE LAS 6 PESTAÑAS DEL STUDIO
+     NAVEGACIÓN ENTRE LAS 5 SECCIONES Y BOTONES DE COMPUTADORA / TELÉFONO
      ======================================================================== */
-  const TAB_TITLES = {
-    identity: ["1. Identidad & Temas", "Configura marca, moneda, paleta dual, presets de tema y tipografía editorial."],
-    layout: ["2. Estructura y Layout", "Elige estilo de navbar, radio de esquinas, columnas, tarjetas y orden de secciones."],
-    media: ["3. Multimedia (Fotos y Videos)", "Personaliza videos/imágenes del Hero, Bento Grid, Visor 360°, Drop y pines de Outfit."],
-    widgets: ["4. Elementos Gráficos & Widgets", "Controla el ticker superior, sello circular SVG, retícula, marquee y WhatsApp flotante."],
-    animations: ["5. Animaciones, Hovers & Preloader", "Prueba en vivo efectos hover, estilos de botón CTA, reveals, preloader y cursor."],
-    catalog: ["6. Catálogo Inteligente + Google Sheets", "Gestiona zapatos, ropa y accesorios con fit, swatches, 2ª foto hover o CSV en vivo."]
-  };
-
-  function switchStudioTab(tabKey) {
-    studio.activeTab = tabKey;
-    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.studioTab === tabKey);
+  function switchTab(tabKey) {
+    editor.activeTab = tabKey;
+    document.querySelectorAll("[data-editor-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.editorTab === tabKey);
     });
-
-    Object.keys(TAB_TITLES).forEach((key) => {
-      const panel = document.getElementById(`studio-panel-${key}`);
+    ["marca", "diseno", "fotos", "efectos", "productos"].forEach((key) => {
+      const panel = document.getElementById(`panel-${key}`);
       if (panel) panel.classList.toggle("hidden", key !== tabKey);
     });
+    if (tabKey === "fotos") renderSimpleOutfitPins();
+    if (tabKey === "productos") scrollPreviewTo("catalog");
+  }
 
-    const [title, sub] = TAB_TITLES[tabKey] || TAB_TITLES.identity;
-    document.getElementById("topbar-tab-title").textContent = title;
-    document.getElementById("topbar-tab-subtitle").textContent = sub;
+  function initPreviewToolbar() {
+    const shell = document.getElementById("preview-shell");
+    const btnDesk = document.getElementById("btn-view-desktop");
+    const btnMob = document.getElementById("btn-view-mobile");
+    const btnRefresh = document.getElementById("btn-refresh-preview");
+    const frame = document.getElementById("live-store-iframe");
 
-    if (tabKey === "media") renderOutfitPinsEditor();
+    if (btnDesk && btnMob && shell) {
+      btnDesk.addEventListener("click", () => {
+        shell.classList.remove("is-mobile");
+        btnDesk.className = "px-3 py-1 rounded-full bg-[#0F1115] text-white transition-all";
+        btnMob.className = "px-3 py-1 rounded-full text-slate-600 hover:text-[#0F1115] transition-all";
+      });
+      btnMob.addEventListener("click", () => {
+        shell.classList.add("is-mobile");
+        btnMob.className = "px-3 py-1 rounded-full bg-[#0F1115] text-white transition-all";
+        btnDesk.className = "px-3 py-1 rounded-full text-slate-600 hover:text-[#0F1115] transition-all";
+      });
+    }
+
+    if (btnRefresh && frame) {
+      btnRefresh.addEventListener("click", () => {
+        saveConfigNow(false);
+        frame.src = `index.html?preview=1&t=${Date.now()}`;
+      });
+    }
+
+    if (frame) {
+      frame.addEventListener("load", () => {
+        pushLivePreview();
+      });
+    }
+
+    window.addEventListener("message", (event) => {
+      if (event.data && event.data.type === "VERTICE_PREVIEW_READY") {
+        pushLivePreview();
+      }
+    });
   }
 
   /* ========================================================================
-     PESTAÑA 1: IDENTIDAD, PALETA DUAL, PRESETS Y VISTA PREVIA EN VIVO
+     SECCIÓN 1: MI MARCA Y COLORES
      ======================================================================== */
-  function updateAdminBrandVars() {
-    const p = studio.config.theme.accentPrimary || "#FF4500";
-    const s = studio.config.theme.accentSecondary || "#2563EB";
-    document.documentElement.style.setProperty("--admin-primary", p);
-    document.documentElement.style.setProperty("--admin-secondary", s);
-  }
-
-  function renderIdentityLivePreview() {
-    updateAdminBrandVars();
-    const b = studio.config.brand;
-    const t = studio.config.theme;
-    const l = studio.config.layout;
-    const c = studio.config.checkout;
-
-    const stage = document.getElementById("live-preview-stage");
-    const navBox = document.getElementById("prev-navbar-box");
-    const cardBox = document.getElementById("prev-card-box");
-    const ctaBtn = document.getElementById("prev-cta-btn");
-    const bagPill = document.getElementById("prev-bag-pill");
-    const fitPill = document.getElementById("prev-fit-pill");
-    const priceEl = document.getElementById("prev-price");
-    const curEl = document.getElementById("prev-currency");
-    const heroHeading = document.getElementById("prev-hero-heading");
-
-    if (!stage) return;
-
-    const radius = Number(l.borderRadius ?? 16);
-    stage.style.backgroundColor = t.bgMain;
-    stage.style.borderColor = t.borderTech;
-    stage.style.color = t.textMain;
-
-    const fontMap = {
-      apple: "'Inter', sans-serif",
-      streetwear: "'Space Grotesk', sans-serif",
-      luxury: "'Playfair Display', serif",
-      urban: "'Syne', sans-serif"
-    };
-    if (heroHeading) heroHeading.style.fontFamily = fontMap[t.fontPreset] || fontMap.streetwear;
-
-    if (navBox) {
-      navBox.style.backgroundColor = l.navbarStyle === "minimal" ? "transparent" : t.bgSection;
-      navBox.style.borderColor = l.navbarStyle === "minimal" ? "transparent" : t.borderTech;
-      navBox.style.borderRadius = l.navbarStyle === "capsule" ? "9999px" : l.navbarStyle === "full" ? "0px" : `${radius}px`;
-    }
-
-    if (cardBox) {
-      cardBox.style.backgroundColor = t.bgCard;
-      cardBox.style.borderColor = l.cardStyle === "floating" ? "transparent" : t.borderTech;
-      cardBox.style.borderRadius = `${radius}px`;
-      cardBox.style.boxShadow = l.cardStyle === "floating" ? "0 14px 30px -12px rgba(0,0,0,0.18)" : "none";
-    }
-
-    const grad = `linear-gradient(135deg, ${t.accentPrimary}, ${t.accentSecondary})`;
-    if (bagPill) bagPill.style.background = grad;
-    if (ctaBtn) {
-      ctaBtn.style.backgroundColor = t.accentPrimary;
-      ctaBtn.style.borderRadius = radius === 0 ? "0px" : radius >= 20 ? "9999px" : `${radius}px`;
-    }
-    if (fitPill) {
-      fitPill.style.color = t.accentSecondary;
-      fitPill.style.border = `1px solid ${t.accentSecondary}`;
-    }
-    if (priceEl) {
-      priceEl.style.color = t.accentPrimary;
-      priceEl.textContent = `${c.currencySymbol}78`;
-    }
-    if (curEl) curEl.textContent = c.currency;
-
-    const nameVal = b.name || "MI TIENDA";
-    const subVal = b.subtitle ? (b.subtitle.endsWith(".") ? b.subtitle : `${b.subtitle}.`) : "";
-    document.getElementById("prev-brand-name").textContent = nameVal;
-    document.getElementById("prev-hero-name").textContent = nameVal;
-    const subEl = document.getElementById("prev-hero-sub");
-    subEl.textContent = ` ${subVal}`;
-    subEl.style.color = t.accentPrimary;
-
-    document.getElementById("prev-tagline").textContent = b.tagline || "NUEVA COLECCIÓN";
-    document.getElementById("prev-hero-desc").textContent = b.heroDescription || "";
-
-    const logoImg = document.getElementById("prev-logo-img");
-    const logoBadge = document.getElementById("prev-logo-badge");
-    if (b.logoUrl && b.logoUrl.trim()) {
-      logoImg.src = b.logoUrl.trim();
-      logoImg.classList.remove("hidden");
-      logoBadge.classList.add("hidden");
-    } else {
-      logoImg.classList.add("hidden");
-      logoBadge.classList.remove("hidden");
-      logoBadge.style.background = grad;
-      logoBadge.textContent = nameVal.trim().charAt(0).toUpperCase() || "V";
-    }
-  }
-
-  function hydrateTab1() {
-    const b = studio.config.brand;
-    const t = studio.config.theme;
-    const c = studio.config.checkout;
+  function hydrateSection1() {
+    const b = editor.config.brand;
+    const t = editor.config.theme;
+    const c = editor.config.checkout;
 
     document.getElementById("inp-brand-name").value = b.name || "";
     document.getElementById("inp-brand-subtitle").value = b.subtitle || "";
@@ -661,683 +629,628 @@
     document.getElementById("inp-whatsapp").value = c.whatsappNumber || "";
     document.getElementById("inp-instagram").value = b.instagram || "";
     document.getElementById("inp-location").value = b.location || "";
-    document.getElementById("inp-logo-url").value = b.logoUrl || "";
-    document.getElementById("inp-favicon-url").value = b.faviconUrl || "";
 
-    const curSelect = document.getElementById("inp-currency-select");
+    const curSel = document.getElementById("inp-currency-select");
     const curVal = `${c.currency}|${c.currencySymbol}`;
-    if ([...curSelect.options].some((o) => o.value === curVal)) {
-      curSelect.value = curVal;
-    }
+    if ([...curSel.options].some((o) => o.value === curVal)) curSel.value = curVal;
 
     document.getElementById("inp-primary-picker").value = t.accentPrimary;
-    document.getElementById("inp-primary-hex").value = t.accentPrimary;
     document.getElementById("inp-secondary-picker").value = t.accentSecondary;
-    document.getElementById("inp-secondary-hex").value = t.accentSecondary;
-
     document.getElementById("inp-bg-main-picker").value = t.bgMain;
-    document.getElementById("lbl-bg-main-hex").textContent = t.bgMain.toUpperCase();
     document.getElementById("inp-bg-card-picker").value = t.bgCard;
-    document.getElementById("lbl-bg-card-hex").textContent = t.bgCard.toUpperCase();
 
     document.querySelectorAll("[data-theme-preset]").forEach((btn) => {
       btn.classList.toggle("is-selected", btn.dataset.themePreset === t.preset);
     });
-    document.querySelectorAll("[data-font-preset]").forEach((btn) => {
-      btn.classList.toggle("is-selected", btn.dataset.fontPreset === t.fontPreset);
-    });
-
-    renderIdentityLivePreview();
   }
 
-  function bindTab1Events() {
+  function bindSection1() {
     const bindTxt = (id, fn) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("input", () => {
         fn(el.value);
-        saveToLocalStorage(true);
-        renderIdentityLivePreview();
+        notifyLiveChange();
       });
     };
 
-    bindTxt("inp-brand-name", (v) => (studio.config.brand.name = v.trim()));
-    bindTxt("inp-brand-subtitle", (v) => (studio.config.brand.subtitle = v.trim()));
-    bindTxt("inp-brand-tagline", (v) => (studio.config.brand.tagline = v.trim()));
-    bindTxt("inp-hero-desc", (v) => (studio.config.brand.heroDescription = v.trim()));
-    bindTxt("inp-whatsapp", (v) => (studio.config.checkout.whatsappNumber = v.replace(/[^0-9]/g, "")));
-    bindTxt("inp-instagram", (v) => (studio.config.brand.instagram = v.trim()));
-    bindTxt("inp-location", (v) => (studio.config.brand.location = v.trim()));
-    bindTxt("inp-logo-url", (v) => (studio.config.brand.logoUrl = v.trim()));
-    bindTxt("inp-favicon-url", (v) => (studio.config.brand.faviconUrl = v.trim()));
+    bindTxt("inp-brand-name", (v) => (editor.config.brand.name = v));
+    bindTxt("inp-brand-subtitle", (v) => (editor.config.brand.subtitle = v));
+    bindTxt("inp-brand-tagline", (v) => (editor.config.brand.tagline = v));
+    bindTxt("inp-hero-desc", (v) => (editor.config.brand.heroDescription = v));
+    bindTxt("inp-whatsapp", (v) => (editor.config.checkout.whatsappNumber = v.replace(/[^0-9]/g, "")));
+    bindTxt("inp-instagram", (v) => (editor.config.brand.instagram = v.trim()));
+    bindTxt("inp-location", (v) => (editor.config.brand.location = v));
 
     document.getElementById("inp-currency-select").addEventListener("change", (e) => {
       const [code, sym] = e.target.value.split("|");
-      studio.config.checkout.currency = code;
-      studio.config.checkout.currencySymbol = sym;
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
-      renderProductsTable();
+      editor.config.checkout.currency = code;
+      editor.config.checkout.currencySymbol = sym;
+      notifyLiveChange();
+      renderProductsList();
     });
 
-    document.getElementById("inp-logo-file").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const url = await fileToOptimizedDataUrl(file, 360, 0.88);
-      studio.config.brand.logoUrl = url;
-      document.getElementById("inp-logo-url").value = url;
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
-      showStudioToast("Logo cargado.");
-    });
-
-    document.getElementById("clear-logo-btn").addEventListener("click", () => {
-      studio.config.brand.logoUrl = "";
-      document.getElementById("inp-logo-url").value = "";
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
-    });
-
-    document.getElementById("inp-favicon-file").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      const url = await fileToOptimizedDataUrl(file, 128, 0.9);
-      studio.config.brand.faviconUrl = url;
-      document.getElementById("inp-favicon-url").value = url;
-      saveToLocalStorage(true);
-      showStudioToast("Favicon personalizado cargado.");
-    });
-
-    const setPrimary = (hex) => {
-      const clean = hex.toUpperCase();
-      studio.config.theme.accentPrimary = clean;
-      document.getElementById("inp-primary-picker").value = clean;
-      document.getElementById("inp-primary-hex").value = clean;
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
-    };
-
-    const setSecondary = (hex) => {
-      const clean = hex.toUpperCase();
-      studio.config.theme.accentSecondary = clean;
-      document.getElementById("inp-secondary-picker").value = clean;
-      document.getElementById("inp-secondary-hex").value = clean;
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
-    };
-
-    document.getElementById("inp-primary-picker").addEventListener("input", (e) => setPrimary(e.target.value));
-    document.getElementById("inp-primary-hex").addEventListener("input", (e) => {
-      const v = e.target.value.startsWith("#") ? e.target.value : `#${e.target.value}`;
-      if (/^#[0-9a-fA-F]{6}$/.test(v)) setPrimary(v);
-    });
-    document.querySelectorAll("[data-quick-primary]").forEach((btn) => {
-      btn.addEventListener("click", () => setPrimary(btn.dataset.quickPrimary));
-    });
-
-    document.getElementById("inp-secondary-picker").addEventListener("input", (e) => setSecondary(e.target.value));
-    document.getElementById("inp-secondary-hex").addEventListener("input", (e) => {
-      const v = e.target.value.startsWith("#") ? e.target.value : `#${e.target.value}`;
-      if (/^#[0-9a-fA-F]{6}$/.test(v)) setSecondary(v);
-    });
-    document.querySelectorAll("[data-quick-secondary]").forEach((btn) => {
-      btn.addEventListener("click", () => setSecondary(btn.dataset.quickSecondary));
-    });
-
-    // Presets de Tema
+    // Estilos listos en 1 clic
     document.querySelectorAll("[data-theme-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
         const key = btn.dataset.themePreset;
-        const presetVals = THEME_PRESETS[key];
-        if (!presetVals) return;
-        Object.assign(studio.config.theme, presetVals, { preset: key });
-        hydrateTab1();
-        saveToLocalStorage(true);
+        const p = THEME_PRESETS[key];
+        if (!p) return;
+        Object.assign(editor.config.theme, p, { preset: key });
+        hydrateSection1();
+        notifyLiveChange();
       });
     });
 
-    // Pickers libres de Fondo y Tarjetas
+    const setPrimary = (hex) => {
+      editor.config.theme.accentPrimary = hex.toUpperCase();
+      document.getElementById("inp-primary-picker").value = editor.config.theme.accentPrimary;
+      notifyLiveChange();
+    };
+    const setSecondary = (hex) => {
+      editor.config.theme.accentSecondary = hex.toUpperCase();
+      document.getElementById("inp-secondary-picker").value = editor.config.theme.accentSecondary;
+      notifyLiveChange();
+    };
+
+    document.getElementById("inp-primary-picker").addEventListener("input", (e) => setPrimary(e.target.value));
+    document.querySelectorAll("[data-quick-primary]").forEach((b) => {
+      b.addEventListener("click", () => setPrimary(b.dataset.quickPrimary));
+    });
+
+    document.getElementById("inp-secondary-picker").addEventListener("input", (e) => setSecondary(e.target.value));
+    document.querySelectorAll("[data-quick-secondary]").forEach((b) => {
+      b.addEventListener("click", () => setSecondary(b.dataset.quickSecondary));
+    });
+
     document.getElementById("inp-bg-main-picker").addEventListener("input", (e) => {
       const val = e.target.value.toUpperCase();
-      studio.config.theme.bgMain = val;
-      studio.config.theme.bgSection = val;
-      studio.config.theme.preset = "custom";
+      editor.config.theme.bgMain = val;
+      editor.config.theme.bgSection = val;
+      editor.config.theme.preset = "custom";
       const isDark = getHexLuminance(val) < 0.32;
-      studio.config.theme.textMain = isDark ? "#F8FAFC" : "#0F1115";
-      studio.config.theme.textMuted = isDark ? "#94A3B8" : "#5E6573";
-      studio.config.theme.borderTech = isDark ? "#2A2F3D" : "#E2E5EC";
-      document.getElementById("lbl-bg-main-hex").textContent = val;
+      editor.config.theme.textMain = isDark ? "#F8FAFC" : "#0F1115";
+      editor.config.theme.textMuted = isDark ? "#94A3B8" : "#5E6573";
+      editor.config.theme.borderTech = isDark ? "#2A2F3D" : "#E2E5EC";
       document.querySelectorAll("[data-theme-preset]").forEach((b) => b.classList.remove("is-selected"));
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
+      notifyLiveChange();
     });
 
     document.getElementById("inp-bg-card-picker").addEventListener("input", (e) => {
-      const val = e.target.value.toUpperCase();
-      studio.config.theme.bgCard = val;
-      studio.config.theme.preset = "custom";
-      document.getElementById("lbl-bg-card-hex").textContent = val;
+      editor.config.theme.bgCard = e.target.value.toUpperCase();
+      editor.config.theme.preset = "custom";
       document.querySelectorAll("[data-theme-preset]").forEach((b) => b.classList.remove("is-selected"));
-      saveToLocalStorage(true);
-      renderIdentityLivePreview();
-    });
-
-    // Tipografía
-    document.querySelectorAll("[data-font-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        studio.config.theme.fontPreset = btn.dataset.fontPreset;
-        document.querySelectorAll("[data-font-preset]").forEach((b) => {
-          b.classList.toggle("is-selected", b === btn);
-        });
-        saveToLocalStorage(true);
-        renderIdentityLivePreview();
-      });
+      notifyLiveChange();
     });
   }
 
   /* ========================================================================
-     PESTAÑA 2: ESTRUCTURA, LAYOUT Y GESTOR DE SECCIONES (ORDEN ↑ / ↓)
+     SECCIÓN 2: LETRAS (TIPOGRAFÍA PROPIA / GOOGLE FONTS) Y DISEÑO
      ======================================================================== */
-  function renderSectionsOrderManager() {
-    const listWrap = document.getElementById("sections-order-list");
-    if (!listWrap) return;
+  function renderSectionsManager() {
+    const wrap = document.getElementById("sections-order-list");
+    if (!wrap) return;
+    const order = editor.config.layout.sectionOrder;
+    const enabled = editor.config.layout.sectionsEnabled;
 
-    const order = studio.config.layout.sectionOrder;
-    const enabled = studio.config.layout.sectionsEnabled;
-
-    listWrap.innerHTML = order
+    wrap.innerHTML = order
       .map((secId, idx) => {
-        const info = SECTION_LABELS[secId] || { title: secId, desc: "" };
+        const info = SECTION_HUMAN_NAMES[secId] || { title: secId, desc: "" };
         const isOn = enabled[secId] !== false;
         return `
-          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <div class="flex flex-col gap-0.5">
-                <button
-                  type="button"
-                  data-sec-move="${secId}"
-                  data-dir="-1"
-                  ${idx === 0 ? "disabled" : ""}
-                  class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30"
-                  title="Subir sección"
-                >↑</button>
-                <button
-                  type="button"
-                  data-sec-move="${secId}"
-                  data-dir="1"
-                  ${idx === order.length - 1 ? "disabled" : ""}
-                  class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30"
-                  title="Bajar sección"
-                >↓</button>
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="flex flex-col gap-0.5 shrink-0">
+                <button type="button" data-move-sec="${secId}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30" title="Subir">↑</button>
+                <button type="button" data-move-sec="${secId}" data-dir="1" ${idx === order.length - 1 ? "disabled" : ""} class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30" title="Bajar">↓</button>
               </div>
               <div class="min-w-0">
-                <span class="text-xs font-bold block truncate ${isOn ? "text-[#0F1115]" : "text-slate-400 line-through"}">
-                  ${idx + 1}. ${info.title}
-                </span>
-                <span class="text-[11px] text-slate-500 block truncate">${info.desc}</span>
+                <span class="text-xs font-bold block truncate ${isOn ? "text-[#0F1115]" : "text-slate-400 line-through"}">${info.title}</span>
+                <span class="text-[10.5px] text-slate-500 block truncate">${info.desc}</span>
               </div>
             </div>
-
-            <label class="relative inline-block w-11 h-6 shrink-0 cursor-pointer">
-              <input type="checkbox" data-sec-toggle="${secId}" class="toggle-checkbox sr-only" ${isOn ? "checked" : ""} />
-              <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5 transition-colors">
-                <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
-              </span>
+            <label class="relative inline-block w-11 h-6 cursor-pointer shrink-0">
+              <input type="checkbox" data-toggle-sec="${secId}" class="sw-input sr-only" ${isOn ? "checked" : ""} />
+              <span class="sw-track block w-11 h-6 rounded-full bg-slate-200 p-0.5 transition-colors"><span class="sw-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
             </label>
           </div>
         `;
       })
       .join("");
 
-    listWrap.querySelectorAll("[data-sec-move]").forEach((btn) => {
+    wrap.querySelectorAll("[data-move-sec]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const secId = btn.dataset.secMove;
+        const id = btn.dataset.moveSec;
         const dir = Number(btn.dataset.dir);
-        const idx = order.indexOf(secId);
-        const nextIdx = idx + dir;
-        if (idx < 0 || nextIdx < 0 || nextIdx >= order.length) return;
-        const temp = order[idx];
-        order[idx] = order[nextIdx];
-        order[nextIdx] = temp;
-        saveToLocalStorage(true);
-        renderSectionsOrderManager();
+        const i = order.indexOf(id);
+        const j = i + dir;
+        if (i < 0 || j < 0 || j >= order.length) return;
+        [order[i], order[j]] = [order[j], order[i]];
+        renderSectionsManager();
+        notifyLiveChange();
       });
     });
 
-    listWrap.querySelectorAll("[data-sec-toggle]").forEach((chk) => {
+    wrap.querySelectorAll("[data-toggle-sec]").forEach((chk) => {
       chk.addEventListener("change", () => {
-        enabled[chk.dataset.secToggle] = chk.checked;
-        saveToLocalStorage(true);
-        renderSectionsOrderManager();
+        enabled[chk.dataset.toggleSec] = chk.checked;
+        renderSectionsManager();
+        notifyLiveChange();
       });
     });
   }
 
-  function hydrateAndBindTab2() {
-    const l = studio.config.layout;
+  function hydrateAndBindSection2() {
+    const t = editor.config.theme;
+    const l = editor.config.layout;
 
-    const refreshTab2Selections = () => {
-      document.querySelectorAll("[data-navbar-choice]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.navbarChoice === l.navbarStyle);
+    function refreshSection2UI() {
+      document.querySelectorAll("[data-font-preset]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.fontPreset === t.fontPreset);
       });
-      document.querySelectorAll("[data-radius-preset]").forEach((b) => {
-        b.classList.toggle("is-selected", Number(b.dataset.radiusPreset) === Number(l.borderRadius));
+      document.querySelectorAll("[data-radius-choice]").forEach((b) => {
+        b.classList.toggle("is-selected", Number(b.dataset.radiusChoice) === Number(l.borderRadius));
+      });
+      document.querySelectorAll("[data-menu-choice]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.menuChoice === l.navbarStyle);
       });
       document.querySelectorAll("[data-cols-choice]").forEach((b) => {
         b.classList.toggle("is-selected", Number(b.dataset.colsChoice) === Number(l.catalogColumns));
       });
-      document.querySelectorAll("[data-cardstyle-choice]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.cardstyleChoice === l.cardStyle);
-      });
-      document.getElementById("inp-radius-slider").value = l.borderRadius;
-      document.getElementById("lbl-radius-val").textContent = `${l.borderRadius}px`;
+      document.getElementById("inp-google-font-name").value = t.googleFontName || "";
       document.getElementById("sw-sec-ticker").checked = l.sectionsEnabled.ticker !== false;
-    };
 
-    refreshTab2Selections();
-    renderSectionsOrderManager();
+      const statusEl = document.getElementById("lbl-custom-font-status");
+      if (t.fontPreset === "custom" && t.customFontName) {
+        statusEl.textContent = `✓ Usando tu letra: ${t.customFontName}`;
+        statusEl.classList.remove("hidden");
+      } else if (t.fontPreset === "google" && t.googleFontName) {
+        statusEl.textContent = `✓ Usando Google Font: ${t.googleFontName}`;
+        statusEl.classList.remove("hidden");
+      } else {
+        statusEl.classList.add("hidden");
+      }
+    }
 
-    document.querySelectorAll("[data-navbar-choice]").forEach((btn) => {
+    refreshSection2UI();
+    renderSectionsManager();
+
+    document.querySelectorAll("[data-font-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        l.navbarStyle = btn.dataset.navbarChoice;
-        refreshTab2Selections();
-        renderIdentityLivePreview();
-        saveToLocalStorage(true);
+        t.fontPreset = btn.dataset.fontPreset;
+        refreshSection2UI();
+        notifyLiveChange();
       });
     });
 
-    document.querySelectorAll("[data-radius-preset]").forEach((btn) => {
+    // Subir tipografía propia (.ttf, .otf, .woff2) con FontFace API
+    document.getElementById("inp-custom-font-file").addEventListener("change", (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async () => {
+        try {
+          const dataUrl = reader.result;
+          if (typeof FontFace !== "undefined") {
+            const testFace = new FontFace("VerticeCustomFontCheck", `url(${dataUrl})`);
+            await testFace.load();
+          }
+          t.fontPreset = "custom";
+          t.customFontName = file.name.replace(/\.[^.]+$/, "");
+          t.customFontDataUrl = dataUrl;
+          refreshSection2UI();
+          notifyLiveChange();
+          showToast(`¡Tu letra "${t.customFontName}" ya está activa!`);
+        } catch (err) {
+          showToast("No pudimos leer ese archivo de letra. Prueba con .ttf, .otf o .woff2.");
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Aplicar fuente por nombre de Google Fonts
+    document.getElementById("btn-apply-google-font").addEventListener("click", () => {
+      const name = document.getElementById("inp-google-font-name").value.trim();
+      if (!name) {
+        showToast("Escribe primero el nombre de una fuente (ej. Montserrat o Poppins).");
+        return;
+      }
+      t.fontPreset = "google";
+      t.googleFontName = name;
+      refreshSection2UI();
+      notifyLiveChange();
+      showToast(`Letra "${name}" aplicada en vivo.`);
+    });
+
+    document.querySelectorAll("[data-radius-choice]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        l.borderRadius = Number(btn.dataset.radiusPreset);
-        refreshTab2Selections();
-        renderIdentityLivePreview();
-        saveToLocalStorage(true);
+        l.borderRadius = Number(btn.dataset.radiusChoice);
+        refreshSection2UI();
+        notifyLiveChange();
       });
     });
 
-    document.getElementById("inp-radius-slider").addEventListener("input", (e) => {
-      l.borderRadius = Number(e.target.value);
-      refreshTab2Selections();
-      renderIdentityLivePreview();
-      saveToLocalStorage(true);
+    document.querySelectorAll("[data-menu-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        l.navbarStyle = btn.dataset.menuChoice;
+        refreshSection2UI();
+        notifyLiveChange();
+      });
     });
 
     document.querySelectorAll("[data-cols-choice]").forEach((btn) => {
       btn.addEventListener("click", () => {
         l.catalogColumns = Number(btn.dataset.colsChoice);
-        refreshTab2Selections();
-        saveToLocalStorage(true);
-      });
-    });
-
-    document.querySelectorAll("[data-cardstyle-choice]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        l.cardStyle = btn.dataset.cardstyleChoice;
-        refreshTab2Selections();
-        renderIdentityLivePreview();
-        saveToLocalStorage(true);
+        refreshSection2UI();
+        notifyLiveChange();
       });
     });
 
     document.getElementById("sw-sec-ticker").addEventListener("change", (e) => {
       l.sectionsEnabled.ticker = e.target.checked;
-      studio.config.widgets.ticker.enabled = e.target.checked;
-      document.getElementById("sw-widget-ticker").checked = e.target.checked;
-      saveToLocalStorage(true);
+      editor.config.widgets.ticker.enabled = e.target.checked;
+      document.getElementById("sw-decor-ticker").checked = e.target.checked;
+      notifyLiveChange();
     });
   }
 
   /* ========================================================================
-     PESTAÑA 3: MULTIMEDIA & EDITOR DE PINES DE "COMPLETA EL OUTFIT"
+     SECCIÓN 3: FOTOS Y VIDEOS CON MINIATURAS EN VIVO
      ======================================================================== */
-  function renderOutfitPinsEditor() {
-    const container = document.getElementById("admin-outfit-pins-editor");
-    if (!container) return;
+  function refreshMediaThumbnails() {
+    const b = editor.config.brand;
+    const m = editor.config.media;
 
-    const prods = studio.config.catalog.products || [];
-    const pins = studio.config.outfit.hotspots || [];
+    const logoThumb = document.getElementById("thumb-logo");
+    const logoEmpty = document.getElementById("thumb-logo-empty");
+    if (b.logoUrl) {
+      logoThumb.src = b.logoUrl;
+      logoThumb.classList.remove("hidden");
+      logoEmpty.classList.add("hidden");
+    } else {
+      logoThumb.classList.add("hidden");
+      logoEmpty.classList.remove("hidden");
+    }
 
-    container.innerHTML = pins
-      .map((pin, idx) => {
+    const setSrc = (id, val) => {
+      const el = document.getElementById(id);
+      if (el && val) el.src = val;
+    };
+    setSrc("thumb-hero", m.heroImage || m.heroPoster);
+    setSrc("thumb-drop", m.dropPoster);
+    setSrc("thumb-cat-calzado", m.bento.calzadoImg);
+    setSrc("thumb-cat-ropa", m.bento.ropaImg);
+    setSrc("thumb-cat-accesorios", m.bento.accesoriosImg);
+    setSrc("thumb-outfit", m.outfitImage);
+
+    document.querySelectorAll("[data-hero-mode]").forEach((btn) => {
+      const on = btn.dataset.heroMode === m.heroType;
+      btn.className = `px-2.5 py-1 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+    });
+    document.querySelectorAll("[data-drop-mode]").forEach((btn) => {
+      const on = btn.dataset.dropMode === m.dropType;
+      btn.className = `px-2.5 py-1 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+    });
+  }
+
+  function renderSimpleOutfitPins() {
+    const wrap = document.getElementById("outfit-pins-simple-list");
+    if (!wrap) return;
+    const pins = editor.config.outfit.hotspots || [];
+    const prods = editor.config.catalog.products || [];
+
+    wrap.innerHTML = pins
+      .map((pin, i) => {
         const opts = prods
           .map(
             (p) =>
-              `<option value="${p.id}" ${String(p.id) === String(pin.productId) ? "selected" : ""}>${p.itemCode} — ${p.name} ($${p.price})</option>`
+              `<option value="${p.id}" ${String(p.id) === String(pin.productId) ? "selected" : ""}>${p.name} (${editor.config.checkout.currencySymbol}${p.price})</option>`
           )
           .join("");
-
         return `
-          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
-            <input
-              type="text"
-              data-pin-label="${idx}"
-              value="${pin.label || ""}"
-              placeholder="Etiqueta"
-              class="sm:col-span-3 h-8 px-2.5 rounded-lg bg-white border border-slate-200 font-semibold"
-            />
-            <select
-              data-pin-prod="${idx}"
-              class="sm:col-span-5 h-8 px-2 rounded-lg bg-white border border-slate-200 text-[11px]"
-            >
-              ${opts}
-            </select>
-            <div class="sm:col-span-4 flex items-center gap-1.5 font-mono text-[11px]">
-              <span>X%</span>
-              <input type="number" min="5" max="95" data-pin-x="${idx}" value="${pin.x}" class="w-14 h-8 px-1.5 rounded-lg bg-white border border-slate-200 text-center" />
-              <span>Y%</span>
-              <input type="number" min="5" max="95" data-pin-y="${idx}" value="${pin.y}" class="w-14 h-8 px-1.5 rounded-lg bg-white border border-slate-200 text-center" />
-            </div>
+          <div class="flex items-center gap-2 text-xs">
+            <span class="w-5 h-5 rounded-full bg-[#0F1115] text-white font-bold text-[10px] flex items-center justify-center shrink-0">+</span>
+            <span class="w-24 font-bold text-slate-700 truncate">${pin.label}</span>
+            <select data-simple-pin="${i}" class="flex-1 h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs">${opts}</select>
           </div>
         `;
       })
       .join("");
 
-    container.querySelectorAll("[data-pin-label]").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        pins[Number(inp.dataset.pinLabel)].label = inp.value;
-        saveToLocalStorage(true);
-      });
-    });
-    container.querySelectorAll("[data-pin-prod]").forEach((sel) => {
+    wrap.querySelectorAll("[data-simple-pin]").forEach((sel) => {
       sel.addEventListener("change", () => {
-        const val = sel.value;
-        pins[Number(sel.dataset.pinProd)].productId = Number(val) || val;
-        saveToLocalStorage(true);
-      });
-    });
-    container.querySelectorAll("[data-pin-x]").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        pins[Number(inp.dataset.pinX)].x = Math.max(5, Math.min(95, Number(inp.value) || 50));
-        saveToLocalStorage(true);
-      });
-    });
-    container.querySelectorAll("[data-pin-y]").forEach((inp) => {
-      inp.addEventListener("input", () => {
-        pins[Number(inp.dataset.pinY)].y = Math.max(5, Math.min(95, Number(inp.value) || 50));
-        saveToLocalStorage(true);
+        const idx = Number(sel.dataset.simplePin);
+        pins[idx].productId = Number(sel.value) || sel.value;
+        notifyLiveChange();
       });
     });
   }
 
-  function hydrateAndBindTab3() {
-    const m = studio.config.media;
+  function hydrateAndBindSection3() {
+    const b = editor.config.brand;
+    const m = editor.config.media;
 
-    const refreshTypeToggles = () => {
-      document.querySelectorAll("[data-hero-type]").forEach((b) => {
-        const on = b.dataset.heroType === m.heroType;
-        b.className = `px-3.5 py-1.5 rounded-lg ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
-      });
-      document.querySelectorAll("[data-drop-type]").forEach((b) => {
-        const on = b.dataset.dropType === m.dropType;
-        b.className = `px-3.5 py-1.5 rounded-lg ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
-      });
-    };
+    document.getElementById("inp-media-logo").value = b.logoUrl || "";
+    document.getElementById("inp-media-hero-img").value = m.heroImage || "";
+    document.getElementById("inp-media-hero-vid").value = m.heroVideo || "";
+    document.getElementById("inp-media-drop-img").value = m.dropPoster || "";
+    document.getElementById("inp-media-drop-vid").value = m.dropVideo || "";
+    document.getElementById("inp-bento-calzado").value = m.bento.calzadoImg || "";
+    document.getElementById("inp-bento-ropa").value = m.bento.ropaImg || "";
+    document.getElementById("inp-bento-accesorios").value = m.bento.accesoriosImg || "";
+    document.getElementById("inp-media-outfit").value = m.outfitImage || "";
 
-    refreshTypeToggles();
+    refreshMediaThumbnails();
+    renderSimpleOutfitPins();
 
-    document.querySelectorAll("[data-hero-type]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        m.heroType = btn.dataset.heroType;
-        refreshTypeToggles();
-        saveToLocalStorage(true);
-      });
-    });
-
-    document.querySelectorAll("[data-drop-type]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        m.dropType = btn.dataset.dropType;
-        refreshTypeToggles();
-        saveToLocalStorage(true);
-      });
-    });
-
-    const bindMediaField = (id, getter, setter) => {
+    const bindField = (id, setter) => {
       const el = document.getElementById(id);
       if (!el) return;
-      el.value = getter() || "";
       el.addEventListener("input", () => {
         setter(el.value.trim());
-        saveToLocalStorage(true);
+        refreshMediaThumbnails();
+        notifyLiveChange();
       });
     };
 
-    bindMediaField("inp-media-hero-video", () => m.heroVideo, (v) => (m.heroVideo = v));
-    bindMediaField("inp-media-hero-image", () => m.heroImage, (v) => {
+    bindField("inp-media-logo", (v) => (b.logoUrl = v));
+    bindField("inp-media-hero-img", (v) => {
       m.heroImage = v;
       m.heroPoster = v;
     });
-    bindMediaField("inp-media-drop-video", () => m.dropVideo, (v) => (m.dropVideo = v));
-    bindMediaField("inp-media-drop-poster", () => m.dropPoster, (v) => (m.dropPoster = v));
+    bindField("inp-media-hero-vid", (v) => (m.heroVideo = v));
+    bindField("inp-media-drop-img", (v) => (m.dropPoster = v));
+    bindField("inp-media-drop-vid", (v) => (m.dropVideo = v));
+    bindField("inp-bento-calzado", (v) => (m.bento.calzadoImg = v));
+    bindField("inp-bento-ropa", (v) => (m.bento.ropaImg = v));
+    bindField("inp-bento-accesorios", (v) => (m.bento.accesoriosImg = v));
+    bindField("inp-media-outfit", (v) => (m.outfitImage = v));
 
-    bindMediaField("inp-bento-calzado", () => m.bento.calzadoImg, (v) => (m.bento.calzadoImg = v));
-    bindMediaField("inp-bento-ropa", () => m.bento.ropaImg, (v) => (m.bento.ropaImg = v));
-    bindMediaField("inp-bento-accesorios", () => m.bento.accesoriosImg, (v) => (m.bento.accesoriosImg = v));
-    bindMediaField("inp-bento-drops", () => m.bento.dropsImg, (v) => (m.bento.dropsImg = v));
-
-    [0, 1, 2, 3].forEach((idx) => {
-      bindMediaField(
-        `inp-visor-${idx}`,
-        () => m.visorFrames[idx],
-        (v) => {
-          m.visorFrames[idx] = v;
-        }
-      );
+    document.getElementById("btn-remove-logo").addEventListener("click", () => {
+      b.logoUrl = "";
+      document.getElementById("inp-media-logo").value = "";
+      refreshMediaThumbnails();
+      notifyLiveChange();
     });
 
-    bindMediaField("inp-outfit-image", () => m.outfitImage, (v) => (m.outfitImage = v));
-
-    // Subidores universales Base64 para campos multimedia
-    document.querySelectorAll(".media-file-uploader").forEach((fileInp) => {
-      fileInp.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        const targetId = fileInp.dataset.uploadTarget;
-        const targetEl = document.getElementById(targetId);
-        if (!targetEl) return;
-        const dataUrl = await fileToOptimizedDataUrl(file, 720, 0.82);
-        targetEl.value = dataUrl;
-        targetEl.dispatchEvent(new Event("input"));
-        showStudioToast("Imagen multimedia cargada.");
+    document.querySelectorAll("[data-hero-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        m.heroType = btn.dataset.heroMode;
+        refreshMediaThumbnails();
+        notifyLiveChange();
       });
     });
 
-    renderOutfitPinsEditor();
+    document.querySelectorAll("[data-drop-mode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        m.dropType = btn.dataset.dropMode;
+        refreshMediaThumbnails();
+        notifyLiveChange();
+      });
+    });
+
+    // Subida de archivos locales con miniatura al instante
+    const uploadMap = {
+      logo: { inp: "inp-media-logo", max: 360, set: (v) => (b.logoUrl = v) },
+      heroImage: {
+        inp: "inp-media-hero-img",
+        max: 960,
+        set: (v) => {
+          m.heroImage = v;
+          m.heroPoster = v;
+          m.heroType = "image";
+        }
+      },
+      dropPoster: {
+        inp: "inp-media-drop-img",
+        max: 900,
+        set: (v) => {
+          m.dropPoster = v;
+          m.dropType = "image";
+        }
+      },
+      bentoCalzado: { inp: "inp-bento-calzado", max: 720, set: (v) => (m.bento.calzadoImg = v) },
+      bentoRopa: { inp: "inp-bento-ropa", max: 720, set: (v) => (m.bento.ropaImg = v) },
+      bentoAccesorios: { inp: "inp-bento-accesorios", max: 720, set: (v) => (m.bento.accesoriosImg = v) },
+      outfitImage: { inp: "inp-media-outfit", max: 900, set: (v) => (m.outfitImage = v) }
+    };
+
+    document.querySelectorAll("[data-media-upload]").forEach((fileInp) => {
+      fileInp.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        const cfg = uploadMap[fileInp.dataset.mediaUpload];
+        if (!file || !cfg) return;
+        const dataUrl = await fileToOptimizedImage(file, cfg.max, 0.84);
+        cfg.set(dataUrl);
+        document.getElementById(cfg.inp).value = dataUrl;
+        refreshMediaThumbnails();
+        notifyLiveChange();
+        showToast("¡Foto actualizada en la vista previa!");
+      });
+    });
   }
 
   /* ========================================================================
-     PESTAÑA 4: ELEMENTOS GRÁFICOS & WIDGETS
+     SECCIÓN 4: EFECTOS, ANIMACIONES CON MINI-PREVIEW Y ELEMENTOS DECORATIVOS
      ======================================================================== */
-  function hydrateAndBindTab4() {
-    const w = studio.config.widgets;
-    const f = studio.config.features;
+  function hydrateAndBindSection4() {
+    const a = editor.config.animations;
+    const w = editor.config.widgets;
+    const f = editor.config.features;
 
-    const swTicker = document.getElementById("sw-widget-ticker");
-    const inpTicker = document.getElementById("inp-widget-ticker-text");
-    swTicker.checked = w.ticker.enabled !== false;
-    inpTicker.value = w.ticker.text || "";
+    function syncSection4UI() {
+      document.querySelectorAll("[data-card-effect]").forEach((el) => {
+        el.classList.toggle("is-selected", el.dataset.cardEffect === a.cardHover);
+      });
+      document.querySelectorAll("[data-btn-effect-wrap]").forEach((el) => {
+        el.classList.toggle("is-selected", el.dataset.btnEffectWrap === a.buttonStyle);
+      });
+      document.querySelectorAll("[data-loader-choice]").forEach((el) => {
+        el.classList.toggle("is-selected", el.dataset.loaderChoice === a.preloader);
+      });
+    }
 
-    swTicker.addEventListener("change", () => {
-      w.ticker.enabled = swTicker.checked;
-      studio.config.layout.sectionsEnabled.ticker = swTicker.checked;
-      document.getElementById("sw-sec-ticker").checked = swTicker.checked;
-      saveToLocalStorage(true);
-    });
-    inpTicker.addEventListener("input", () => {
-      w.ticker.text = inpTicker.value;
-      saveToLocalStorage(true);
-    });
+    syncSection4UI();
 
-    const swMarquee = document.getElementById("sw-widget-marquee");
-    const inpMarquee = document.getElementById("inp-widget-marquee-text");
-    swMarquee.checked = w.marquee.enabled !== false;
-    inpMarquee.value = w.marquee.text || "";
-    swMarquee.addEventListener("change", () => {
-      w.marquee.enabled = swMarquee.checked;
-      saveToLocalStorage(true);
-    });
-    inpMarquee.addEventListener("input", () => {
-      w.marquee.text = inpMarquee.value;
-      saveToLocalStorage(true);
+    // 1. Mini-tarjetas de prueba al pasar el mouse por un producto
+    document.querySelectorAll("[data-card-effect]").forEach((card) => {
+      card.addEventListener("click", () => {
+        a.cardHover = card.dataset.cardEffect;
+        syncSection4UI();
+        notifyLiveChange();
+        scrollPreviewTo("catalog");
+      });
     });
 
-    const swGrid = document.getElementById("sw-widget-grid");
-    const inpGridOp = document.getElementById("inp-widget-grid-opacity");
-    const lblGridOp = document.getElementById("lbl-grid-opacity");
+    // Efecto 3D interactivo real en la mini-tarjeta de prueba "Inclinación 3D"
+    const demo3d = document.querySelector(".demo-hover-card--3d");
+    if (demo3d) {
+      demo3d.addEventListener("mousemove", (e) => {
+        const r = demo3d.getBoundingClientRect();
+        const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
+        const ny = ((e.clientY - r.top) / r.height) * 2 - 1;
+        demo3d.style.transform = `perspective(500px) rotateX(${(-ny * 9).toFixed(1)}deg) rotateY(${(nx * 10).toFixed(1)}deg)`;
+      });
+      demo3d.addEventListener("mouseleave", () => {
+        demo3d.style.transform = "";
+      });
+    }
+
+    // 2. Mini botones de prueba de compra
+    document.querySelectorAll("[data-btn-effect-wrap]").forEach((wrap) => {
+      wrap.addEventListener("click", () => {
+        a.buttonStyle = wrap.dataset.btnEffectWrap;
+        syncSection4UI();
+        notifyLiveChange();
+      });
+    });
+
+    const magBtn = document.getElementById("demo-magnetic-btn");
+    if (magBtn) {
+      magBtn.addEventListener("mousemove", (e) => {
+        const r = magBtn.getBoundingClientRect();
+        const rx = e.clientX - (r.left + r.width / 2);
+        const ry = e.clientY - (r.top + r.height / 2);
+        magBtn.style.transform = `translate(${(rx * 0.25).toFixed(1)}px, ${(ry * 0.3).toFixed(1)}px)`;
+      });
+      magBtn.addEventListener("mouseleave", () => {
+        magBtn.style.transform = "";
+      });
+    }
+
+    // 3. Tarjetas de Pantalla de Bienvenida + Botón ▶ Probar animación
+    document.querySelectorAll("[data-loader-choice]").forEach((card) => {
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("[data-play-loader]")) return;
+        a.preloader = card.dataset.loaderChoice;
+        syncSection4UI();
+        notifyLiveChange();
+      });
+    });
+
+    document.querySelectorAll("[data-play-loader]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const mode = btn.dataset.playLoader;
+        a.preloader = mode;
+        syncSection4UI();
+        notifyLiveChange();
+
+        // Reproducir mini-animación dentro de la tarjeta
+        const stage = btn.closest("[data-loader-choice]").querySelector(".mini-loader-stage");
+        if (stage) {
+          stage.classList.remove("is-playing");
+          void stage.offsetWidth;
+          stage.classList.add("is-playing");
+          setTimeout(() => stage.classList.remove("is-playing"), 1400);
+        }
+
+        // Reproducir también en grande dentro de la vista previa derecha
+        const frame = document.getElementById("live-store-iframe");
+        if (frame && frame.contentWindow && mode !== "disabled") {
+          frame.contentWindow.postMessage({ type: "VERTICE_PLAY_PRELOADER", mode }, "*");
+        }
+      });
+    });
+
+    // 4. Elementos Decorativos
+    const swSeal = document.getElementById("sw-decor-seal");
+    const inpSeal = document.getElementById("inp-decor-seal-text");
+    swSeal.checked = w.rotatingSeal.enabled !== false;
+    inpSeal.value = w.rotatingSeal.text || "";
+    swSeal.addEventListener("change", () => {
+      w.rotatingSeal.enabled = swSeal.checked;
+      notifyLiveChange();
+    });
+    inpSeal.addEventListener("input", () => {
+      w.rotatingSeal.text = inpSeal.value;
+      notifyLiveChange();
+    });
+
+    const swGrid = document.getElementById("sw-decor-grid");
+    const inpGridOp = document.getElementById("inp-decor-grid-opacity");
     swGrid.checked = w.techGrid.enabled !== false;
     inpGridOp.value = w.techGrid.opacity || 0.04;
-    lblGridOp.textContent = `${Math.round((w.techGrid.opacity || 0.04) * 100)}%`;
-
     swGrid.addEventListener("change", () => {
       w.techGrid.enabled = swGrid.checked;
-      saveToLocalStorage(true);
+      notifyLiveChange();
     });
     inpGridOp.addEventListener("input", () => {
       w.techGrid.opacity = Number(inpGridOp.value);
-      lblGridOp.textContent = `${Math.round(w.techGrid.opacity * 100)}%`;
-      saveToLocalStorage(true);
+      notifyLiveChange();
     });
 
-    const swSeal = document.getElementById("sw-widget-seal");
-    const inpSealTxt = document.getElementById("inp-widget-seal-text");
-    const selSealPlace = document.getElementById("inp-widget-seal-place");
-    swSeal.checked = w.rotatingSeal.enabled !== false;
-    inpSealTxt.value = w.rotatingSeal.text || "";
-    selSealPlace.value = w.rotatingSeal.placement || "both";
-
-    swSeal.addEventListener("change", () => {
-      w.rotatingSeal.enabled = swSeal.checked;
-      saveToLocalStorage(true);
+    const swTicker = document.getElementById("sw-decor-ticker");
+    const inpTicker = document.getElementById("inp-decor-ticker-text");
+    swTicker.checked = w.ticker.enabled !== false;
+    inpTicker.value = w.ticker.text || "";
+    swTicker.addEventListener("change", () => {
+      w.ticker.enabled = swTicker.checked;
+      editor.config.layout.sectionsEnabled.ticker = swTicker.checked;
+      document.getElementById("sw-sec-ticker").checked = swTicker.checked;
+      notifyLiveChange();
     });
-    inpSealTxt.addEventListener("input", () => {
-      w.rotatingSeal.text = inpSealTxt.value;
-      saveToLocalStorage(true);
-    });
-    selSealPlace.addEventListener("change", () => {
-      w.rotatingSeal.placement = selSealPlace.value;
-      saveToLocalStorage(true);
+    inpTicker.addEventListener("input", () => {
+      w.ticker.text = inpTicker.value;
+      notifyLiveChange();
     });
 
-    const swWa = document.getElementById("sw-widget-wa");
-    const selWaPos = document.getElementById("inp-widget-wa-pos");
-    const inpWaMsg = document.getElementById("inp-widget-wa-msg");
+    const swLabels = document.getElementById("sw-decor-labels");
+    swLabels.checked = f.enableBlueprintOverlay !== false;
+    swLabels.addEventListener("change", () => {
+      f.enableBlueprintOverlay = swLabels.checked;
+      notifyLiveChange();
+    });
+
+    const swWa = document.getElementById("sw-decor-wa");
+    const selWaPos = document.getElementById("inp-decor-wa-pos");
+    const inpWaMsg = document.getElementById("inp-decor-wa-msg");
     swWa.checked = w.floatingWhatsapp.enabled !== false;
     selWaPos.value = w.floatingWhatsapp.position || "right";
     inpWaMsg.value = w.floatingWhatsapp.welcomeMessage || "";
 
     swWa.addEventListener("change", () => {
       w.floatingWhatsapp.enabled = swWa.checked;
-      saveToLocalStorage(true);
+      notifyLiveChange();
     });
     selWaPos.addEventListener("change", () => {
       w.floatingWhatsapp.position = selWaPos.value;
-      saveToLocalStorage(true);
+      notifyLiveChange();
     });
     inpWaMsg.addEventListener("input", () => {
       w.floatingWhatsapp.welcomeMessage = inpWaMsg.value;
-      saveToLocalStorage(true);
-    });
-
-    const swBp = document.getElementById("sw-blueprint-overlay");
-    swBp.checked = f.enableBlueprintOverlay !== false;
-    swBp.addEventListener("change", () => {
-      f.enableBlueprintOverlay = swBp.checked;
-      saveToLocalStorage(true);
+      notifyLiveChange();
     });
   }
 
   /* ========================================================================
-     PESTAÑA 5: ANIMACIONES, HOVERS Y MINI-PLAYGROUND INTERACTIVO
+     SECCIÓN 5: MIS PRODUCTOS + CONECTAR CON GOOGLE SHEETS
      ======================================================================== */
-  function hydrateAndBindTab5() {
-    const a = studio.config.animations;
-    const pgCard = document.getElementById("pg-demo-card");
-    const pgBtn = document.getElementById("pg-demo-btn");
-    const pgSummary = document.getElementById("pg-status-summary");
-
-    function syncAnimUI() {
-      document.querySelectorAll("[data-anim-hover]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.animHover === a.cardHover);
-      });
-      document.querySelectorAll("[data-anim-btn]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.animBtn === a.buttonStyle);
-      });
-      document.querySelectorAll("[data-anim-reveal]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.animReveal === a.scrollReveal);
-      });
-      document.querySelectorAll("[data-anim-preloader]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.animPreloader === a.preloader);
-      });
-      document.querySelectorAll("[data-anim-cursor]").forEach((b) => {
-        b.classList.toggle("is-selected", b.dataset.animCursor === a.customCursor);
-      });
-
-      if (pgCard) {
-        pgCard.dataset.hover = a.cardHover;
-        pgCard.style.transform = "";
-      }
-      if (pgBtn) {
-        pgBtn.dataset.btn = a.buttonStyle;
-        pgBtn.style.transform = "";
-      }
-      if (pgSummary) {
-        pgSummary.textContent = `Hover: ${a.cardHover} • CTA: ${a.buttonStyle} • Preloader: ${a.preloader}`;
-      }
-    }
-
-    syncAnimUI();
-
-    const bindGroup = (attr, prop) => {
-      document.querySelectorAll(`[${attr}]`).forEach((btn) => {
-        btn.addEventListener("click", () => {
-          a[prop] = btn.getAttribute(attr);
-          syncAnimUI();
-          saveToLocalStorage(true);
-        });
-      });
-    };
-
-    bindGroup("data-anim-hover", "cardHover");
-    bindGroup("data-anim-btn", "buttonStyle");
-    bindGroup("data-anim-reveal", "scrollReveal");
-    bindGroup("data-anim-preloader", "preloader");
-    bindGroup("data-anim-cursor", "customCursor");
-
-    // Efecto 3D real y botón magnético dentro del Laboratorio Interactivo
-    if (pgCard) {
-      pgCard.addEventListener("mousemove", (e) => {
-        if (a.cardHover !== "tilt-3d") return;
-        const rect = pgCard.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        pgCard.style.transform = `perspective(700px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
-      });
-      pgCard.addEventListener("mouseleave", () => {
-        pgCard.style.transform = "";
-      });
-    }
-
-    if (pgBtn) {
-      pgBtn.addEventListener("mousemove", (e) => {
-        if (a.buttonStyle !== "magnetic") return;
-        const rect = pgBtn.getBoundingClientRect();
-        const rx = e.clientX - (rect.left + rect.width / 2);
-        const ry = e.clientY - (rect.top + rect.height / 2);
-        pgBtn.style.transform = `translate(${(rx * 0.22).toFixed(1)}px, ${(ry * 0.28).toFixed(1)}px)`;
-      });
-      pgBtn.addEventListener("mouseleave", () => {
-        pgBtn.style.transform = "";
-      });
-    }
-  }
-
-  /* ========================================================================
-     PESTAÑA 6: CATÁLOGO INTELIGENTE + GOOGLE SHEETS CSV
-     ======================================================================== */
-  function parseCSVText(csvText) {
-    const text = String(csvText || "").replace(/^\uFEFF/, "");
+  function parseTableText(rawText) {
+    const text = String(rawText || "").replace(/^\uFEFF/, "");
     const rows = [];
-    let currentRow = [];
-    let currentField = "";
+    let row = [];
+    let field = "";
     let inQuotes = false;
 
     for (let i = 0; i < text.length; i++) {
@@ -1345,209 +1258,175 @@
       const next = text[i + 1];
       if (inQuotes) {
         if (ch === '"' && next === '"') {
-          currentField += '"';
+          field += '"';
           i++;
         } else if (ch === '"') {
           inQuotes = false;
         } else {
-          currentField += ch;
+          field += ch;
         }
       } else if (ch === '"') {
         inQuotes = true;
       } else if (ch === ",") {
-        currentRow.push(currentField);
-        currentField = "";
+        row.push(field);
+        field = "";
       } else if (ch === "\r" && next === "\n") {
-        currentRow.push(currentField);
-        rows.push(currentRow);
-        currentRow = [];
-        currentField = "";
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
         i++;
       } else if (ch === "\n" || ch === "\r") {
-        currentRow.push(currentField);
-        rows.push(currentRow);
-        currentRow = [];
-        currentField = "";
+        row.push(field);
+        rows.push(row);
+        row = [];
+        field = "";
       } else {
-        currentField += ch;
+        field += ch;
       }
     }
-    if (currentField.length > 0 || currentRow.length > 0) {
-      currentRow.push(currentField);
-      rows.push(currentRow);
+    if (field.length || row.length) {
+      row.push(field);
+      rows.push(row);
     }
     if (rows.length < 2) return [];
     const headers = rows[0].map((h) => h.trim());
-    return rows.slice(1).reduce((acc, values) => {
-      if (values.length === 1 && values[0].trim() === "") return acc;
+    return rows.slice(1).reduce((acc, vals) => {
+      if (vals.length === 1 && vals[0].trim() === "") return acc;
       const obj = {};
       headers.forEach((h, idx) => {
-        if (h) obj[h] = values[idx] !== undefined ? values[idx].trim() : "";
+        if (h) obj[h] = vals[idx] !== undefined ? vals[idx].trim() : "";
       });
       acc.push(obj);
       return acc;
     }, []);
   }
 
-  function updateCatalogSourceButtons() {
-    const src = studio.config.catalog.source || "local";
-    document.querySelectorAll("[data-catalog-source]").forEach((btn) => {
-      const active = btn.dataset.catalogSource === src;
-      btn.className = `px-3.5 py-1.5 rounded-full transition-colors ${
-        active ? "bg-[#0F1115] text-white" : "text-slate-600 hover:text-slate-900"
-      }`;
-    });
-  }
+  function renderProductsList() {
+    const wrap = document.getElementById("products-cards-list");
+    const totalBadge = document.getElementById("badge-products-total");
+    if (!wrap) return;
 
-  function renderProductsTable() {
-    const tbody = document.getElementById("admin-products-tbody");
-    const badge = document.getElementById("sidebar-products-badge");
-    if (!tbody) return;
+    const list = editor.config.catalog.products || [];
+    const visibleCount = list.filter((p) => p.active !== false).length;
+    if (totalBadge) totalBadge.textContent = String(visibleCount);
 
-    const list = studio.config.catalog.products || [];
-    const activeTotal = list.filter((p) => p.active !== false).length;
-    if (badge) badge.textContent = `${activeTotal}/${list.length}`;
-
-    const sym = studio.config.checkout.currencySymbol || "$";
-    const cur = studio.config.checkout.currency || "USD";
-    const q = studio.productSearch.trim().toLowerCase();
-    const catF = studio.productCatFilter;
+    const sym = editor.config.checkout.currencySymbol || "$";
+    const q = editor.prodSearch.trim().toLowerCase();
+    const catF = editor.prodCatFilter;
 
     const filtered = list.filter((p) => {
       if (catF !== "Todas" && p.category !== catF) return false;
       if (q) {
-        const hay = `${p.name} ${p.brand} ${p.category} ${p.fit} ${p.sku} ${p.colorway}`.toLowerCase();
+        const hay = `${p.name} ${p.brand} ${p.category} ${p.colorway}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
-    if (filtered.length === 0) {
-      tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-500">Sin productos en este filtro.</td></tr>`;
+    if (!filtered.length) {
+      wrap.innerHTML = `<div class="p-6 text-center rounded-2xl border border-dashed border-slate-200 text-xs text-slate-500">No hay productos en esta vista.</div>`;
       return;
     }
 
-    const catStyles = {
-      Calzado: "bg-blue-50 text-blue-700 border-blue-200",
-      Ropa: "bg-purple-50 text-purple-700 border-purple-200",
-      Accesorios: "bg-amber-50 text-amber-700 border-amber-200"
-    };
+    const catHuman = { Calzado: "Zapato", Ropa: "Ropa", Accesorios: "Accesorio" };
 
-    tbody.innerHTML = filtered
-      .map((prod) => {
-        const isOn = prod.active !== false;
-        const has2nd = Boolean(prod.imageHover && prod.imageHover !== prod.image);
-        const swatches = (prod.colors || [])
+    wrap.innerHTML = filtered
+      .map((p) => {
+        const isVisible = p.active !== false;
+        const dots = (p.colors || [])
           .slice(0, 4)
-          .map(
-            (c) =>
-              `<span class="inline-block w-3.5 h-3.5 rounded-full border border-black/20" style="background-color: ${c.hex};" title="${c.name}"></span>`
-          )
+          .map((c) => `<span class="inline-block w-3 h-3 rounded-full border border-black/20" style="background:${c.hex};"></span>`)
           .join("");
-        const sizesHtml = (prod.sizes || [])
-          .map((s) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-700">${s}</span>`)
-          .join(" ");
-
         return `
-          <tr class="hover:bg-slate-50/70 transition-colors ${isOn ? "" : "opacity-50"}">
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-3">
-                <div class="relative shrink-0">
-                  <img src="${prod.image}" alt="${prod.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-200" onerror="this.src='Fotos/shoe-01.jpg'" />
-                  ${has2nd ? `<span class="absolute -bottom-1 -right-1 px-1 rounded bg-[#0F1115] text-white font-mono text-[8px]">2x</span>` : ""}
-                </div>
-                <div class="min-w-0">
-                  <div class="font-bold text-sm text-[#0F1115] truncate max-w-[210px]">${prod.name}</div>
-                  <div class="text-xs text-slate-500 truncate max-w-[210px]">${prod.brand} • <span class="font-mono text-[10.5px]">${prod.sku}</span></div>
+          <div class="p-3 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3 ${isVisible ? "" : "opacity-55 bg-slate-50"}">
+            <div class="flex items-center gap-3 min-w-0">
+              <img src="${p.image}" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" onerror="this.src='Fotos/shoe-01.jpg'" />
+              <div class="min-w-0">
+                <div class="font-bold text-xs sm:text-sm text-[#0F1115] truncate">${p.name}</div>
+                <div class="text-[11px] text-slate-500 flex items-center gap-1.5 flex-wrap">
+                  <span>${catHuman[p.category] || p.category}</span>
+                  <span>•</span>
+                  <strong class="text-[#0F1115]">${sym}${p.price}</strong>
+                  <span class="inline-flex gap-0.5 ml-1">${dots}</span>
                 </div>
               </div>
-            </td>
+            </div>
 
-            <td class="py-3 px-4">
-              <span class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${catStyles[prod.category] || "bg-slate-100"}">${prod.category}</span>
-              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${prod.fit || ""}</div>
-            </td>
-
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-1 mb-1">${swatches}</div>
-              <div class="flex flex-wrap gap-1 max-w-[210px]">${sizesHtml}</div>
-            </td>
-
-            <td class="py-3 px-4 font-extrabold text-sm whitespace-nowrap">
-              ${sym}${prod.price} <span class="text-[10px] font-mono font-normal text-slate-400">${cur}</span>
-            </td>
-
-            <td class="py-3 px-4 text-center">
+            <div class="flex items-center gap-1.5 shrink-0">
               <button
                 type="button"
-                data-toggle-prod="${prod.id}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-[10.5px] font-bold ${
-                  isOn ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-200"
+                data-toggle-vis="${p.id}"
+                class="px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${
+                  isVisible
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-slate-100 text-slate-500 border-slate-200"
                 }"
               >
-                <span class="w-1.5 h-1.5 rounded-full ${isOn ? "bg-emerald-500" : "bg-slate-400"}"></span>
-                ${isOn ? "TRUE" : "FALSE"}
+                ${isVisible ? "Visible" : "Oculto"}
               </button>
-            </td>
-
-            <td class="py-3 px-4 text-right whitespace-nowrap">
-              <button type="button" data-edit-prod="${prod.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-900 text-xs font-semibold mr-1">Editar</button>
-              <button type="button" data-del-prod="${prod.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-xs font-semibold text-slate-500">Eliminar</button>
-            </td>
-          </tr>
+              <button type="button" data-edit-item="${p.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-900 text-xs font-semibold">Editar</button>
+              <button type="button" data-del-item="${p.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Eliminar">✕</button>
+            </div>
+          </div>
         `;
       })
       .join("");
 
-    tbody.querySelectorAll("[data-toggle-prod]").forEach((btn) => {
+    wrap.querySelectorAll("[data-toggle-vis]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = list.find((p) => String(p.id) === String(btn.dataset.toggleProd));
-        if (!target) return;
-        target.active = !target.active;
-        studio.config.catalog.source = "local";
-        updateCatalogSourceButtons();
-        saveToLocalStorage(true);
-        renderProductsTable();
+        const item = list.find((p) => String(p.id) === String(btn.dataset.toggleVis));
+        if (!item) return;
+        item.active = !item.active;
+        editor.config.catalog.source = "local";
+        refreshSourceSwitches();
+        renderProductsList();
+        notifyLiveChange();
       });
     });
 
-    tbody.querySelectorAll("[data-edit-prod]").forEach((btn) => {
-      btn.addEventListener("click", () => openSmartProductModal(btn.dataset.editProd));
+    wrap.querySelectorAll("[data-edit-item]").forEach((btn) => {
+      btn.addEventListener("click", () => openProductModal(btn.dataset.editItem));
     });
 
-    tbody.querySelectorAll("[data-del-prod]").forEach((btn) => {
+    wrap.querySelectorAll("[data-del-item]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const target = list.find((p) => String(p.id) === String(btn.dataset.delProd));
-        if (!target) return;
-        if (window.confirm(`¿Eliminar "${target.name}"?`)) {
-          studio.config.catalog.products = list.filter((p) => String(p.id) !== String(target.id));
-          studio.config.catalog.source = "local";
-          updateCatalogSourceButtons();
-          saveToLocalStorage(true);
-          renderProductsTable();
-          showStudioToast("Producto eliminado.");
+        const item = list.find((p) => String(p.id) === String(btn.dataset.delItem));
+        if (!item) return;
+        if (window.confirm(`¿Quieres quitar "${item.name}" de tu tienda?`)) {
+          editor.config.catalog.products = list.filter((p) => String(p.id) !== String(item.id));
+          editor.config.catalog.source = "local";
+          refreshSourceSwitches();
+          renderProductsList();
+          notifyLiveChange();
+          showToast("Producto eliminado.");
         }
       });
     });
   }
 
-  /* Formulario Inteligente de Producto */
-  function syncModalSmartFieldsForType(type, currentFit = null, resetSizes = false) {
+  function refreshSourceSwitches() {
+    const src = editor.config.catalog.source || "local";
+    document.querySelectorAll("[data-source-switch]").forEach((btn) => {
+      const on = btn.dataset.sourceSwitch === src;
+      btn.className = `px-2.5 py-1 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+    });
+  }
+
+  /* Modal Guiado de Producto */
+  function syncModalForProductType(type, currentFit = null, applyDefaultSizes = false) {
     document.getElementById("prod-category").value = type;
-    document.querySelectorAll("[data-prod-type]").forEach((b) => {
-      b.classList.toggle("is-selected", b.dataset.prodType === type);
+    document.querySelectorAll("[data-pick-type]").forEach((b) => {
+      b.classList.toggle("is-selected", b.dataset.pickType === type);
     });
 
-    // Actualizar opciones de Fit según tipo
-    const fitSelect = document.getElementById("prod-fit");
-    const fitOpts = FIT_OPTIONS_BY_TYPE[type] || FIT_OPTIONS_BY_TYPE.Calzado;
-    fitSelect.innerHTML = fitOpts.map((f) => `<option value="${f}">${f}</option>`).join("");
-    if (currentFit && fitOpts.includes(currentFit)) {
-      fitSelect.value = currentFit;
-    }
+    const fitSel = document.getElementById("prod-fit");
+    const opts = FIT_BY_TYPE[type] || FIT_BY_TYPE.Calzado;
+    fitSel.innerHTML = opts.map((f) => `<option value="${f}">${f}</option>`).join("");
+    if (currentFit && opts.includes(currentFit)) fitSel.value = currentFit;
 
     const sizesInp = document.getElementById("prod-sizes");
-    if (resetSizes) {
+    if (applyDefaultSizes) {
       sizesInp.value =
         type === "Calzado"
           ? "38, 39, 40, 41, 42, 43, 44"
@@ -1555,88 +1434,69 @@
           ? "S, M, L, XL"
           : "Talla Única";
     }
-
-    renderModalSizeChips(type);
+    renderModalChips(type);
   }
 
-  function renderModalSizeChips(type) {
-    const chipsWrap = document.getElementById("prod-size-chips");
-    const sizesInp = document.getElementById("prod-sizes");
-    if (!chipsWrap || !sizesInp) return;
-
-    const currentTokens = sizesInp.value
+  function renderModalChips(type) {
+    const wrap = document.getElementById("prod-size-chips");
+    const inp = document.getElementById("prod-sizes");
+    const activeSet = inp.value
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
-    const universe = SIZE_CHIPS_BY_TYPE[type] || SIZE_CHIPS_BY_TYPE.Calzado;
+    const list = SIZE_CHIPS_BY_TYPE[type] || SIZE_CHIPS_BY_TYPE.Calzado;
 
-    chipsWrap.innerHTML = universe
+    wrap.innerHTML = list
       .map((sz) => {
-        const active = currentTokens.includes(sz);
-        return `
-          <button
-            type="button"
-            data-modal-size-chip="${sz}"
-            class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold transition-colors ${
-              active ? "bg-[#0F1115] text-white border-[#0F1115]" : "bg-white text-slate-600 border-slate-200"
-            }"
-          >
-            ${sz}
-          </button>
-        `;
+        const on = activeSet.includes(sz);
+        return `<button type="button" data-sz-chip="${sz}" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${on ? "bg-[#0F1115] text-white border-[#0F1115]" : "bg-white text-slate-600 border-slate-200"}">${sz}</button>`;
       })
       .join("");
 
-    chipsWrap.querySelectorAll("[data-modal-size-chip]").forEach((chip) => {
-      chip.addEventListener("click", () => {
-        const sz = chip.dataset.modalSizeChip;
-        let tokens = sizesInp.value
+    wrap.querySelectorAll("[data-sz-chip]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const sz = btn.dataset.szChip;
+        let arr = inp.value
           .split(",")
           .map((s) => s.trim())
           .filter(Boolean);
-        if (tokens.includes(sz)) {
-          tokens = tokens.filter((t) => t !== sz);
-        } else {
-          tokens.push(sz);
-        }
-        sizesInp.value = tokens.join(", ");
-        renderModalSizeChips(type);
+        arr = arr.includes(sz) ? arr.filter((x) => x !== sz) : [...arr, sz];
+        inp.value = arr.join(", ");
+        renderModalChips(type);
       });
     });
   }
 
-  function renderModalSwatches() {
-    const wrap = document.getElementById("prod-swatches-list");
-    if (!wrap) return;
-
-    wrap.innerHTML = studio.modalSwatches
+  function renderModalColors() {
+    const wrap = document.getElementById("prod-swatches-wrap");
+    wrap.innerHTML = editor.modalColors
       .map(
-        (sw, i) => `
-        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium">
-          <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background-color: ${sw.hex};"></span>
-          <span>${sw.name}</span>
-          <button type="button" data-rm-swatch="${i}" class="text-slate-400 hover:text-rose-600 ml-0.5">✕</button>
+        (c, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold">
+          <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background:${c.hex};"></span>
+          <span>${c.name}</span>
+          <button type="button" data-rm-col="${i}" class="text-slate-400 hover:text-rose-600">✕</button>
         </span>
       `
       )
       .join("");
 
-    wrap.querySelectorAll("[data-rm-swatch]").forEach((btn) => {
+    wrap.querySelectorAll("[data-rm-col]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        studio.modalSwatches.splice(Number(btn.dataset.rmSwatch), 1);
-        renderModalSwatches();
+        editor.modalColors.splice(Number(btn.dataset.rmCol), 1);
+        renderModalColors();
       });
     });
   }
 
-  function openSmartProductModal(editId = null) {
+  function openProductModal(editId = null) {
     const modal = document.getElementById("product-modal");
-    const list = studio.config.catalog.products || [];
+    const list = editor.config.catalog.products || [];
     const existing = editId !== null ? list.find((p) => String(p.id) === String(editId)) : null;
 
     document.getElementById("prod-id").value = existing ? existing.id : "";
     document.getElementById("prod-name").value = existing ? existing.name : "";
-    document.getElementById("prod-brand").value = existing ? existing.brand : studio.config.brand.name || "Vértice";
+    document.getElementById("prod-brand").value = existing ? existing.brand : editor.config.brand.name || "Mi Marca";
     document.getElementById("prod-price").value = existing ? existing.price : "";
     document.getElementById("prod-colorway").value = existing ? existing.colorway : "";
     document.getElementById("prod-sizes").value = existing
@@ -1644,187 +1504,158 @@
       : "38, 39, 40, 41, 42, 43, 44";
     document.getElementById("prod-image").value = existing ? existing.image : "Fotos/shoe-01.jpg";
     document.getElementById("prod-image-hover").value = existing ? existing.imageHover || "" : "";
-    document.getElementById("prod-sku").value = existing ? existing.sku : "";
     document.getElementById("prod-desc").value = existing ? existing.description : "";
-    document.getElementById("prod-new-drop").checked = existing ? Boolean(existing.isNewDrop) : true;
-    document.getElementById("prod-active").checked = existing ? existing.active !== false : true;
 
-    studio.modalSwatches = existing && Array.isArray(existing.colors) && existing.colors.length
-      ? deepClone(existing.colors)
-      : [{ name: "Negro", hex: "#111111" }];
+    const activeChk = document.getElementById("prod-active");
+    activeChk.checked = existing ? existing.active !== false : true;
+    document.getElementById("lbl-modal-visible").textContent = activeChk.checked
+      ? "Visible para tus clientes"
+      : "Oculto temporalmente";
 
-    renderModalSwatches();
+    document.getElementById("modal-thumb-1").src = document.getElementById("prod-image").value || "Fotos/shoe-01.jpg";
+    const hImg = document.getElementById("prod-image-hover").value;
+    const t2 = document.getElementById("modal-thumb-2");
+    t2.src = hImg || "Fotos/hero-streetwear.jpg";
+    t2.classList.toggle("opacity-60", !hImg);
+
+    editor.modalColors =
+      existing && Array.isArray(existing.colors) && existing.colors.length
+        ? deepClone(existing.colors)
+        : [{ name: "Negro", hex: "#111111" }];
+    renderModalColors();
 
     const type = existing ? existing.category : "Calzado";
-    syncModalSmartFieldsForType(type, existing ? existing.fit : null, !existing);
+    syncModalForProductType(type, existing ? existing.fit : null, !existing);
 
     document.getElementById("product-modal-title").textContent = existing
       ? `Editar: ${existing.name}`
-      : "Agregar Producto Inteligente";
+      : "Agregar Producto Nuevo";
 
     modal.classList.remove("hidden");
     modal.classList.add("flex");
   }
 
-  function closeSmartProductModal() {
+  function closeProductModal() {
     const modal = document.getElementById("product-modal");
     modal.classList.add("hidden");
     modal.classList.remove("flex");
   }
 
-  function hydrateAndBindTab6() {
-    const sheetInp = document.getElementById("inp-sheet-csv-url");
-    sheetInp.value = studio.config.catalog.googleSheetCsvUrl || "";
-    sheetInp.addEventListener("input", () => {
-      studio.config.catalog.googleSheetCsvUrl = sheetInp.value.trim();
-      saveToLocalStorage(true);
-    });
-
-    updateCatalogSourceButtons();
-
-    document.querySelectorAll("[data-catalog-source]").forEach((btn) => {
+  function hydrateAndBindSection5() {
+    // Sub-pestañas Lista / Google Sheets
+    document.querySelectorAll("[data-prod-subtab]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        studio.config.catalog.source = btn.dataset.catalogSource;
-        updateCatalogSourceButtons();
-        saveToLocalStorage(true);
-      });
-    });
-
-    document.getElementById("load-sample-sheet-btn").addEventListener("click", () => {
-      sheetInp.value = DEFAULT_SAMPLE_SHEET_URL;
-      studio.config.catalog.googleSheetCsvUrl = DEFAULT_SAMPLE_SHEET_URL;
-      saveToLocalStorage(true);
-      showStudioToast("URL CSV de ejemplo cargada.");
-    });
-
-    document.getElementById("test-sheet-btn").addEventListener("click", async () => {
-      const feedback = document.getElementById("sheet-test-feedback");
-      const url = sheetInp.value.trim();
-      if (!url) {
-        feedback.className = "rounded-xl p-3.5 text-xs border bg-amber-50 border-amber-200 text-amber-800";
-        feedback.textContent = "Pega primero el enlace CSV publicado de Google Sheets.";
-        feedback.classList.remove("hidden");
-        return;
-      }
-
-      feedback.className = "rounded-xl p-3.5 text-xs border bg-slate-50 border-slate-200 text-slate-600";
-      feedback.textContent = "Probando conexión con Google Sheets...";
-      feedback.classList.remove("hidden");
-
-      try {
-        const resp = await fetch(url, { cache: "no-store" });
-        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-        const rows = parseCSVText(await resp.text());
-        if (!rows.length) throw new Error("CSV sin filas válidas");
-        const activeRows = rows.filter((r) => String(r.active || "TRUE").trim().toUpperCase() === "TRUE");
-
-        feedback.className =
-          "rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 flex flex-wrap items-center justify-between gap-3";
-        feedback.innerHTML = `
-          <div><strong>✓ Conexión verificada:</strong> ${rows.length} filas totales (${activeRows.length} activas).</div>
-          <div class="flex gap-2">
-            <button type="button" id="act-live-sheets-btn" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-semibold">Usar Sheets Live</button>
-            <button type="button" id="imp-sheets-local-btn" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 font-semibold">Importar a Tabla</button>
-          </div>
-        `;
-
-        document.getElementById("act-live-sheets-btn").addEventListener("click", () => {
-          studio.config.catalog.source = "sheets";
-          updateCatalogSourceButtons();
-          saveToLocalStorage(true);
-          showStudioToast("Modo Google Sheets Live activado.");
-        });
-
-        document.getElementById("imp-sheets-local-btn").addEventListener("click", () => {
-          studio.config.catalog.products = rows.map(sanitizeProductForStudio);
-          studio.config.catalog.source = "local";
-          updateCatalogSourceButtons();
-          renderProductsTable();
-          saveToLocalStorage(true);
-          showStudioToast(`${rows.length} productos importados.`);
-        });
-      } catch (err) {
-        feedback.className = "rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-200 text-rose-800";
-        feedback.textContent = `No se pudo conectar (${err.message}). Se usará el respaldo local automáticamente.`;
-      }
-    });
-
-    document.getElementById("admin-product-search").addEventListener("input", (e) => {
-      studio.productSearch = e.target.value;
-      renderProductsTable();
-    });
-
-    document.querySelectorAll("[data-admin-cat]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        studio.productCatFilter = btn.dataset.adminCat;
-        document.querySelectorAll("[data-admin-cat]").forEach((b) => {
+        const key = btn.dataset.prodSubtab;
+        document.querySelectorAll("[data-prod-subtab]").forEach((b) => {
           const on = b === btn;
           b.className = on
-            ? "px-3 py-1.5 rounded-full bg-[#0F1115] text-white text-xs font-semibold"
-            : "px-3 py-1.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold";
+            ? "prod-subtab-btn py-2 rounded-lg bg-white text-[#0F1115] shadow-2xs text-xs font-bold"
+            : "prod-subtab-btn py-2 rounded-lg text-slate-600 text-xs font-bold";
         });
-        renderProductsTable();
+        document.getElementById("subpanel-lista").classList.toggle("hidden", key !== "lista");
+        document.getElementById("subpanel-sheets").classList.toggle("hidden", key !== "sheets");
       });
     });
 
-    document.getElementById("open-new-product-btn").addEventListener("click", () => openSmartProductModal(null));
-    document.getElementById("close-product-modal-btn").addEventListener("click", closeSmartProductModal);
-    document.getElementById("cancel-product-modal-btn").addEventListener("click", closeSmartProductModal);
+    document.getElementById("btn-add-new-product").addEventListener("click", () => openProductModal(null));
+    document.getElementById("close-product-modal").addEventListener("click", closeProductModal);
+    document.getElementById("cancel-product-modal").addEventListener("click", closeProductModal);
 
-    // Cambio de tipo de producto dentro del modal
-    document.querySelectorAll("[data-prod-type]").forEach((btn) => {
+    document.getElementById("inp-prod-search").addEventListener("input", (e) => {
+      editor.prodSearch = e.target.value;
+      renderProductsList();
+    });
+
+    document.querySelectorAll("[data-prod-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextType = btn.dataset.prodType;
+        editor.prodCatFilter = btn.dataset.prodCat;
+        document.querySelectorAll("[data-prod-cat]").forEach((b) => {
+          b.className =
+            b === btn
+              ? "px-3 py-1 rounded-full bg-[#0F1115] text-white text-xs font-bold"
+              : "px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold";
+        });
+        renderProductsList();
+      });
+    });
+
+    // Modal handlers
+    document.querySelectorAll("[data-pick-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const type = btn.dataset.pickType;
         const isNew = !document.getElementById("prod-id").value;
-        syncModalSmartFieldsForType(nextType, null, true);
+        syncModalForProductType(type, null, true);
         if (isNew) {
-          document.getElementById("prod-image").value =
-            nextType === "Ropa"
+          const defaultImg =
+            type === "Ropa"
               ? "Fotos/lookbook-urban.jpg"
-              : nextType === "Accesorios"
+              : type === "Accesorios"
               ? "Fotos/packaging-delivery.jpg"
               : "Fotos/shoe-01.jpg";
+          document.getElementById("prod-image").value = defaultImg;
+          document.getElementById("modal-thumb-1").src = defaultImg;
         }
       });
     });
 
     document.getElementById("prod-sizes").addEventListener("input", () => {
-      renderModalSizeChips(document.getElementById("prod-category").value);
+      renderModalChips(document.getElementById("prod-category").value);
     });
 
-    document.getElementById("add-swatch-btn").addEventListener("click", () => {
-      const nameInp = document.getElementById("new-swatch-name");
-      const hexInp = document.getElementById("new-swatch-hex");
-      studio.modalSwatches.push({
-        name: nameInp.value.trim() || hexInp.value.toUpperCase(),
+    document.getElementById("prod-active").addEventListener("change", (e) => {
+      document.getElementById("lbl-modal-visible").textContent = e.target.checked
+        ? "Visible para tus clientes"
+        : "Oculto temporalmente";
+    });
+
+    document.getElementById("prod-image").addEventListener("input", (e) => {
+      if (e.target.value.trim()) document.getElementById("modal-thumb-1").src = e.target.value.trim();
+    });
+
+    document.getElementById("prod-image-hover").addEventListener("input", (e) => {
+      const v = e.target.value.trim();
+      const t2 = document.getElementById("modal-thumb-2");
+      if (v) t2.src = v;
+      t2.classList.toggle("opacity-60", !v);
+    });
+
+    document.getElementById("prod-file-1").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const url = await fileToOptimizedImage(f, 640, 0.84);
+      document.getElementById("prod-image").value = url;
+      document.getElementById("modal-thumb-1").src = url;
+    });
+
+    document.getElementById("prod-file-2").addEventListener("change", async (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (!f) return;
+      const url = await fileToOptimizedImage(f, 640, 0.84);
+      document.getElementById("prod-image-hover").value = url;
+      const t2 = document.getElementById("modal-thumb-2");
+      t2.src = url;
+      t2.classList.remove("opacity-60");
+    });
+
+    document.getElementById("btn-add-swatch").addEventListener("click", () => {
+      const nameInp = document.getElementById("inp-swatch-name");
+      const hexInp = document.getElementById("inp-swatch-hex");
+      editor.modalColors.push({
+        name: nameInp.value.trim() || "Color",
         hex: hexInp.value.toUpperCase()
       });
       nameInp.value = "";
-      renderModalSwatches();
-    });
-
-    document.getElementById("prod-image-file").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      document.getElementById("prod-image").value = await fileToOptimizedDataUrl(file, 640, 0.82);
-      showStudioToast("Foto principal cargada.");
-    });
-
-    document.getElementById("prod-image-hover-file").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      document.getElementById("prod-image-hover").value = await fileToOptimizedDataUrl(file, 640, 0.82);
-      showStudioToast("2ª foto hover cargada.");
+      renderModalColors();
     });
 
     document.getElementById("product-form").addEventListener("submit", (e) => {
       e.preventDefault();
-      const list = studio.config.catalog.products;
+      const list = editor.config.catalog.products;
       const existingId = document.getElementById("prod-id").value;
       const idx = existingId ? list.findIndex((p) => String(p.id) === String(existingId)) : list.length;
       const padded = String((idx >= 0 ? idx : list.length) + 1).padStart(3, "0");
 
-      const record = sanitizeProductForStudio(
+      const rec = sanitizeProduct(
         {
           id: existingId ? Number(existingId) || existingId : Date.now(),
           itemCode: existingId && idx >= 0 ? list[idx].itemCode : `#${padded}`,
@@ -1839,40 +1670,119 @@
             .value.split(",")
             .map((s) => s.trim())
             .filter(Boolean),
-          colors: studio.modalSwatches.length ? deepClone(studio.modalSwatches) : [{ name: "Original", hex: "#111111" }],
+          colors: editor.modalColors.length
+            ? deepClone(editor.modalColors)
+            : [{ name: "Original", hex: "#111111" }],
           image: document.getElementById("prod-image").value || "Fotos/shoe-01.jpg",
           imageHover: document.getElementById("prod-image-hover").value || "",
-          sku: document.getElementById("prod-sku").value || `SKU-${padded}`,
           description: document.getElementById("prod-desc").value,
-          isNewDrop: document.getElementById("prod-new-drop").checked,
+          isNewDrop: true,
           active: document.getElementById("prod-active").checked
         },
         idx >= 0 ? idx : list.length
       );
 
-      if (existingId && idx >= 0) list[idx] = record;
-      else list.unshift(record);
+      if (existingId && idx >= 0) list[idx] = rec;
+      else list.unshift(rec);
 
-      studio.config.catalog.source = "local";
-      updateCatalogSourceButtons();
-      saveToLocalStorage(true);
-      renderProductsTable();
-      closeSmartProductModal();
-      showStudioToast(existingId ? "Producto actualizado." : "Producto creado.");
+      editor.config.catalog.source = "local";
+      refreshSourceSwitches();
+      renderProductsList();
+      closeProductModal();
+      notifyLiveChange();
+      scrollPreviewTo("catalog");
+      showToast(existingId ? "¡Producto actualizado!" : "¡Producto agregado a tu tienda!");
     });
 
-    renderProductsTable();
+    // Sub-pestaña Google Sheets
+    const sheetsInp = document.getElementById("inp-sheets-link");
+    sheetsInp.value = editor.config.catalog.googleSheetCsvUrl || "";
+    sheetsInp.addEventListener("input", () => {
+      editor.config.catalog.googleSheetCsvUrl = sheetsInp.value.trim();
+      notifyLiveChange();
+    });
+
+    refreshSourceSwitches();
+
+    document.querySelectorAll("[data-source-switch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        editor.config.catalog.source = btn.dataset.sourceSwitch;
+        refreshSourceSwitches();
+        notifyLiveChange();
+      });
+    });
+
+    document.getElementById("btn-sample-sheets").addEventListener("click", () => {
+      sheetsInp.value = SAMPLE_SHEET_URL;
+      editor.config.catalog.googleSheetCsvUrl = SAMPLE_SHEET_URL;
+      notifyLiveChange();
+      showToast("Enlace de ejemplo cargado. Toca 'Probar Conexión'.");
+    });
+
+    document.getElementById("btn-test-sheets").addEventListener("click", async () => {
+      const box = document.getElementById("sheets-feedback-box");
+      const url = sheetsInp.value.trim();
+      if (!url) {
+        box.className = "p-3.5 rounded-xl border text-xs bg-amber-50 border-amber-200 text-amber-800";
+        box.textContent = "Pega primero el enlace de tu hoja de Google Sheets.";
+        box.classList.remove("hidden");
+        return;
+      }
+
+      box.className = "p-3.5 rounded-xl border text-xs bg-slate-50 border-slate-200 text-slate-600";
+      box.textContent = "Conectando con tu hoja de Google Sheets...";
+      box.classList.remove("hidden");
+
+      try {
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) throw new Error("No disponible");
+        const rows = parseTableText(await resp.text());
+        if (!rows.length) throw new Error("Sin productos encontrados");
+
+        const activeCount = rows.filter((r) => String(r.active || "TRUE").toUpperCase() === "TRUE").length;
+        box.className =
+          "p-3.5 rounded-xl border text-xs bg-emerald-50 border-emerald-200 text-emerald-900 space-y-2";
+        box.innerHTML = `
+          <div><strong>¡Conexión exitosa!</strong> Encontramos <strong>${activeCount}</strong> productos listos para mostrar.</div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="btn-use-sheets-live" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">Usar esta hoja ahora</button>
+            <button type="button" id="btn-copy-sheets-list" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 font-bold">Traer a mi lista manual</button>
+          </div>
+        `;
+
+        document.getElementById("btn-use-sheets-live").addEventListener("click", () => {
+          editor.config.catalog.source = "sheets";
+          refreshSourceSwitches();
+          notifyLiveChange();
+          showToast("¡Tu tienda ya está conectada a Google Sheets!");
+        });
+
+        document.getElementById("btn-copy-sheets-list").addEventListener("click", () => {
+          editor.config.catalog.products = rows.map(sanitizeProduct);
+          editor.config.catalog.source = "local";
+          refreshSourceSwitches();
+          renderProductsList();
+          notifyLiveChange();
+          showToast("¡Productos copiados a tu lista manual!");
+        });
+      } catch (_) {
+        box.className = "p-3.5 rounded-xl border text-xs bg-rose-50 border-rose-200 text-rose-800";
+        box.textContent =
+          "No pudimos leer esa hoja. Revisa que esté publicada en la web desde Archivo → Compartir → Publicar en la web.";
+      }
+    });
+
+    renderProductsList();
   }
 
   /* ========================================================================
-     ACCIONES DEL HEADER: GUARDAR Y VER TIENDA / EXPORTAR CONFIG.JS / RESTAURAR
+     ACCIONES FINALES DE LA BARRA SUPERIOR
      ======================================================================== */
-  function exportProductionConfigJs() {
-    syncLegacyFeatureFlags();
+  function downloadConfigFile() {
+    syncDerivedFields();
     const content = [
-      "// config.js — Exportado desde VÉRTICE Admin Studio (Smachina)",
-      `// Fecha: ${new Date().toISOString()}`,
-      `const STORE_CONFIG = ${JSON.stringify(studio.config, null, 2)};`,
+      "// config.js — Archivo de configuración de tu tienda (VÉRTICE by Smachina)",
+      `const STORE_CONFIG = ${JSON.stringify(editor.config, null, 2)};`,
       "",
       "window.STORE_CONFIG = STORE_CONFIG;",
       ""
@@ -1887,27 +1797,29 @@
     a.click();
     document.body.removeChild(a);
     URL.revokeObjectURL(url);
-    showStudioToast("config.js exportado y listo para subir a Vercel.");
+    showToast("¡Archivo config.js descargado!");
   }
 
-  function bindHeaderAndTabNavigation() {
-    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => switchStudioTab(btn.dataset.studioTab));
+  function bindTopActions() {
+    document.querySelectorAll("[data-editor-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchTab(btn.dataset.editorTab));
     });
 
-    document.getElementById("save-and-view-btn").addEventListener("click", () => {
-      if (saveToLocalStorage(true)) {
-        window.location.href = "index.html";
-      }
+    document.getElementById("btn-save-changes").addEventListener("click", () => {
+      saveConfigNow(true);
     });
 
-    document.getElementById("export-config-btn").addEventListener("click", () => {
-      saveToLocalStorage(true);
-      exportProductionConfigJs();
+    document.getElementById("btn-open-fullscreen").addEventListener("click", () => {
+      saveConfigNow(false);
     });
 
-    document.getElementById("reset-defaults-btn").addEventListener("click", () => {
-      if (window.confirm("¿Restaurar toda la configuración y el catálogo a los valores por defecto de fábrica?")) {
+    document.getElementById("btn-download-config").addEventListener("click", () => {
+      saveConfigNow(false);
+      downloadConfigFile();
+    });
+
+    document.getElementById("btn-reset-original").addEventListener("click", () => {
+      if (window.confirm("¿Seguro que deseas volver al diseño y catálogo original?")) {
         localStorage.removeItem(SAAS_STORAGE_KEY);
         window.location.reload();
       }
@@ -1916,13 +1828,14 @@
 
   document.addEventListener("DOMContentLoaded", () => {
     refreshIcons();
-    hydrateTab1();
-    bindTab1Events();
-    hydrateAndBindTab2();
-    hydrateAndBindTab3();
-    hydrateAndBindTab4();
-    hydrateAndBindTab5();
-    hydrateAndBindTab6();
-    bindHeaderAndTabNavigation();
+    syncDerivedFields();
+    initPreviewToolbar();
+    hydrateSection1();
+    bindSection1();
+    hydrateAndBindSection2();
+    hydrateAndBindSection3();
+    hydrateAndBindSection4();
+    hydrateAndBindSection5();
+    bindTopActions();
   });
 })();

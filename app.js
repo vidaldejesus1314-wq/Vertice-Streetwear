@@ -346,6 +346,12 @@
   const CART_STORAGE_KEY =
     BRAND_SLUG === "vertice" ? "vertice_studio_cart_v3" : `${BRAND_SLUG}_studio_cart_v3`;
   const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  const IS_IN_PREVIEW =
+    window.self !== window.top ||
+    new URLSearchParams(window.location.search).get("preview") === "1";
+
+  let loadedCustomFontDataUrl = "";
+  let loadedGoogleFontName = "";
 
   const state = {
     filters: {
@@ -430,6 +436,42 @@
     }
   };
 
+  async function applyDynamicTypography(t) {
+    const rootStyle = document.documentElement.style;
+    if (t.fontPreset === "custom" && t.customFontDataUrl) {
+      try {
+        if (loadedCustomFontDataUrl !== t.customFontDataUrl && typeof FontFace !== "undefined") {
+          const face = new FontFace("VerticeCustomFont", `url(${t.customFontDataUrl})`);
+          const loaded = await face.load();
+          document.fonts.add(loaded);
+          loadedCustomFontDataUrl = t.customFontDataUrl;
+        }
+        rootStyle.setProperty("--font-display", "'VerticeCustomFont', 'Inter', sans-serif");
+        rootStyle.setProperty("--font-body", "'VerticeCustomFont', 'Inter', sans-serif");
+        return;
+      } catch (err) {
+        console.warn("[Tipografía] No se pudo cargar la fuente personalizada:", err);
+      }
+    }
+
+    if (t.fontPreset === "google" && t.googleFontName && t.googleFontName.trim()) {
+      const cleanName = t.googleFontName.trim().replace(/['"]/g, "");
+      const linkEl = document.getElementById("dynamic-google-font");
+      if (linkEl && loadedGoogleFontName !== cleanName) {
+        const encoded = encodeURIComponent(cleanName).replace(/%20/g, "+");
+        linkEl.href = `https://fonts.googleapis.com/css2?family=${encoded}:wght@400;500;600;700;800&display=swap`;
+        loadedGoogleFontName = cleanName;
+      }
+      rootStyle.setProperty("--font-display", `'${cleanName}', 'Inter', sans-serif`);
+      rootStyle.setProperty("--font-body", `'${cleanName}', 'Inter', sans-serif`);
+      return;
+    }
+
+    const fontChoice = FONT_STACKS[t.fontPreset] || FONT_STACKS.apple;
+    rootStyle.setProperty("--font-display", fontChoice.display);
+    rootStyle.setProperty("--font-body", fontChoice.body);
+  }
+
   function applyStoreThemeAndLayout() {
     const rootStyle = document.documentElement.style;
     const t = STORE.theme;
@@ -471,10 +513,8 @@
       rootStyle.setProperty("--accent-on-dark", lum < 0.18 ? "#FFFFFF" : primary);
     }
 
-    // Tipografía
-    const fontChoice = FONT_STACKS[t.fontPreset] || FONT_STACKS.streetwear;
-    rootStyle.setProperty("--font-display", fontChoice.display);
-    rootStyle.setProperty("--font-body", fontChoice.body);
+    // Tipografía (Presets, Google Fonts o Letra Propia subida via FontFace API)
+    applyDynamicTypography(t);
 
     // Border Radius (0px Recto Brutalista | 12px Moderno | 24px Suave | Libre)
     const radiusPx = Math.max(0, Number(l.borderRadius ?? 16));
@@ -594,19 +634,18 @@
           : "catalog-card-perspective mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6";
     }
 
-    // 5. Overlay Blueprint
-    if (STORE.features.enableBlueprintOverlay === false) {
-      state.visor.blueprintVisible = false;
-      state.quickView.blueprintVisible = false;
-      const visorBpToggle = document.getElementById("visor-blueprint-toggle");
-      const visorBpTop = document.getElementById("visor-bp-overlay-top");
-      const qvToggleBp = document.getElementById("qv-toggle-blueprint");
-      const qvCanvas = document.getElementById("qv-blueprint-canvas");
-      if (visorBpToggle) visorBpToggle.style.display = "none";
-      if (visorBpTop) visorBpTop.style.opacity = "0";
-      if (qvToggleBp) qvToggleBp.style.display = "none";
-      if (qvCanvas) qvCanvas.classList.add("blueprint-muted");
-    }
+    // 5. Etiquetas de Estilo Técnico en Fotos (encendido / apagado en vivo)
+    const bpEnabled = STORE.features.enableBlueprintOverlay !== false;
+    state.visor.blueprintVisible = bpEnabled;
+    state.quickView.blueprintVisible = bpEnabled;
+    const visorBpToggle = document.getElementById("visor-blueprint-toggle");
+    const visorBpTop = document.getElementById("visor-bp-overlay-top");
+    const qvToggleBp = document.getElementById("qv-toggle-blueprint");
+    const qvCanvas = document.getElementById("qv-blueprint-canvas");
+    if (visorBpToggle) visorBpToggle.style.display = bpEnabled ? "" : "none";
+    if (visorBpTop) visorBpTop.style.opacity = bpEnabled ? "1" : "0";
+    if (qvToggleBp) qvToggleBp.style.display = bpEnabled ? "" : "none";
+    if (qvCanvas) qvCanvas.classList.toggle("blueprint-muted", !bpEnabled);
   }
 
   function applyWidgetsBrandAndMedia() {
@@ -1020,10 +1059,14 @@
   /* ========================================================================
      4. PRELOADER (4 MODOS), CURSOR (3 MODOS) Y SCROLL REVEALS
      ======================================================================== */
-  function initPreloader() {
+  function initPreloader(forcedMode = null) {
     const preloader = document.getElementById("preloader");
     const mode =
-      STORE.features.enablePreloader === false
+      forcedMode !== null
+        ? forcedMode
+        : IS_IN_PREVIEW
+        ? "disabled"
+        : STORE.features.enablePreloader === false
         ? "disabled"
         : STORE.animations.preloader || "minimal-bar";
 
@@ -1036,9 +1079,12 @@
       return;
     }
 
+    preloader.style.display = "";
+    preloader.classList.remove("is-done", "is-splitting");
     preloader.setAttribute("data-preloader-mode", mode);
     const counterEl = document.getElementById("preloader-counter");
     const barEl = document.getElementById("preloader-bar");
+    if (barEl) barEl.style.transform = "scaleX(0)";
 
     let finished = false;
     const duration = mode === "minimal-bar" ? 560 : 880;
@@ -1054,10 +1100,16 @@
         if (mode === "split-curtain") {
           preloader.classList.add("is-splitting");
           document.body.classList.add("site-loaded");
-          setTimeout(() => preloader.classList.add("is-done"), 860);
+          setTimeout(() => {
+            preloader.classList.add("is-done");
+            preloader.style.display = "none";
+          }, 860);
         } else {
           document.body.classList.add("site-loaded");
           preloader.classList.add("is-done");
+          setTimeout(() => {
+            preloader.style.display = "none";
+          }, 420);
         }
       }, 80);
     }
@@ -3216,11 +3268,130 @@
     });
 
     window.addEventListener("storage", (e) => {
-      if (e.key === SAAS_STORAGE_KEY) window.location.reload();
+      if (e.key === SAAS_STORAGE_KEY && !IS_IN_PREVIEW) {
+        window.location.reload();
+      }
     });
   }
 
+  /* ========================================================================
+     12. PUENTE EN TIEMPO REAL CON EL PANEL ADMIN (POSTMESSAGE SIN RECARGA)
+     ======================================================================== */
+  async function applyLiveConfigFromAdmin(incoming) {
+    if (!incoming || typeof incoming !== "object") return;
+
+    if (incoming.brand) Object.assign(STORE.brand, incoming.brand);
+    if (incoming.theme) {
+      Object.assign(STORE.theme, incoming.theme);
+      STORE.theme.accentPrimary =
+        incoming.theme.accentPrimary || incoming.theme.accent || STORE.theme.accentPrimary;
+      STORE.theme.accent = STORE.theme.accentPrimary;
+      STORE.theme.accentHover = darkenHexColor(STORE.theme.accentPrimary);
+    }
+    if (incoming.layout) {
+      if (incoming.layout.navbarStyle !== undefined)
+        STORE.layout.navbarStyle = incoming.layout.navbarStyle;
+      if (incoming.layout.borderRadius !== undefined)
+        STORE.layout.borderRadius = incoming.layout.borderRadius;
+      if (incoming.layout.catalogColumns !== undefined)
+        STORE.layout.catalogColumns = incoming.layout.catalogColumns;
+      if (incoming.layout.cardStyle !== undefined)
+        STORE.layout.cardStyle = incoming.layout.cardStyle;
+      if (Array.isArray(incoming.layout.sectionOrder))
+        STORE.layout.sectionOrder = [...incoming.layout.sectionOrder];
+      if (incoming.layout.sectionsEnabled) {
+        STORE.layout.sectionsEnabled = Object.assign(
+          {},
+          STORE.layout.sectionsEnabled,
+          incoming.layout.sectionsEnabled
+        );
+      }
+    }
+    if (incoming.checkout) Object.assign(STORE.checkout, incoming.checkout);
+    if (incoming.features) Object.assign(STORE.features, incoming.features);
+    if (incoming.media) {
+      const nextBento = incoming.media.bento
+        ? Object.assign({}, STORE.media.bento, incoming.media.bento)
+        : STORE.media.bento;
+      Object.assign(STORE.media, incoming.media);
+      STORE.media.bento = nextBento;
+    }
+    if (incoming.widgets) {
+      ["ticker", "rotatingSeal", "techGrid", "marquee", "floatingWhatsapp"].forEach((k) => {
+        if (incoming.widgets[k]) {
+          STORE.widgets[k] = Object.assign({}, STORE.widgets[k], incoming.widgets[k]);
+        }
+      });
+    }
+    if (incoming.animations) Object.assign(STORE.animations, incoming.animations);
+    if (incoming.outfit) Object.assign(STORE.outfit, incoming.outfit);
+
+    let shouldReloadCatalog = false;
+    if (incoming.catalog) {
+      const prevSig = JSON.stringify({
+        source: STORE.catalog.source,
+        url: STORE.catalog.googleSheetCsvUrl,
+        prods: STORE.catalog.products
+      });
+      Object.assign(STORE.catalog, incoming.catalog);
+      const nextSig = JSON.stringify({
+        source: STORE.catalog.source,
+        url: STORE.catalog.googleSheetCsvUrl,
+        prods: STORE.catalog.products
+      });
+      shouldReloadCatalog = prevSig !== nextSig;
+    }
+
+    STORE.brand.fullName = [STORE.brand.name, STORE.brand.subtitle].filter(Boolean).join(" ").trim();
+
+    applyStoreThemeAndLayout();
+    applySectionsOrderAndVisibility();
+    applyWidgetsBrandAndMedia();
+
+    if (shouldReloadCatalog) {
+      await loadCatalog();
+      renderFilterControls();
+    }
+    renderCatalogGrid();
+    renderOutfitSection();
+    renderCartUI(false);
+    refreshIcons();
+  }
+
+  function initLiveAdminPreviewBridge() {
+    if (IS_IN_PREVIEW && document.body) {
+      document.body.classList.add("in-preview-mode");
+    }
+
+    window.addEventListener("message", (event) => {
+      const data = event.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "VERTICE_LIVE_CONFIG_UPDATE" && data.config) {
+        applyLiveConfigFromAdmin(data.config);
+      } else if (data.type === "VERTICE_PLAY_PRELOADER") {
+        initPreloader(data.mode || "minimal-bar");
+      } else if (data.type === "VERTICE_SCROLL_TO_SECTION" && data.sectionId) {
+        const target =
+          document.querySelector(`[data-section-id="${data.sectionId}"]`) ||
+          document.getElementById(data.sectionId);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      }
+    });
+
+    if (IS_IN_PREVIEW && window.parent && window.parent !== window) {
+      try {
+        window.parent.postMessage({ type: "VERTICE_PREVIEW_READY" }, "*");
+      } catch (_) {}
+    }
+  }
+
   document.addEventListener("DOMContentLoaded", async () => {
+    if (IS_IN_PREVIEW && document.body) {
+      document.body.classList.add("in-preview-mode");
+    }
     applyStoreThemeAndLayout();
     applySectionsOrderAndVisibility();
     applyWidgetsBrandAndMedia();
@@ -3241,5 +3412,6 @@
     }
     initCart();
     initMasterScrollAndNav();
+    initLiveAdminPreviewBridge();
   });
 })();
