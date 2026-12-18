@@ -3,26 +3,26 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VÉRTICE STUDIO — Calzado, Ropa y Accesorios</title>
+  <title>VÉRTICE STUDIO — Calzado, Streetwear y Accesorios</title>
   <meta
     id="meta-description"
     name="description"
-    content="Tienda online de calzado, ropa y accesorios con catálogo en tiempo real y pedidos directos por WhatsApp."
+    content="Tienda online de calzado, streetwear y accesorios con catálogo interactivo y pedidos directos por WhatsApp."
   />
 
-  <!-- Favicon SVG Geométrico Dinámico -->
+  <!-- Favicon Dinámico (SVG o URL personalizada desde Admin) -->
   <link
     id="dynamic-favicon"
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='51' r='3.5' fill='%23FF4500'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1115'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='51' r='4' fill='%23FF4500'/%3E%3C/svg%3E"
   />
 
-  <!-- Google Fonts: Inter (Apple/iOS Clean Sans) & JetBrains Mono -->
+  <!-- Google Fonts: Inter, Space Grotesk, Playfair Display, Syne & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Space+Grotesk:wght@500;600;700&family=Syne:wght@600;700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -40,13 +40,14 @@
             carbon: 'rgb(var(--text-main-rgb) / <alpha-value>)',
             graphite: 'rgb(var(--text-muted-rgb) / <alpha-value>)',
             obsidian: 'rgb(var(--bg-dark-rgb) / <alpha-value>)',
-            signal: 'rgb(var(--accent-rgb) / <alpha-value>)',
+            signal: 'rgb(var(--accent-primary-rgb) / <alpha-value>)',
+            secondary: 'rgb(var(--accent-secondary-rgb) / <alpha-value>)',
             signalHover: 'rgb(var(--accent-hover-rgb) / <alpha-value>)'
           },
           fontFamily: {
-            display: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'ui-monospace', 'monospace']
+            display: ['var(--font-display)'],
+            sans: ['var(--font-body)'],
+            mono: ['var(--font-mono)']
           }
         }
       }
@@ -56,46 +57,54 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@latest"></script>
 
-  <!-- Estilos Marca Blanca Neutra -->
+  <!-- Estilos VÉRTICE Studio -->
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="bg-gallery text-carbon font-sans antialiased selection:bg-signal selection:text-white">
+<body
+  data-navbar-style="capsule"
+  data-card-style="editorial"
+  data-card-hover="tilt-3d"
+  data-btn-style="fill-sweep"
+  data-scroll-reveal="slide-up"
+  data-cursor-mode="native"
+  class="bg-gallery text-carbon font-sans antialiased"
+>
 
-  <!-- Barra Superior de Progreso de Scroll -->
+  <!-- Barra Superior de Progreso de Scroll (Degradado Dual) -->
   <div id="scroll-progress" aria-hidden="true"></div>
 
-  <!-- Cursor Personalizado Opcional -->
+  <!-- Cursor Personalizado Multimodo -->
   <div id="cursor-dot" class="custom-cursor-dot" aria-hidden="true"></div>
   <div id="cursor-ring" class="custom-cursor-ring" aria-hidden="true">
     <span id="cursor-label"></span>
   </div>
 
   <!-- ========================================================================
-       PRELOADER OPCIONAL (Controlado por features.enablePreloader)
+       PRELOADER MULTIMODO (split-curtain | minimal-bar | logo-pulse | disabled)
        ======================================================================== -->
-  <div id="preloader" role="status" aria-label="Cargando tienda">
+  <div id="preloader" data-preloader-mode="minimal-bar" role="status" aria-label="Cargando tienda">
     <div class="preloader-curtain preloader-curtain--top"></div>
     <div class="preloader-curtain preloader-curtain--bottom"></div>
 
     <div class="preloader-core px-4">
-      <div class="flex items-center justify-between text-[10px] font-mono tracking-[0.22em] text-neutral-500 mb-6 uppercase">
-        <span data-cfg="brand-sys-header">STORE // ONLINE</span>
+      <div class="preloader-meta-row flex items-center justify-between text-[10px] font-mono tracking-[0.22em] text-neutral-400 mb-5 uppercase">
+        <span data-cfg="brand-sys-header">VÉRTICE // STUDIO</span>
         <span data-cfg="coordinates">10.4806° N, 66.9036° W</span>
       </div>
 
-      <div class="flex justify-center mb-6">
+      <div class="preloader-monogram-wrap flex justify-center mb-5">
         <svg class="preloader-monogram w-16 h-16" viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <rect x="8" y="10" width="64" height="60" rx="14" stroke="rgba(255,255,255,0.22)" stroke-width="1" />
-          <path d="M22 24L40 56L58 24" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="40" cy="58" r="3" fill="var(--accent-on-dark)" />
+          <rect x="8" y="10" width="64" height="60" rx="16" stroke="rgba(255,255,255,0.22)" stroke-width="1.2" />
+          <path d="M22 24L40 56L58 24" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" />
+          <circle cx="40" cy="58" r="3.5" fill="var(--accent-on-dark)" />
         </svg>
       </div>
 
       <div class="flex items-baseline justify-between mb-3">
-        <span data-cfg="brand-fullname" class="font-display text-lg sm:text-xl font-bold tracking-tight text-white uppercase">
+        <span data-cfg="brand-fullname" class="preloader-brand-text font-display text-lg sm:text-xl font-bold tracking-tight text-white uppercase">
           VÉRTICE STUDIO
         </span>
-        <span id="preloader-counter" class="font-display text-2xl sm:text-3xl font-bold text-accent-dark tabular-nums">
+        <span id="preloader-counter" class="font-mono text-xl sm:text-2xl font-bold text-signal tabular-nums">
           00%
         </span>
       </div>
@@ -103,78 +112,80 @@
       <div class="preloader-line-track">
         <div id="preloader-bar" class="preloader-line-fill"></div>
       </div>
-
-      <div class="flex items-center justify-between text-[10px] font-mono tracking-[0.18em] text-neutral-400 mt-3 uppercase">
-        <span>CALZADO • ROPA • ACCESORIOS</span>
-        <span data-cfg="city-country">CARACAS, VE</span>
-      </div>
     </div>
   </div>
 
   <!-- ========================================================================
-       1. NAVBAR CÁPSULA FLOTANTE MINIMALISTA
+       BARRA DE ANUNCIOS SUPERIOR (TICKER EDITABLE DESDE ADMIN)
        ======================================================================== -->
-  <header id="main-navbar" class="fixed top-3 sm:top-4 inset-x-0 z-50 px-3 sm:px-6 pointer-events-none">
-    <div class="navbar-capsule pointer-events-auto max-w-[1320px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
-      <!-- Logo Dinámico (Imagen URL/Base64 o Monograma SVG) + Nombre -->
+  <div id="section-ticker" data-section-id="ticker" class="announcement-ticker h-8 flex items-center text-[11px] font-mono font-medium tracking-wider uppercase">
+    <div id="ticker-track" class="ticker-track">
+      <!-- Rellenado dinámicamente por app.js -->
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       1. NAVBAR ADAPTABLE (CÁPSULA FLOTANTE / FULL-WIDTH / MINIMALISTA)
+       ======================================================================== -->
+  <header id="main-navbar" class="navbar-shell sticky top-3 z-50 px-3 sm:px-6 pointer-events-none">
+    <div class="navbar-capsule pointer-events-auto max-w-[1380px] mx-auto px-4 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-3">
+      <!-- Logo o Monograma -->
       <a href="#inicio" class="group flex items-center gap-2.5 focus:outline-none pl-1" data-magnetic>
         <img
           id="navbar-brand-logo"
           src=""
-          alt="Logo de la tienda"
-          class="hidden h-8 w-auto max-w-[120px] object-contain rounded-lg"
+          alt="Logo"
+          class="hidden h-8 w-auto max-w-[130px] object-contain rounded-md"
         />
-        <svg id="navbar-brand-svg" class="w-7 h-7 shrink-0 transition-transform duration-300 group-hover:scale-105" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-          <rect x="2" y="2" width="32" height="32" rx="9" fill="var(--accent)" fill-opacity="0.12" stroke="var(--accent)" stroke-width="1.2" />
-          <path d="M10 11L18 26L26 11" stroke="var(--text-main)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
-          <circle cx="18" cy="26.5" r="1.8" fill="var(--accent)" />
-        </svg>
+        <div id="navbar-brand-svg" class="w-8 h-8 rounded-lg bg-brand-gradient flex items-center justify-center text-white shadow-sm transition-transform duration-300 group-hover:scale-105">
+          <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <path d="M8 10L18 27L28 10" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </div>
         <div class="leading-none flex items-center gap-2">
           <span data-cfg="brand-name" class="font-display font-bold text-base sm:text-lg tracking-tight text-carbon">VÉRTICE</span>
-          <span data-cfg="region-short" class="hidden xl:inline-block px-2.5 py-0.5 rounded-full bg-gallery border border-tech text-[10px] font-medium text-graphite">
-            ONLINE
+          <span data-cfg="region-short" class="hidden xl:inline-block px-2.5 py-0.5 rounded-full bg-gallery border border-tech text-[10px] font-semibold text-graphite">
+            CARACAS
           </span>
         </div>
       </a>
 
       <!-- Enlaces Centrales -->
       <nav class="hidden lg:flex items-center gap-7 text-xs font-semibold text-carbon" aria-label="Navegación principal">
-        <a href="#catalogo" class="nav-link">
-          Catálogo <span class="text-signal font-mono">[<span data-cfg="catalog-total-count">29</span>]</span>
+        <a href="#bento-categorias" data-nav-for="bento" class="nav-link">Categorías</a>
+        <a href="#catalogo" data-nav-for="catalog" class="nav-link">
+          Catálogo <span class="text-signal font-mono">[<span data-cfg="catalog-total-count">30</span>]</span>
         </a>
-        <a href="#visor-especializado" data-feature="enableSpecializedViewer" class="nav-link flex items-center gap-1.5">
-          <span class="w-1.5 h-1.5 rounded-full bg-signal animate-pulse"></span>
-          <span>Visor Producto</span>
+        <a href="#completa-outfit" data-nav-for="outfit" class="nav-link flex items-center gap-1.5">
+          <span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+          <span>Shop the Look</span>
         </a>
-        <a href="#drop-semanal" data-feature="enableWeeklyDrop" class="nav-link">Destacado</a>
-        <a href="#boveda" data-feature="enableVaultSection" class="nav-link">Experiencia</a>
+        <a href="#visor-especializado" data-nav-for="visor" data-feature="enableSpecializedViewer" class="nav-link">Visor 360°</a>
+        <a href="#drop-semanal" data-nav-for="drop" data-feature="enableWeeklyDrop" class="nav-link">Drop</a>
       </nav>
 
       <!-- Acciones Derecha -->
       <div class="flex items-center gap-2">
-        <!-- Buscador Rápido -->
         <div class="hidden md:flex items-center rounded-full bg-gallery border border-tech focus-within:border-signal px-3.5 py-1.5 transition-colors">
           <i data-lucide="search" class="w-3.5 h-3.5 text-graphite mr-2"></i>
           <input
             id="nav-quick-search"
             type="search"
-            placeholder="Buscar producto o talla..."
+            placeholder="Zapatos, hoodie, talla..."
             aria-label="Buscador rápido"
             class="bg-transparent text-xs text-carbon placeholder:text-graphite/75 focus:outline-none w-36 xl:w-44"
           />
         </div>
 
-        <!-- Botón Buscador Móvil -->
         <button
           id="mobile-search-trigger"
           type="button"
-          aria-label="Ir al buscador del catálogo"
+          aria-label="Buscar en catálogo"
           class="md:hidden w-9 h-9 rounded-full border border-tech bg-concrete flex items-center justify-center text-carbon hover:border-signal transition-colors"
         >
           <i data-lucide="search" class="w-4 h-4"></i>
         </button>
 
-        <!-- Botón Bolsa -->
         <button
           id="open-cart-btn"
           type="button"
@@ -186,27 +197,25 @@
           <span class="hidden sm:inline">Bolsa</span>
           <span
             id="cart-count-badge"
-            class="min-w-[20px] h-[20px] px-1 rounded-full bg-signal text-white text-[10px] font-bold flex items-center justify-center leading-none"
+            class="min-w-[20px] h-[20px] px-1 rounded-full bg-brand-gradient text-white text-[10px] font-bold flex items-center justify-center leading-none"
           >
             0
           </span>
         </button>
 
-        <!-- CTA Directo con Color Activo -->
         <a
           href="#catalogo"
           data-magnetic
-          class="hidden sm:inline-flex btn-sweep btn-sweep--signal rounded-full h-10 px-4 text-xs font-semibold"
+          class="hidden sm:inline-flex btn-sweep btn-sweep--signal h-10 px-4 text-xs font-semibold"
         >
-          <span>Comprar</span>
+          <span>Explorar</span>
           <span class="btn-arrow">→</span>
         </a>
 
-        <!-- Menú Móvil Toggle -->
         <button
           id="mobile-menu-btn"
           type="button"
-          aria-label="Abrir menú de navegación"
+          aria-label="Abrir menú"
           aria-expanded="false"
           class="lg:hidden w-9 h-9 rounded-full border border-tech bg-concrete flex items-center justify-center text-carbon"
         >
@@ -215,8 +224,8 @@
       </div>
     </div>
 
-    <!-- Menú Desplegable Móvil Flotante -->
-    <div id="mobile-menu-panel" class="hidden lg:hidden pointer-events-auto max-w-[1320px] mx-auto mt-2 rounded-3xl border border-tech bg-white/95 backdrop-blur-xl shadow-xl px-4 py-4 space-y-3">
+    <!-- Menú Móvil -->
+    <div id="mobile-menu-panel" class="hidden lg:hidden pointer-events-auto max-w-[1380px] mx-auto mt-2 radius-card border border-tech bg-concrete/95 backdrop-blur-xl shadow-2xl px-4 py-4 space-y-3">
       <div class="flex items-center rounded-full bg-gallery border border-tech px-3.5 py-2">
         <i data-lucide="search" class="w-4 h-4 text-graphite mr-2"></i>
         <input
@@ -227,17 +236,17 @@
         />
       </div>
       <nav class="grid grid-cols-2 gap-2 text-xs font-semibold">
-        <a href="#catalogo" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-gallery flex items-center justify-between">
-          <span>Catálogo</span><span data-cfg="catalog-total-count" class="text-signal font-mono">29</span>
+        <a href="#bento-categorias" class="p-3 radius-inner border border-tech bg-gallery flex items-center justify-between">
+          <span>Categorías</span><span>→</span>
         </a>
-        <a href="#visor-especializado" data-feature="enableSpecializedViewer" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-gallery flex items-center justify-between">
-          <span>Visor Producto</span><span class="text-signal">●</span>
+        <a href="#catalogo" class="p-3 radius-inner border border-tech bg-gallery flex items-center justify-between">
+          <span>Catálogo</span><span data-cfg="catalog-total-count" class="text-signal font-mono">30</span>
         </a>
-        <a href="#drop-semanal" data-feature="enableWeeklyDrop" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-gallery flex items-center justify-between">
-          <span>Drop Destacado</span><span class="text-signal text-[10px] font-bold">LIVE</span>
+        <a href="#completa-outfit" class="p-3 radius-inner border border-tech bg-gallery flex items-center justify-between">
+          <span>Shop the Look</span><span class="text-secondary font-bold">+</span>
         </a>
-        <a href="#boveda" data-feature="enableVaultSection" class="mobile-nav-link p-3 rounded-2xl border border-tech bg-gallery flex items-center justify-between">
-          <span>Experiencia</span><span>→</span>
+        <a href="#drop-semanal" data-feature="enableWeeklyDrop" class="p-3 radius-inner border border-tech bg-gallery flex items-center justify-between">
+          <span>Drop Semanal</span><span class="text-signal text-[10px] font-bold">LIVE</span>
         </a>
       </nav>
     </div>
@@ -245,115 +254,106 @@
 
   <main id="inicio">
     <!-- ======================================================================
-         2. HERO LIMPIO MARCA BLANCA + COLOR ACTIVO (--accent)
+         HERO EDITORIAL DE ALTO IMPACTO (TIPOGRAFÍA GIGANTE + ACENTO DUAL)
          ====================================================================== -->
-    <section id="hero-section" class="relative min-h-[90vh] pt-24 sm:pt-28 pb-8 flex flex-col justify-between border-b border-tech bg-gallery bg-tech-grid overflow-hidden">
-      <!-- Barra Superior Informativa -->
+    <section id="hero-section" class="relative min-h-[88vh] pt-8 sm:pt-12 pb-10 flex flex-col justify-between border-b border-tech bg-gallery bg-tech-grid overflow-hidden">
       <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-tech text-[11px] font-medium text-graphite">
+        <div class="flex flex-wrap items-center justify-between gap-3 pb-3.5 border-b border-tech text-[11px] font-mono uppercase tracking-wider text-graphite">
           <div class="flex items-center gap-2.5">
-            <span class="signal-eq" aria-hidden="true"><span></span><span></span><span></span><span></span></span>
-            <span data-cfg="series-edition" class="text-carbon font-semibold">COLECCIÓN 01 • CATÁLOGO EN VIVO</span>
+            <span class="w-2 h-2 rounded-full bg-signal animate-ping"></span>
+            <span data-cfg="series-edition" class="text-carbon font-bold">SERIES 01 • EDICIÓN MULTIMARCA</span>
           </div>
-          <div class="hidden md:block text-graphite">
-            Calzado (38–44) • Ropa (S–XL) • Accesorios (Talla Única)
+          <div class="hidden md:block">
+            CALZADO (38–44 EUR) <span class="text-signal">•</span> STREETWEAR (XS–XXL) <span class="text-secondary">•</span> ACCESORIOS
           </div>
-          <div class="flex items-center gap-2">
-            <span class="w-1.5 h-1.5 rounded-full bg-signal animate-ping"></span>
-            <span data-cfg="region-country" class="text-carbon font-semibold">ENVÍOS NACIONALES</span>
-          </div>
+          <span data-cfg="region-country" class="text-carbon font-semibold">ENVÍOS A TODO EL PAÍS</span>
         </div>
       </div>
 
-      <!-- Composición Principal Hero -->
-      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-6 lg:py-10 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
-        <!-- Columna Izquierda (5 cols): Identidad de Marca + Propuesta + CTAs -->
-        <div class="lg:col-span-5 space-y-6 relative z-10">
-          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white border border-tech shadow-xs text-xs font-semibold text-carbon">
-            <span class="w-2 h-2 rounded-full bg-signal"></span>
-            <span data-cfg="hero-tagline">CALZADO, ROPA Y ACCESORIOS • EDICIÓN CURADA</span>
+      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 py-8 lg:py-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center my-auto">
+        <!-- Columna Editorial Izquierda -->
+        <div class="lg:col-span-6 space-y-6 relative z-10">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-studio border border-tech shadow-2xs text-xs font-bold text-carbon">
+            <span class="w-2 h-2 rounded-full bg-brand-gradient"></span>
+            <span data-cfg="hero-tagline">CALZADO, STREETWEAR Y ACCESORIOS • NUEVA COLECCIÓN</span>
           </div>
 
-          <h1 class="font-display font-extrabold text-4xl sm:text-6xl xl:text-[4.25rem] leading-[0.98] tracking-tight text-carbon">
+          <h1 class="font-display font-extrabold text-5xl sm:text-7xl xl:text-[5.25rem] leading-[0.92] tracking-[-0.04em] text-carbon uppercase">
             <span class="reveal-mask is-visible"><span data-cfg="brand-name" class="reveal-mask-inner">VÉRTICE</span></span>
-            <span class="reveal-mask is-visible"><span data-cfg="brand-subtitle-dot" class="reveal-mask-inner text-signal" style="transition-delay: 90ms;">STUDIO.</span></span>
+            <span class="reveal-mask is-visible"><span data-cfg="brand-subtitle-dot" class="reveal-mask-inner text-brand-gradient" style="transition-delay: 80ms;">STUDIO.</span></span>
           </h1>
 
-          <p data-cfg="hero-description" class="text-sm sm:text-base text-graphite leading-relaxed max-w-md">
-            Piezas seleccionadas de calzado, indumentaria y accesorios con disponibilidad inmediata y atención directa por WhatsApp.
+          <p data-cfg="hero-description" class="text-sm sm:text-base text-graphite leading-relaxed max-w-lg">
+            Curaduría especializada en sneakers verificados, prendas de alto gramaje y accesorios esenciales con pedido directo a WhatsApp.
           </p>
 
-          <!-- Píldoras de Categorías Rápidas -->
-          <div class="flex flex-wrap gap-2 text-xs font-medium">
-            <a href="#catalogo" data-hero-cat="Calzado" class="px-3 py-1.5 rounded-full bg-white border border-tech hover:border-signal hover:text-signal text-carbon transition-colors">
-              Calzado (38–44)
-            </a>
-            <a href="#catalogo" data-hero-cat="Ropa" class="px-3 py-1.5 rounded-full bg-white border border-tech hover:border-signal hover:text-signal text-carbon transition-colors">
-              Ropa (S, M, L, XL)
-            </a>
-            <a href="#catalogo" data-hero-cat="Accesorios" class="px-3 py-1.5 rounded-full bg-white border border-tech hover:border-signal hover:text-signal text-carbon transition-colors">
-              Accesorios
-            </a>
+          <!-- Accesos Rápidos de Nicho -->
+          <div class="flex flex-wrap gap-2 text-xs font-semibold">
+            <button type="button" data-hero-cat="Calzado" class="px-3.5 py-1.5 rounded-full bg-studio border border-tech hover:border-signal hover:text-signal text-carbon transition-all">
+              👟 Calzado (38–44)
+            </button>
+            <button type="button" data-hero-cat="Ropa" class="px-3.5 py-1.5 rounded-full bg-studio border border-tech hover:border-secondary hover:text-secondary text-carbon transition-all">
+              🧥 Ropa &amp; Streetwear (XS–XXL)
+            </button>
+            <button type="button" data-hero-cat="Accesorios" class="px-3.5 py-1.5 rounded-full bg-studio border border-tech hover:border-signal hover:text-signal text-carbon transition-all">
+              🧢 Accesorios
+            </button>
           </div>
 
           <!-- Doble CTA -->
-          <div class="flex flex-wrap items-center gap-3 pt-1">
+          <div class="flex flex-wrap items-center gap-3.5 pt-2">
             <a
               href="#catalogo"
               data-magnetic
-              class="btn-sweep btn-sweep--signal rounded-full h-12 px-7 text-xs font-semibold tracking-wide"
+              class="btn-sweep btn-sweep--signal h-12 sm:h-13 px-7 text-xs sm:text-sm font-bold tracking-wide"
             >
-              <span>Ver Catálogo Completo</span>
+              <span>Explorar Catálogo</span>
               <span class="btn-arrow">→</span>
             </a>
             <a
-              href="#visor-especializado"
-              data-feature="enableSpecializedViewer"
+              href="#completa-outfit"
               data-magnetic
-              class="btn-sweep btn-sweep--outline rounded-full h-12 px-6 text-xs font-semibold tracking-wide"
+              class="btn-sweep btn-sweep--outline h-12 sm:h-13 px-6 text-xs sm:text-sm font-bold tracking-wide"
             >
-              <span>Visor Interactivo</span>
-              <span class="btn-arrow text-signal">↗</span>
+              <span>Completa el Outfit</span>
+              <span class="btn-arrow text-secondary">+</span>
             </a>
           </div>
 
-          <!-- Indicadores Clave -->
-          <div class="grid grid-cols-3 gap-2.5 pt-5 border-t border-tech">
-            <div class="bg-white rounded-xl border border-tech p-3 shadow-xs">
-              <span data-cfg="catalog-total-count" class="block font-display text-2xl font-extrabold text-signal leading-none">29</span>
-              <span class="block text-[10px] font-semibold uppercase tracking-wider text-graphite mt-1">PRODUCTOS</span>
+          <!-- Métricas Clave -->
+          <div class="grid grid-cols-3 gap-3 pt-5 border-t border-tech max-w-lg">
+            <div class="bg-studio radius-inner border border-tech p-3">
+              <span data-cfg="catalog-total-count" class="block font-display text-2xl font-extrabold text-signal leading-none">30</span>
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-graphite mt-1">PIEZAS ACTIVAS</span>
             </div>
-            <div class="bg-white rounded-xl border border-tech p-3 shadow-xs">
-              <span class="block font-display text-2xl font-extrabold text-carbon leading-none">3</span>
-              <span class="block text-[10px] font-semibold uppercase tracking-wider text-graphite mt-1">CATEGORÍAS</span>
+            <div class="bg-studio radius-inner border border-tech p-3">
+              <span class="block font-display text-2xl font-extrabold text-secondary leading-none">FIT</span>
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-graphite mt-1">38–44 &amp; XS–XXL</span>
             </div>
-            <a id="hero-vault-shortcut" href="#boveda" data-feature="enableVaultSection" class="group bg-white rounded-xl border border-tech hover:border-signal p-2 flex items-center gap-2.5 transition-colors shadow-xs">
-              <img id="hero-vault-thumb" src="Fotos/hero-streetwear.jpg" alt="Lookbook de tienda" class="w-10 h-10 rounded-lg object-cover border border-tech shrink-0" />
-              <div class="leading-tight min-w-0">
-                <span class="block text-[9px] text-signal font-bold uppercase">LOOKBOOK</span>
-                <span class="block text-[10px] text-carbon font-semibold truncate group-hover:text-signal">VER MÁS →</span>
-              </div>
-            </a>
+            <div class="bg-studio radius-inner border border-tech p-3">
+              <span class="block font-display text-2xl font-extrabold text-carbon leading-none">24H</span>
+              <span class="block text-[10px] font-mono uppercase tracking-wider text-graphite mt-1">WHATSAPP DIRECT</span>
+            </div>
           </div>
         </div>
 
-        <!-- Columna Derecha (7 cols): Showcase Visual Limpio -->
-        <div class="lg:col-span-7 hero-3d-viewport">
+        <!-- Columna Derecha: Showcase Multimedia (Video o Imagen) -->
+        <div class="lg:col-span-6 hero-3d-viewport">
           <div id="hero-3d-rig" class="hero-video-module">
             <span class="reg-mark reg-mark--tl">+</span>
             <span class="reg-mark reg-mark--tr">+</span>
             <span class="reg-mark reg-mark--bl">+</span>
             <span class="reg-mark reg-mark--br">+</span>
 
-            <div class="flex items-center justify-between gap-2 pb-3 px-1 text-[11px] font-semibold text-carbon">
+            <div class="flex items-center justify-between gap-2 pb-3 px-1 text-[11px] font-mono uppercase tracking-wider text-carbon">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-signal animate-pulse"></span>
-                <span data-cfg="fullname-archive">VÉRTICE STUDIO • SHOWCASE</span>
+                <span data-cfg="fullname-archive" class="font-bold">VÉRTICE STUDIO • SHOWCASE</span>
               </div>
-              <span data-cfg="series-label" class="text-xs font-mono text-graphite">COLECCIÓN 01</span>
+              <span data-cfg="series-label" class="text-graphite">SERIES 01</span>
             </div>
 
-            <div class="hero-video-viewport aspect-[16/9]">
+            <div class="hero-video-viewport aspect-[16/10]">
               <video
                 id="hero-video-el"
                 src="Fotos/video-hero-vomero.mp4"
@@ -364,735 +364,738 @@
                 playsinline
                 class="hero-video-element"
               ></video>
+              <img
+                id="hero-image-el"
+                src="Fotos/hero-streetwear.jpg"
+                alt="Portada de colección"
+                class="hidden hero-video-element"
+              />
 
-              <!-- Overlay Técnico (controlable con enableBlueprintOverlay) -->
-              <div data-blueprint-layer class="absolute inset-0 pointer-events-none transition-opacity duration-300">
-                <div class="absolute top-2.5 right-2.5 sm:top-3.5 sm:right-3.5 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center">
+              <!-- Sello Circular Giratorio SVG Configurable -->
+              <div id="hero-rotating-seal" class="absolute top-3 right-3 w-20 h-20 sm:w-24 sm:h-24 flex items-center justify-center pointer-events-none">
+                <div class="w-full h-full rounded-full bg-studio/85 backdrop-blur-md border border-tech p-1 flex items-center justify-center shadow-md">
                   <svg class="w-full h-full spin-slow" viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" />
                     <defs>
-                      <path id="hero-seal-path" d="M 60, 60 m -45, 0 a 45,45 0 1,1 90,0 a 45,45 0 1,1 -90,0" />
+                      <path id="hero-seal-path" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
                     </defs>
-                    <text fill="var(--text-main)" font-family="JetBrains Mono, monospace" font-size="7.5" font-weight="700" letter-spacing="1.7">
-                      <textPath href="#hero-seal-path" data-cfg="badge-text">CATÁLOGO VERIFICADO • CALZADO • ROPA • ACCESORIOS •</textPath>
+                    <text fill="var(--text-main)" font-family="JetBrains Mono, monospace" font-size="7.8" font-weight="700" letter-spacing="1.75">
+                      <textPath href="#hero-seal-path" data-cfg="seal-text">VÉRTICE STUDIO • 100% VERIFIED • CALZADO &amp; STREETWEAR •</textPath>
                     </text>
                   </svg>
-                  <div class="absolute inset-0 flex flex-col items-center justify-center text-center font-mono leading-none">
-                    <span class="text-[8px] sm:text-[9px] font-bold text-carbon">100%</span>
-                    <span class="text-[6.5px] sm:text-[7.5px] font-bold text-signal">ORIGINAL</span>
+                  <span class="absolute font-mono text-[9px] font-extrabold text-signal">100%</span>
+                </div>
+              </div>
+
+              <!-- Badges Inferiores sobre Showcase -->
+              <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none">
+                <span data-cfg="location-full" class="px-3 py-1 rounded-full bg-studio/90 backdrop-blur-md border border-tech text-[10px] font-semibold text-carbon">
+                  Caracas, Distrito Capital, Venezuela
+                </span>
+                <span class="drop-tab-badge shadow-md">
+                  CALZADO • ROPA • ACCESORIOS
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CINTA MARQUEE INFINITA EDITABLE -->
+    <section id="widget-marquee" aria-label="Cinta destacada" class="bg-obsidian text-white py-3.5 marquee-wrap border-b border-neutral-800">
+      <div id="marquee-track" class="marquee-track font-display text-xs sm:text-sm font-bold tracking-[0.22em] uppercase">
+        <!-- Rellenado dinámicamente por app.js -->
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         CONTENEDOR DINÁMICO DE SECCIONES REORDENABLES DESDE EL ADMIN (TAB 2)
+         ====================================================================== -->
+    <div id="reorderable-sections">
+
+      <!-- ====================================================================
+           SECCIÓN A: BENTO GRID DE CATEGORÍAS INTERACTIVO
+           ==================================================================== -->
+      <section id="bento-categorias" data-section-id="bento" class="py-14 sm:py-20 bg-concrete border-b border-tech">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-8 reveal-up">
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-widest text-signal block mb-1">
+                // EXPLORA POR UNIVERSO
+              </span>
+              <h2 class="font-display font-extrabold text-3xl sm:text-4xl tracking-tight text-carbon">
+                Categorías Destacadas
+              </h2>
+            </div>
+            <p class="text-xs sm:text-sm text-graphite max-w-md">
+              Toca cualquier bloque para filtrar automáticamente el catálogo por tipo de prenda, calzado o lanzamiento.
+            </p>
+          </div>
+
+          <!-- Bento Grid Asimétrico -->
+          <div class="grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 auto-rows-[230px] sm:auto-rows-[250px]">
+            <!-- Bloque 1: Calzado (Grande 7 cols) -->
+            <button
+              type="button"
+              data-bento-filter="Calzado"
+              class="bento-card md:col-span-7 md:row-span-2 text-left group cursor-pointer reveal-up"
+            >
+              <img
+                id="bento-img-calzado"
+                src="Fotos/shoe-20.jpg"
+                alt="Calzado y Sneakers"
+                class="w-full h-full object-cover"
+              />
+              <div class="bento-overlay absolute inset-0 p-6 sm:p-8 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 font-mono text-[11px] font-bold text-white uppercase">
+                    Tallas 38 – 44 EUR
+                  </span>
+                  <span id="bento-count-calzado" class="w-9 h-9 rounded-full bg-signal text-white font-mono text-xs font-bold flex items-center justify-center">
+                    25
+                  </span>
+                </div>
+                <div>
+                  <span class="font-mono text-xs uppercase tracking-widest text-amber-300 font-bold block mb-1">
+                    Siluetas Verificadas
+                  </span>
+                  <h3 class="font-display font-extrabold text-3xl sm:text-5xl text-white tracking-tight">
+                    Calzado &amp; Sneakers
+                  </h3>
+                  <span class="inline-flex items-center gap-1.5 mt-3 text-xs font-bold text-white group-hover:translate-x-1.5 transition-transform">
+                    <span>Filtrar Calzado</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </span>
+                </div>
+              </div>
+            </button>
+
+            <!-- Bloque 2: Ropa / Streetwear (5 cols) -->
+            <button
+              type="button"
+              data-bento-filter="Ropa"
+              class="bento-card md:col-span-5 text-left group cursor-pointer reveal-up"
+            >
+              <img
+                id="bento-img-ropa"
+                src="Fotos/lookbook-urban.jpg"
+                alt="Ropa y Streetwear"
+                class="w-full h-full object-cover"
+              />
+              <div class="bento-overlay absolute inset-0 p-6 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="px-3 py-1 rounded-full bg-secondary/90 text-white font-mono text-[10px] font-bold uppercase">
+                    XS • S • M • L • XL • XXL
+                  </span>
+                  <span id="bento-count-ropa" class="px-2.5 py-0.5 rounded-full bg-white/20 backdrop-blur-md text-white font-mono text-xs font-bold">
+                    3
+                  </span>
+                </div>
+                <div>
+                  <span class="text-[11px] font-mono uppercase tracking-wider text-white/80">Oversize • Boxy Fit • Cargo</span>
+                  <h3 class="font-display font-extrabold text-2xl sm:text-3xl text-white tracking-tight">
+                    Ropa / Streetwear
+                  </h3>
+                </div>
+              </div>
+            </button>
+
+            <!-- Bloque 3: Accesorios (2.5 -> 3 cols) -->
+            <button
+              type="button"
+              data-bento-filter="Accesorios"
+              class="bento-card md:col-span-3 text-left group cursor-pointer reveal-up"
+            >
+              <img
+                id="bento-img-accesorios"
+                src="Fotos/packaging-delivery.jpg"
+                alt="Accesorios"
+                class="w-full h-full object-cover"
+              />
+              <div class="bento-overlay absolute inset-0 p-5 flex flex-col justify-between">
+                <div class="flex items-center justify-between">
+                  <span class="px-2.5 py-0.5 rounded-full bg-white/15 backdrop-blur-md text-white font-mono text-[10px] font-bold">
+                    Talla Única
+                  </span>
+                  <span id="bento-count-accesorios" class="font-mono text-xs font-bold text-white">2</span>
+                </div>
+                <div>
+                  <h3 class="font-display font-extrabold text-xl text-white">Accesorios</h3>
+                  <span class="text-[11px] text-white/80">Gorras &amp; Bags →</span>
+                </div>
+              </div>
+            </button>
+
+            <!-- Bloque 4: Nuevos Drops (2 cols) -->
+            <button
+              type="button"
+              data-bento-filter="Drops"
+              class="bento-card md:col-span-2 text-left group cursor-pointer reveal-up"
+            >
+              <img
+                id="bento-img-drops"
+                src="Fotos/drop-banner-jordan.jpg"
+                alt="Nuevos Drops"
+                class="w-full h-full object-cover"
+              />
+              <div class="bento-overlay absolute inset-0 p-5 flex flex-col justify-between">
+                <span class="w-fit px-2.5 py-0.5 rounded-full bg-brand-gradient text-white font-mono text-[10px] font-bold uppercase">
+                  HOT
+                </span>
+                <div>
+                  <h3 class="font-display font-extrabold text-xl text-white leading-tight">Nuevos Drops</h3>
+                  <span class="text-[11px] text-white/80">Edición limitada →</span>
+                </div>
+              </div>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECCIÓN B: CATÁLOGO INTELIGENTE MULTI-CATEGORÍA
+           ==================================================================== -->
+      <section id="catalogo" data-section-id="catalog" class="py-16 sm:py-22 bg-gallery bg-tech-grid border-b border-tech">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-tech reveal-up">
+            <div>
+              <span data-cfg="catalog-series-vault" class="font-mono text-xs font-bold uppercase tracking-widest text-signal block mb-1">
+                // CATÁLOGO COMPLETO
+              </span>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-carbon">
+                Colección Activa
+              </h2>
+            </div>
+            <div class="px-4 py-2 rounded-full bg-studio border border-tech shadow-2xs text-xs font-semibold text-carbon">
+              Mostrando <strong id="catalog-count" class="text-signal">30</strong> de <span data-cfg="catalog-total-count">30</span> piezas
+            </div>
+          </div>
+
+          <!-- Filtros Combinados -->
+          <div class="py-5 border-b border-tech space-y-4 reveal-up">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
+              <div class="lg:col-span-4 relative">
+                <i data-lucide="search" class="w-4 h-4 text-graphite absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                <input
+                  id="catalog-search-input"
+                  type="search"
+                  placeholder="Buscar zapato, hoodie, cargo, color, fit o SKU..."
+                  aria-label="Buscar en el catálogo"
+                  class="w-full h-10 pl-10 pr-9 rounded-full bg-studio border border-tech focus:border-signal text-xs text-carbon placeholder:text-graphite/75 focus:outline-none transition-colors"
+                />
+                <button
+                  id="clear-search-btn"
+                  type="button"
+                  aria-label="Limpiar búsqueda"
+                  class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-graphite hover:text-carbon"
+                >
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+
+              <div class="lg:col-span-8 flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="category-filters"></div>
+            </div>
+
+            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
+              <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0" id="brand-filters"></div>
+
+              <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5">
+                <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 max-w-full" id="size-filters"></div>
+                <button
+                  id="reset-filters-btn"
+                  type="button"
+                  class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-signal text-signal hover:bg-signal hover:text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                  <span>Reset</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Grid Dinámico (3 o 4 Columnas en Desktop según Admin) -->
+          <div
+            id="catalog-grid"
+            class="catalog-card-perspective mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6"
+          ></div>
+
+          <!-- Estado Vacío -->
+          <div id="catalog-empty-state" class="hidden py-16 text-center radius-card border border-dashed border-tech bg-studio mt-9 px-4">
+            <p class="font-mono text-xs uppercase tracking-widest text-signal mb-2">// 0 COINCIDENCIAS</p>
+            <h3 class="font-display font-bold text-2xl text-carbon mb-4">No encontramos piezas con esos filtros</h3>
+            <button
+              id="empty-reset-btn"
+              type="button"
+              class="btn-sweep btn-sweep--signal h-11 px-6 text-xs font-semibold"
+            >
+              <span>Ver toda la colección</span>
+              <span class="btn-arrow">→</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECCIÓN C: "COMPLETA EL OUTFIT" INTERACTIVO (SHOP THE LOOK)
+           ==================================================================== -->
+      <section id="completa-outfit" data-section-id="outfit" class="py-16 sm:py-24 bg-concrete border-b border-tech">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-9 reveal-up">
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-widest text-secondary block mb-1">
+                // SHOP THE LOOK INTERACTIVO
+              </span>
+              <h2 id="outfit-section-title" class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-carbon">
+                Completa el Outfit
+              </h2>
+            </div>
+            <p id="outfit-section-subtitle" class="text-xs sm:text-sm text-graphite max-w-md">
+              Toca los pines pulsantes (+) sobre el look editorial para inspeccionar cada prenda y agregarla directo a tu bolsa.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-stretch">
+            <!-- Imagen Editorial con Pines Pulsantes (+) -->
+            <div class="lg:col-span-7 reveal-up">
+              <div id="outfit-stage" class="outfit-stage aspect-[4/5] sm:aspect-[16/11] lg:aspect-auto lg:h-full min-h-[420px]">
+                <img
+                  id="outfit-main-img"
+                  src="Fotos/hero-streetwear.jpg"
+                  alt="Completa el Outfit Editorial"
+                  class="w-full h-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-black/15 pointer-events-none"></div>
+
+                <!-- Capa de Pines (+) -->
+                <div id="outfit-pins-layer" class="absolute inset-0"></div>
+
+                <!-- Mini-Tarjeta Flotante Desplegable sobre el Escenario -->
+                <div
+                  id="outfit-floating-popover"
+                  class="outfit-floating-card absolute bottom-4 left-4 right-4 sm:right-auto sm:w-88 z-30 radius-inner bg-studio/95 backdrop-blur-xl border border-tech p-3.5 shadow-2xl"
+                ></div>
+              </div>
+            </div>
+
+            <!-- Panel Derecho: Desglose Completo de Prendas del Outfit -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-4 reveal-up">
+              <div class="radius-card bg-gallery border border-tech p-5 sm:p-6 flex-1 flex flex-col justify-between space-y-5">
+                <div>
+                  <div class="flex items-center justify-between pb-3.5 border-b border-tech">
+                    <span class="text-xs font-bold uppercase tracking-wider text-carbon">Piezas en este Look</span>
+                    <span id="outfit-total-badge" class="px-3 py-1 rounded-full bg-studio border border-tech font-mono text-xs font-bold text-signal">
+                      4 Piezas
+                    </span>
+                  </div>
+
+                  <div id="outfit-sidebar-list" class="mt-4 space-y-3"></div>
+                </div>
+
+                <div class="pt-4 border-t border-tech flex items-center justify-between text-xs text-graphite">
+                  <span>Selecciona un pin para elegir talla rápida</span>
+                  <a href="#catalogo" class="font-bold text-signal hover:underline">Ver más →</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECCIÓN D: VISOR ESPECIALIZADO MULTI-ÁNGULO
+           ==================================================================== -->
+      <section id="visor-especializado" data-section-id="visor" data-feature="enableSpecializedViewer" class="relative bg-gallery border-b border-tech py-16 sm:py-20 overflow-hidden">
+        <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center overflow-hidden pointer-events-none select-none z-0">
+          <div id="visor-parallax-word" class="visor-giant-word">SHOWCASE</div>
+        </div>
+
+        <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-7 reveal-up">
+            <div>
+              <span class="font-mono text-xs font-bold uppercase tracking-widest text-signal block mb-1.5">
+                // INSPECCIÓN TÉCNICA 4 ÁNGULOS
+              </span>
+              <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-carbon">
+                Visor Especializado <span class="text-graphite font-normal">•</span> Zoom Vomero 5
+              </h2>
+            </div>
+
+            <div class="flex items-center gap-2 text-xs font-semibold">
+              <button
+                id="visor-blueprint-toggle"
+                type="button"
+                class="px-3.5 py-1.5 rounded-full bg-signal text-white border border-signal hover:opacity-90 transition-opacity"
+              >
+                HUD: ON
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            <div class="lg:col-span-8 flex flex-col justify-between space-y-3 reveal-up">
+              <div
+                id="visor-drag-stage"
+                data-cursor="visor"
+                class="visor-stage-frame aspect-[16/10] sm:aspect-[16/9] relative cursor-grab active:cursor-grabbing"
+              >
+                <span class="reg-mark reg-mark--tl">+</span>
+                <span class="reg-mark reg-mark--tr">+</span>
+                <span class="reg-mark reg-mark--bl">+</span>
+                <span class="reg-mark reg-mark--br">+</span>
+
+                <div id="visor-bp-overlay-top" class="absolute top-3.5 left-4 right-4 z-20 flex items-start justify-between pointer-events-none transition-opacity duration-300">
+                  <div class="font-mono text-[10px] leading-tight text-carbon bg-studio/85 backdrop-blur-xs px-2.5 py-1.5 rounded-lg border border-tech">
+                    <div data-cfg="brand-visor-header" class="font-bold">VÉRTICE // VISOR ESPECIALIZADO</div>
+                    <div class="text-graphite">NIKE ZOOM VOMERO 5 — HF1553-001</div>
+                  </div>
+
+                  <div id="visor-rotating-seal" class="hidden sm:flex relative w-20 h-20 items-center justify-center ml-auto">
+                    <svg class="w-full h-full spin-slow" viewBox="0 0 120 120">
+                      <defs>
+                        <path id="visor-stamp-circle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
+                      </defs>
+                      <text fill="var(--text-main)" font-family="JetBrains Mono, monospace" font-size="7.6" font-weight="700" letter-spacing="1.7">
+                        <textPath href="#visor-stamp-circle" data-cfg="seal-text">VÉRTICE STUDIO • 100% VERIFIED • CALZADO &amp; STREETWEAR •</textPath>
+                      </text>
+                    </svg>
+                    <span class="absolute font-mono text-[8px] font-bold text-signal">360°</span>
+                  </div>
+                </div>
+
+                <div id="visor-3d-rig" class="visor-3d-rig">
+                  <div id="visor-floor-shadow" class="visor-floor-shadow"></div>
+                  <img id="visor-img-0" src="Fotos/visor-01-side.jpg" alt="01 Perfil" class="visor-frame-img is-active" style="--frame-scale: 1;" data-frame-index="0" />
+                  <img id="visor-img-1" src="Fotos/visor-02-front.jpg" alt="02 Frontal" class="visor-frame-img" style="--frame-scale: 1.14;" data-frame-index="1" />
+                  <img id="visor-img-2" src="Fotos/visor-03-rear.jpg" alt="03 Talón" class="visor-frame-img" style="--frame-scale: 1.12;" data-frame-index="2" />
+                  <img id="visor-img-3" src="Fotos/visor-04-top.jpg" alt="04 Cenital" class="visor-frame-img" style="--frame-scale: 1.03;" data-frame-index="3" />
+                </div>
+
+                <svg id="visor-connector-svg" class="absolute inset-0 w-full h-full z-24 pointer-events-none" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+                <div id="visor-hotspots-layer" class="absolute inset-0 z-25"></div>
+
+                <div id="visor-bp-overlay-bottom" class="absolute bottom-3 left-4 right-4 z-20 flex items-center justify-between gap-2 pointer-events-none">
+                  <span id="visor-angle-name" class="px-3 py-1 rounded-full bg-studio/90 backdrop-blur-sm border border-tech font-mono text-[10px] font-bold text-carbon uppercase">
+                    01 / 04 — PERFIL
+                  </span>
+                  <span class="px-3 py-1 rounded-full bg-studio/90 backdrop-blur-sm border border-tech text-[10px] font-medium text-graphite">
+                    ⇄ Desliza para rotar
+                  </span>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-studio border border-tech radius-card p-2.5">
+                <div class="sm:col-span-4 flex items-center justify-between sm:justify-start gap-2">
+                  <button id="visor-prev-btn" type="button" aria-label="Anterior" class="w-9 h-9 rounded-full border border-tech bg-gallery hover:border-signal hover:bg-signal hover:text-white flex items-center justify-center transition-colors">
+                    <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                  </button>
+                  <div class="px-3.5 py-1.5 rounded-full bg-gallery border border-tech font-mono text-xs font-semibold text-carbon min-w-[92px] text-center">
+                    <span id="visor-counter-text">01 / 04</span>
+                  </div>
+                  <button id="visor-next-btn" type="button" aria-label="Siguiente" class="w-9 h-9 rounded-full border border-tech bg-gallery hover:border-signal hover:bg-signal hover:text-white flex items-center justify-center transition-colors">
+                    <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                  </button>
+                </div>
+
+                <div class="sm:col-span-8 grid grid-cols-4 gap-2" id="visor-thumbs-grid">
+                  <button type="button" data-visor-thumb="0" class="visor-thumb relative aspect-[16/9] radius-inner border border-signal bg-gallery overflow-hidden">
+                    <img id="visor-thumb-img-0" src="Fotos/visor-01-side.jpg" alt="Perfil" class="w-full h-full object-cover" />
+                  </button>
+                  <button type="button" data-visor-thumb="1" class="visor-thumb relative aspect-[16/9] radius-inner border border-tech bg-gallery overflow-hidden opacity-70 hover:opacity-100 transition">
+                    <img id="visor-thumb-img-1" src="Fotos/visor-02-front.jpg" alt="Frontal" class="w-full h-full object-cover" />
+                  </button>
+                  <button type="button" data-visor-thumb="2" class="visor-thumb relative aspect-[16/9] radius-inner border border-tech bg-gallery overflow-hidden opacity-70 hover:opacity-100 transition">
+                    <img id="visor-thumb-img-2" src="Fotos/visor-03-rear.jpg" alt="Talón" class="w-full h-full object-cover" />
+                  </button>
+                  <button type="button" data-visor-thumb="3" class="visor-thumb relative aspect-[16/9] radius-inner border border-tech bg-gallery overflow-hidden opacity-70 hover:opacity-100 transition">
+                    <img id="visor-thumb-img-3" src="Fotos/visor-04-top.jpg" alt="Cenital" class="w-full h-full object-cover" />
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 flex flex-col justify-between gap-4 reveal-up">
+              <div class="bg-studio border border-tech radius-card p-5 flex items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                  <span class="text-[10px] font-bold uppercase tracking-wider text-graphite block">Ángulo Activo</span>
+                  <div id="visor-station-code" class="font-display font-extrabold text-3xl text-carbon tabular-nums">01 / 04</div>
+                  <div id="visor-station-label" class="inline-flex px-2.5 py-0.5 rounded-full bg-gallery border border-tech font-mono text-[10px] text-signal font-bold uppercase">
+                    01 / 04 — PERFIL
+                  </div>
+                </div>
+                <div class="relative w-24 h-24 shrink-0">
+                  <svg class="w-full h-full" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-tech)" stroke-width="1.2" />
+                    <circle id="visor-dial-arc" cx="60" cy="60" r="50" fill="none" stroke="var(--accent-primary)" stroke-width="3" stroke-dasharray="314.16" stroke-dashoffset="235.6" transform="rotate(-90 60 60)" />
+                    <g id="visor-dial-needle" transform="rotate(0 60 60)">
+                      <line x1="60" y1="60" x2="60" y2="12" stroke="var(--accent-secondary)" stroke-width="2" />
+                      <circle cx="60" cy="12" r="3.5" fill="var(--accent-primary)" />
+                      <circle cx="60" cy="60" r="4" fill="var(--text-main)" />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+
+              <div class="bg-studio border border-tech radius-card p-5 flex-1 flex flex-col justify-between space-y-4">
+                <div class="flex items-baseline justify-between border-b border-tech pb-3.5">
+                  <div>
+                    <span class="text-[11px] font-semibold text-graphite block">Calzado Flagship</span>
+                    <h3 class="font-display font-bold text-xl text-carbon">Nike Zoom Vomero 5</h3>
+                  </div>
+                  <div class="text-right">
+                    <span id="visor-price-val" class="font-display font-extrabold text-2xl text-signal">$185</span>
+                    <span data-cfg="currency-code" class="font-mono text-[10px] text-graphite ml-0.5">USD</span>
+                  </div>
+                </div>
+
+                <div id="visor-size-box" class="space-y-2 p-2 -m-2 radius-inner border border-transparent transition-colors">
+                  <div class="flex items-center justify-between text-xs">
+                    <span class="text-carbon font-semibold">Talla EUR</span>
+                    <span id="visor-size-equiv" class="text-graphite font-mono text-[11px]">US 6–11</span>
+                  </div>
+                  <div id="visor-sizes-grid" class="grid grid-cols-7 gap-1.5"></div>
+                  <p id="visor-size-alert" class="hidden text-xs font-medium text-signal">↑ Elige una talla para continuar.</p>
+                </div>
+
+                <div class="space-y-2 pt-1">
+                  <button id="visor-add-cart-btn" type="button" data-magnetic class="w-full btn-sweep btn-sweep--signal h-11 text-xs font-bold">
+                    <span>Añadir a la Bolsa</span>
+                    <span class="btn-arrow">→</span>
+                  </button>
+                  <button id="visor-open-blueprint-btn" type="button" class="w-full h-10 radius-btn border border-tech hover:border-secondary bg-gallery text-xs font-semibold text-carbon transition-colors">
+                    Ver Ficha Completa [#020]
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ====================================================================
+           SECCIÓN E: DROP DE LA SEMANA (VIDEO O IMAGEN EDITABLE)
+           ==================================================================== -->
+      <section id="drop-semanal" data-section-id="drop" data-feature="enableWeeklyDrop" class="relative bg-obsidian bg-obsidian-grid text-white py-20 sm:py-24 border-b border-neutral-800 overflow-hidden">
+        <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8">
+          <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-9 border-b border-white/10 text-xs font-medium text-neutral-400 reveal-up">
+            <div class="flex items-center gap-2.5">
+              <span class="px-3 py-1 rounded-full bg-brand-gradient text-white text-[11px] font-bold">DROP DE LA SEMANA</span>
+              <span class="font-mono text-[11px]">LANZAMIENTO LIMITADO</span>
+            </div>
+            <div data-cfg="drop-vault-city" class="font-mono text-[11px]">UNIDADES LIMITADAS • ENVÍO INMEDIATO</div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
+            <div class="lg:col-span-7 reveal-up">
+              <div class="relative p-3 sm:p-4 radius-card bg-neutral-950 border border-white/15">
+                <div class="relative aspect-[16/9] radius-inner bg-black overflow-hidden border border-white/10">
+                  <video
+                    id="drop-video-el"
+                    src="Fotos/video-drop-jordan.mp4"
+                    poster="Fotos/drop-banner-jordan.jpg"
+                    autoplay
+                    muted
+                    loop
+                    playsinline
+                    class="w-full h-full object-cover"
+                  ></video>
+                  <img
+                    id="drop-image-el"
+                    src="Fotos/drop-banner-jordan.jpg"
+                    alt="Drop de la semana"
+                    class="hidden w-full h-full object-cover"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
+                  <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
+                    <span class="text-[11px] font-mono rounded-full bg-obsidian/85 border border-white/15 px-3 py-1 text-neutral-200">
+                      1985 SPEC • VARSITY RED
+                    </span>
+                    <span class="drop-tab-badge">DROP #008</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6 reveal-up">
+              <div>
+                <span class="font-mono text-xs font-bold uppercase tracking-widest text-accent-dark block mb-2">
+                  Edición Coleccionista
+                </span>
+                <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-tight">
+                  Air Jordan 1 High OG
+                  <span class="block text-accent-dark mt-1">Chicago Lost &amp; Found</span>
+                </h2>
+              </div>
+
+              <div class="radius-card bg-white/[0.04] border border-white/15 p-4">
+                <div class="flex items-center justify-between text-[11px] font-semibold text-neutral-400 mb-3">
+                  <span>CIERRE DEL DROP</span>
+                  <span class="text-accent-dark">● ACTIVO</span>
+                </div>
+                <div class="grid grid-cols-4 gap-2 text-center">
+                  <div class="radius-inner bg-obsidian border border-white/10 py-2.5">
+                    <span id="cd-days" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">02</span>
+                    <span class="text-[10px] text-neutral-400">Días</span>
+                  </div>
+                  <div class="radius-inner bg-obsidian border border-white/10 py-2.5">
+                    <span id="cd-hours" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">14</span>
+                    <span class="text-[10px] text-neutral-400">Horas</span>
+                  </div>
+                  <div class="radius-inner bg-obsidian border border-white/10 py-2.5">
+                    <span id="cd-mins" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">38</span>
+                    <span class="text-[10px] text-neutral-400">Min</span>
+                  </div>
+                  <div class="radius-inner bg-obsidian border border-white/25 py-2.5">
+                    <span id="cd-secs" class="block font-display text-2xl sm:text-3xl font-bold text-accent-dark tabular-nums">45</span>
+                    <span class="text-[10px] text-accent-dark">Seg</span>
                   </div>
                 </div>
               </div>
 
-              <!-- Etiqueta Inferior -->
-              <div class="absolute bottom-3 left-3 right-3 flex flex-wrap items-end justify-between gap-2 pointer-events-none">
-                <div data-cfg="location-full" class="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-tech text-[10px] font-medium text-carbon shadow-xs">
-                  Caracas, Distrito Capital, Venezuela
+              <div id="drop-size-container" class="space-y-3 p-2.5 -m-2.5 radius-inner border border-transparent transition-colors">
+                <div class="flex items-baseline justify-between">
+                  <div>
+                    <span class="text-xs font-semibold text-neutral-300">Talla EUR:</span>
+                    <span id="drop-size-equiv" class="font-mono text-xs text-accent-dark ml-2">Selecciona</span>
+                  </div>
+                  <div class="text-right">
+                    <span id="drop-price-val" class="font-display font-extrabold text-3xl text-accent-dark">$245</span>
+                    <span data-cfg="currency-code" class="font-mono text-xs text-neutral-400 ml-1">USD</span>
+                  </div>
                 </div>
-                <span class="drop-tab-badge shadow-sm">
-                  COMPRA DIRECTA WHATSAPP
-                </span>
-              </div>
-            </div>
-
-            <div class="pt-3 px-1 flex items-center justify-between text-[11px] text-graphite">
-              <span class="font-medium">Calzado • Ropa • Accesorios</span>
-              <span id="hero-angle-chip" class="text-carbon font-semibold">
-                Stock actualizado en tiempo real
-              </span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Indicador Inferior -->
-      <div class="max-w-[1440px] w-full mx-auto px-4 sm:px-8 flex items-center justify-between text-xs font-medium text-graphite">
-        <span data-cfg="schedule">Lun–Sáb • 9:00 AM – 7:00 PM</span>
-        <a id="hero-bottom-scroll-link" href="#catalogo" class="flex items-center gap-1.5 text-carbon hover:text-signal font-semibold transition-colors">
-          <span id="hero-bottom-scroll-label">Explorar Catálogo</span>
-          <i data-lucide="arrow-down" class="w-3.5 h-3.5 text-signal"></i>
-        </a>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         3. CINTA DE CATEGORÍAS Y MARCAS
-         ====================================================================== -->
-    <section aria-label="Categorías y marcas disponibles" class="bg-obsidian text-white py-3.5 marquee-wrap">
-      <div class="marquee-track font-display text-xs font-semibold tracking-[0.22em] uppercase">
-        <div class="flex items-center shrink-0">
-          <span class="mx-6">CALZADO (38–44)</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ROPA (S, M, L, XL)</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ACCESORIOS</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">PEDIDOS DIRECTOS A WHATSAPP</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">NIKE</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ADIDAS</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">NEW BALANCE</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ESSENTIALS STUDIO</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ASICS</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">PUMA</span><span class="text-accent-dark">•</span>
-        </div>
-        <div class="flex items-center shrink-0" aria-hidden="true">
-          <span class="mx-6">CALZADO (38–44)</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ROPA (S, M, L, XL)</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ACCESORIOS</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">PEDIDOS DIRECTOS A WHATSAPP</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">NIKE</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ADIDAS</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">NEW BALANCE</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ESSENTIALS STUDIO</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">ASICS</span><span class="text-accent-dark">•</span>
-          <span class="mx-6">PUMA</span><span class="text-accent-dark">•</span>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         4. CATÁLOGO MULTI-CATEGORÍA (CALZADO, ROPA Y ACCESORIOS)
-         ====================================================================== -->
-    <section id="catalogo" class="py-16 sm:py-22 bg-gallery border-b border-tech">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
-        <div class="flex flex-wrap items-end justify-between gap-4 pb-6 border-b border-tech reveal-up">
-          <div>
-            <span data-cfg="catalog-series-vault" class="text-xs font-bold uppercase tracking-widest text-signal block mb-1">
-              Catálogo Multi-Categoría
-            </span>
-            <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-carbon">
-              Catálogo
-            </h2>
-          </div>
-          <div class="px-4 py-2 rounded-full bg-white border border-tech shadow-xs text-xs font-semibold text-carbon">
-            Mostrando <strong id="catalog-count" class="text-signal">29</strong> de <span data-cfg="catalog-total-count">29</span> productos
-          </div>
-        </div>
-
-        <!-- Panel de Filtros Combinados (Categoría, Marca, Talla y Buscador) -->
-        <div class="py-5 border-b border-tech space-y-4 reveal-up">
-          <div class="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-center">
-            <div class="lg:col-span-4 relative">
-              <i data-lucide="search" class="w-4 h-4 text-graphite absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
-              <input
-                id="catalog-search-input"
-                type="search"
-                placeholder="Buscar calzado, ropa, accesorio, marca o SKU..."
-                aria-label="Buscar en el catálogo"
-                class="w-full h-10 pl-10 pr-9 rounded-full bg-white border border-tech focus:border-signal text-xs text-carbon placeholder:text-graphite/75 focus:outline-none shadow-xs transition-colors"
-              />
-              <button
-                id="clear-search-btn"
-                type="button"
-                aria-label="Limpiar búsqueda"
-                class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-graphite hover:text-carbon"
-              >
-                <i data-lucide="x" class="w-4 h-4"></i>
-              </button>
-            </div>
-
-            <!-- Filtro Principal por Categoría de Moda (Calzado, Ropa, Accesorios) -->
-            <div class="lg:col-span-8 flex items-center gap-1.5 overflow-x-auto pb-1 lg:pb-0" id="category-filters"></div>
-          </div>
-
-          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3.5">
-            <!-- Filtro por Marca -->
-            <div class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0" id="brand-filters"></div>
-
-            <!-- Filtro por Talla (38-44, S-XL, Talla Única) + Reset -->
-            <div class="flex flex-wrap items-center justify-between xl:justify-end gap-2.5">
-              <div class="flex items-center gap-1 overflow-x-auto pb-1 sm:pb-0 max-w-full" id="size-filters"></div>
-              <button
-                id="reset-filters-btn"
-                type="button"
-                class="hidden items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-signal text-signal hover:bg-signal hover:text-white text-xs font-semibold transition-colors"
-              >
-                <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-                <span>Limpiar filtros</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <!-- Grid Limpio de Productos -->
-        <div
-          id="catalog-grid"
-          class="catalog-card-perspective mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6"
-        ></div>
-
-        <!-- Estado Vacío -->
-        <div id="catalog-empty-state" class="hidden py-16 text-center rounded-3xl border border-dashed border-tech bg-white mt-9 px-4">
-          <p class="text-xs font-bold uppercase tracking-widest text-signal mb-2">Sin coincidencias</p>
-          <h3 class="font-display font-bold text-2xl text-carbon mb-4">No encontramos productos con esos filtros</h3>
-          <button
-            id="empty-reset-btn"
-            type="button"
-            class="btn-sweep btn-sweep--signal rounded-full h-11 px-6 text-xs font-semibold"
-          >
-            <span>Restablecer todos los productos</span>
-            <span class="btn-arrow">→</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         5. VISOR ESPECIALIZADO DE PRODUCTO (ACTIVABLE DESDE EL ADMIN)
-         ====================================================================== -->
-    <section id="visor-especializado" data-feature="enableSpecializedViewer" class="relative bg-concrete border-b border-tech py-16 sm:py-20 overflow-hidden">
-      <div class="absolute inset-x-0 top-1/2 -translate-y-1/2 flex justify-center overflow-hidden pointer-events-none select-none z-0">
-        <div id="visor-parallax-word" class="visor-giant-word">SHOWCASE</div>
-      </div>
-
-      <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8">
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-7 reveal-up">
-          <div>
-            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-widest text-signal mb-1.5">
-              <span>Inspección Multi-Ángulo</span>
-            </div>
-            <h2 class="font-display font-extrabold text-2xl sm:text-4xl tracking-tight text-carbon">
-              Visor Especializado <span class="text-graphite font-normal">•</span> Zoom Vomero 5
-            </h2>
-          </div>
-
-          <div class="flex items-center gap-2 text-xs font-semibold">
-            <span class="hidden md:inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-gallery border border-tech text-carbon">
-              <span class="w-1.5 h-1.5 rounded-full bg-signal"></span>
-              4 Ángulos de Estudio
-            </span>
-            <button
-              id="visor-blueprint-toggle"
-              type="button"
-              class="px-3.5 py-1.5 rounded-full bg-signal text-white border border-signal hover:bg-signalHover transition-colors"
-            >
-              HUD: ON
-            </button>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-          <div class="lg:col-span-8 flex flex-col justify-between space-y-3 reveal-up">
-            <div
-              id="visor-drag-stage"
-              data-cursor="visor"
-              class="visor-stage-frame aspect-[16/10] sm:aspect-[16/9] relative cursor-grab active:cursor-grabbing"
-            >
-              <span class="reg-mark reg-mark--tl">+</span>
-              <span class="reg-mark reg-mark--tr">+</span>
-              <span class="reg-mark reg-mark--bl">+</span>
-              <span class="reg-mark reg-mark--br">+</span>
-
-              <div id="visor-bp-overlay-top" class="absolute top-3.5 left-4 right-4 z-20 flex items-start justify-between pointer-events-none transition-opacity duration-300">
-                <div class="font-mono text-[10px] leading-tight text-carbon">
-                  <div data-cfg="brand-visor-header" class="font-bold tracking-wider">VÉRTICE // VISOR ESPECIALIZADO</div>
-                  <div class="text-graphite">NIKE ZOOM VOMERO 5 — HF1553-001</div>
-                </div>
-
-                <div class="hidden sm:flex relative w-20 h-20 items-center justify-center ml-auto">
-                  <svg class="w-full h-full spin-slow" viewBox="0 0 120 120">
-                    <circle cx="60" cy="60" r="54" fill="none" stroke="currentColor" stroke-opacity="0.45" stroke-width="1" />
-                    <defs>
-                      <path id="visor-stamp-circle" d="M 60, 60 m -44, 0 a 44,44 0 1,1 88,0 a 44,44 0 1,1 -88,0" />
-                    </defs>
-                    <text fill="var(--text-main)" font-family="JetBrains Mono, monospace" font-size="7.6" font-weight="700" letter-spacing="1.7">
-                      <textPath href="#visor-stamp-circle" data-cfg="badge-text">CATÁLOGO VERIFICADO • CALZADO • ROPA • ACCESORIOS •</textPath>
-                    </text>
-                  </svg>
-                  <span class="absolute font-mono text-[8px] font-bold text-signal">360°</span>
-                </div>
+                <div id="drop-sizes-list" class="flex flex-wrap items-center gap-2.5"></div>
+                <p id="drop-size-alert" class="hidden text-xs font-medium text-accent-dark">↑ Selecciona tu talla para reservar.</p>
               </div>
 
-              <div id="visor-3d-rig" class="visor-3d-rig">
-                <div id="visor-floor-shadow" class="visor-floor-shadow"></div>
-
-                <img
-                  src="Fotos/visor-01-side.jpg"
-                  alt="Nike Zoom Vomero 5 — 01 / 04 Perfil"
-                  class="visor-frame-img is-active"
-                  style="--frame-scale: 1; filter: brightness(1.01) contrast(1.02);"
-                  data-frame-index="0"
-                />
-                <img
-                  src="Fotos/visor-02-front.jpg"
-                  alt="Nike Zoom Vomero 5 — 02 / 04 Frontal"
-                  class="visor-frame-img"
-                  style="--frame-scale: 1.14; filter: brightness(1.01) contrast(1.02);"
-                  data-frame-index="1"
-                />
-                <img
-                  src="Fotos/visor-03-rear.jpg"
-                  alt="Nike Zoom Vomero 5 — 03 / 04 Talón"
-                  class="visor-frame-img"
-                  style="--frame-scale: 1.12; filter: brightness(1.13) contrast(1.04);"
-                  data-frame-index="2"
-                />
-                <img
-                  src="Fotos/visor-04-top.jpg"
-                  alt="Nike Zoom Vomero 5 — 04 / 04 Cenital"
-                  class="visor-frame-img"
-                  style="--frame-scale: 1.03; filter: brightness(0.99) contrast(1.02);"
-                  data-frame-index="3"
-                />
-              </div>
-
-              <svg
-                id="visor-connector-svg"
-                class="absolute inset-0 w-full h-full z-24 pointer-events-none"
-                viewBox="0 0 100 100"
-                preserveAspectRatio="none"
-              ></svg>
-              <div id="visor-hotspots-layer" class="absolute inset-0 z-25"></div>
-
-              <div id="visor-bp-overlay-bottom" class="absolute bottom-3 left-4 right-4 z-20 flex items-center justify-between gap-2 pointer-events-none transition-opacity duration-300">
-                <span id="visor-angle-name" class="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-tech font-mono text-[10px] font-bold text-carbon uppercase">
-                  01 / 04 — PERFIL
-                </span>
-                <span class="px-3 py-1 rounded-full bg-white/90 backdrop-blur-sm border border-tech text-[10px] font-medium text-graphite">
-                  ⇄ Desliza para rotar
-                </span>
-              </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-center bg-gallery border border-tech rounded-2xl p-2.5">
-              <div class="sm:col-span-4 flex items-center justify-between sm:justify-start gap-2">
-                <button
-                  id="visor-prev-btn"
-                  type="button"
-                  aria-label="Vista anterior"
-                  class="w-9 h-9 rounded-full border border-tech bg-white hover:border-signal hover:bg-signal hover:text-white flex items-center justify-center transition-colors"
-                >
-                  <i data-lucide="chevron-left" class="w-4 h-4"></i>
-                </button>
-                <div class="px-3.5 py-1.5 rounded-full bg-white border border-tech font-mono text-xs font-semibold text-carbon min-w-[92px] text-center">
-                  <span id="visor-counter-text">01 / 04</span>
-                </div>
-                <button
-                  id="visor-next-btn"
-                  type="button"
-                  aria-label="Siguiente vista"
-                  class="w-9 h-9 rounded-full border border-tech bg-white hover:border-signal hover:bg-signal hover:text-white flex items-center justify-center transition-colors"
-                >
-                  <i data-lucide="chevron-right" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <div class="sm:col-span-8 grid grid-cols-4 gap-2" id="visor-thumbs-grid">
-                <button type="button" data-visor-thumb="0" class="visor-thumb relative aspect-[16/9] rounded-xl border border-signal bg-white overflow-hidden">
-                  <img src="Fotos/visor-01-side.jpg" alt="01 / 04 — Perfil" class="w-full h-full object-cover" />
-                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-white/90 px-1 rounded">PERFIL</span>
-                </button>
-                <button type="button" data-visor-thumb="1" class="visor-thumb relative aspect-[16/9] rounded-xl border border-tech hover:border-signal bg-white overflow-hidden opacity-70 hover:opacity-100 transition">
-                  <img src="Fotos/visor-02-front.jpg" alt="02 / 04 — Frontal" class="w-full h-full object-cover" />
-                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-white/90 px-1 rounded">FRONTAL</span>
-                </button>
-                <button type="button" data-visor-thumb="2" class="visor-thumb relative aspect-[16/9] rounded-xl border border-tech hover:border-signal bg-white overflow-hidden opacity-70 hover:opacity-100 transition">
-                  <img src="Fotos/visor-03-rear.jpg" alt="03 / 04 — Talón" class="w-full h-full object-cover" />
-                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-white/90 px-1 rounded">TALÓN</span>
-                </button>
-                <button type="button" data-visor-thumb="3" class="visor-thumb relative aspect-[16/9] rounded-xl border border-tech hover:border-signal bg-white overflow-hidden opacity-70 hover:opacity-100 transition">
-                  <img src="Fotos/visor-04-top.jpg" alt="04 / 04 — Cenital" class="w-full h-full object-cover" />
-                  <span class="absolute bottom-0.5 right-1 font-mono text-[8px] font-bold text-carbon bg-white/90 px-1 rounded">CENITAL</span>
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-4 flex flex-col justify-between gap-4 reveal-up">
-            <div class="bg-gallery border border-tech rounded-2xl p-5 flex items-center justify-between gap-4 relative overflow-hidden">
-              <div class="space-y-1.5 min-w-0">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-graphite block">Ángulo Activo</span>
-                <div id="visor-station-code" class="font-display font-extrabold text-3xl sm:text-4xl text-carbon tracking-tight tabular-nums">
-                  01 / 04
-                </div>
-                <div id="visor-station-label" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-tech font-mono text-[10px] text-signal font-bold uppercase">
-                  01 / 04 — PERFIL
-                </div>
-              </div>
-
-              <div class="relative w-24 h-24 sm:w-28 sm:h-28 shrink-0 flex items-center justify-center">
-                <svg class="w-full h-full" viewBox="0 0 120 120">
-                  <circle cx="60" cy="60" r="50" fill="none" stroke="var(--border-tech)" stroke-width="1.2" />
-                  <circle cx="60" cy="60" r="44" fill="none" stroke="var(--text-main)" stroke-opacity="0.2" stroke-width="3" stroke-dasharray="2 7.6" />
-                  <circle cx="60" cy="10" r="2.5" fill="var(--text-main)" />
-                  <circle cx="110" cy="60" r="2.5" fill="var(--text-main)" />
-                  <circle cx="60" cy="110" r="2.5" fill="var(--text-main)" />
-                  <circle cx="10" cy="60" r="2.5" fill="var(--text-main)" />
-                  <circle
-                    id="visor-dial-arc"
-                    cx="60"
-                    cy="60"
-                    r="50"
-                    fill="none"
-                    stroke="var(--accent)"
-                    stroke-width="2.5"
-                    stroke-dasharray="314.16"
-                    stroke-dashoffset="235.6"
-                    transform="rotate(-90 60 60)"
-                  />
-                  <g id="visor-dial-needle" transform="rotate(0 60 60)">
-                    <line x1="60" y1="60" x2="60" y2="12" stroke="var(--accent)" stroke-width="2" />
-                    <circle cx="60" cy="12" r="3.4" fill="var(--accent)" />
-                    <circle cx="60" cy="60" r="4" fill="var(--text-main)" />
-                  </g>
-                </svg>
-              </div>
-            </div>
-
-            <div class="bg-gallery border border-tech rounded-2xl p-5 flex-1 flex flex-col justify-between space-y-4 relative">
-              <div class="flex items-baseline justify-between border-b border-tech pb-3.5">
-                <div>
-                  <span class="text-[11px] font-semibold text-graphite block">Calzado Destacado</span>
-                  <h3 class="font-display font-bold text-xl text-carbon">Nike Zoom Vomero 5</h3>
-                </div>
-                <div class="text-right">
-                  <span id="visor-price-val" class="font-display font-extrabold text-2xl text-signal">$185</span>
-                  <span data-cfg="currency-code" class="font-mono text-[10px] text-graphite ml-0.5">USD</span>
-                </div>
-              </div>
-
-              <div id="visor-size-box" class="space-y-2 p-2 -m-2 rounded-xl border border-transparent transition-colors">
-                <div class="flex items-center justify-between text-xs font-medium">
-                  <span class="text-carbon font-semibold">Selecciona Talla EUR</span>
-                  <span id="visor-size-equiv" class="text-graphite font-mono text-[11px]">US 6–11</span>
-                </div>
-                <div id="visor-sizes-grid" class="grid grid-cols-7 gap-1.5"></div>
-                <p id="visor-size-alert" class="hidden text-xs font-medium text-signal">
-                  ↑ Elige una talla para continuar.
-                </p>
-              </div>
-
-              <div class="space-y-2 pt-1">
-                <button
-                  id="visor-add-cart-btn"
-                  type="button"
-                  data-magnetic
-                  class="w-full btn-sweep btn-sweep--signal rounded-full h-11 text-xs font-semibold"
-                >
-                  <span>Añadir a la Bolsa</span>
+              <div class="flex flex-col sm:flex-row gap-3 pt-1">
+                <button id="drop-add-cart-btn" type="button" data-magnetic class="flex-1 btn-sweep btn-sweep--signal-dark h-12 px-6 text-xs font-bold tracking-wide">
+                  <span>Reservar Ahora</span>
                   <span class="btn-arrow">→</span>
                 </button>
-                <button
-                  id="visor-open-blueprint-btn"
-                  type="button"
-                  class="w-full h-10 rounded-full border border-tech hover:border-signal bg-white text-xs font-semibold text-carbon transition-colors"
-                >
-                  Ver Ficha Completa [#020]
+                <button id="drop-inspect-bp-btn" type="button" class="h-12 px-5 radius-btn border border-white/25 hover:border-white text-xs font-semibold text-white transition-colors">
+                  Ver Ficha
                 </button>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ======================================================================
-         6. DROP DE LA SEMANA (ACTIVABLE DESDE EL ADMIN)
-         ====================================================================== -->
-    <section id="drop-semanal" data-feature="enableWeeklyDrop" class="relative bg-obsidian bg-obsidian-grid text-white py-20 sm:py-24 border-b border-neutral-800 overflow-hidden">
-      <div class="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-8">
-        <div class="flex flex-wrap items-center justify-between gap-4 pb-5 mb-9 border-b border-white/10 text-xs font-medium text-neutral-400 reveal-up">
-          <div class="flex items-center gap-2.5">
-            <span class="px-3 py-1 rounded-full bg-signal text-white text-[11px] font-bold">DROP DE LA SEMANA</span>
-            <span class="font-mono text-[11px]">EDICIÓN LIMITADA</span>
-          </div>
-          <div data-cfg="drop-vault-city" class="font-mono text-[11px]">UNIDADES LIMITADAS • ENVÍO INMEDIATO</div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
-          <div class="lg:col-span-7 reveal-up">
-            <div class="relative p-3 sm:p-4 rounded-2xl bg-neutral-950 border border-white/15">
-              <div class="flex items-center justify-between text-[11px] font-medium text-neutral-400 pb-2.5 px-1">
-                <span>LANZAMIENTO ESPECIAL // JORDAN 1 CHICAGO</span>
-                <span class="text-accent-dark font-semibold">● EN VIVO</span>
-              </div>
-
-              <div class="relative aspect-[16/9] rounded-xl bg-black overflow-hidden border border-white/10">
-                <video
-                  id="drop-video-el"
-                  src="Fotos/video-drop-jordan.mp4"
-                  poster="Fotos/drop-banner-jordan.jpg"
-                  autoplay
-                  muted
-                  loop
-                  playsinline
-                  class="w-full h-full object-cover"
-                ></video>
-                <div class="absolute inset-0 bg-gradient-to-t from-obsidian/70 via-transparent to-transparent pointer-events-none"></div>
-
-                <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between">
-                  <span class="text-[11px] font-medium rounded-full bg-obsidian/85 border border-white/15 px-3 py-1 text-neutral-200">
-                    1985 SPEC • VARSITY RED
-                  </span>
-                  <span class="drop-tab-badge">DROP #008</span>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <div class="lg:col-span-5 space-y-6 reveal-up">
+      <!-- ====================================================================
+           SECCIÓN F: BÓVEDA, LOOKBOOK & ENVÍOS
+           ==================================================================== -->
+      <section id="boveda" data-section-id="vault" data-feature="enableVaultSection" class="py-16 sm:py-24 bg-concrete border-b border-tech">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
+          <div class="flex flex-wrap items-end justify-between gap-4 mb-10 reveal-up">
             <div>
-              <span class="text-xs font-bold uppercase tracking-widest text-accent-dark block mb-2">
-                Calzado • Edición Coleccionista
+              <span class="font-mono text-xs font-bold uppercase tracking-widest text-signal block mb-1">
+                // EXPERIENCIA &amp; LOGÍSTICA
               </span>
-              <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-white leading-tight">
-                Air Jordan 1 High OG
-                <span class="block text-accent-dark mt-1">Chicago Lost &amp; Found</span>
+              <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-carbon">
+                Cultura &amp; Despacho
               </h2>
             </div>
+          </div>
 
-            <p class="text-sm text-neutral-300 leading-relaxed">
-              Cuero de acabado vintage, bloques <span class="text-white font-semibold">Varsity Red</span> y entresuela Muslin. Disponibilidad inmediata hasta agotar stock.
-            </p>
-
-            <div class="rounded-2xl bg-white/[0.04] border border-white/15 p-4">
-              <div class="flex items-center justify-between text-[11px] font-semibold text-neutral-400 mb-3">
-                <span>CIERRE DEL DROP</span>
-                <span class="text-accent-dark">● ACTIVO</span>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <article class="lg:col-span-7 bg-gallery radius-card border border-tech p-3.5 reveal-up">
+              <div class="aspect-[16/10] radius-inner bg-obsidian overflow-hidden border border-tech relative mb-3">
+                <img id="vault-about-img" src="Fotos/about-vault.jpg" alt="Curaduría" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                <span class="absolute top-3 left-3 rounded-full bg-obsidian/85 text-white px-3 py-1 text-[10px] font-semibold">01 • Curaduría Original</span>
               </div>
-              <div class="grid grid-cols-4 gap-2 text-center">
-                <div class="rounded-xl bg-obsidian border border-white/10 py-2.5">
-                  <span id="cd-days" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">02</span>
-                  <span class="text-[10px] text-neutral-400">Días</span>
-                </div>
-                <div class="rounded-xl bg-obsidian border border-white/10 py-2.5">
-                  <span id="cd-hours" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">14</span>
-                  <span class="text-[10px] text-neutral-400">Horas</span>
-                </div>
-                <div class="rounded-xl bg-obsidian border border-white/10 py-2.5">
-                  <span id="cd-mins" class="block font-display text-2xl sm:text-3xl font-bold text-white tabular-nums">38</span>
-                  <span class="text-[10px] text-neutral-400">Min</span>
-                </div>
-                <div class="rounded-xl bg-obsidian border border-white/25 py-2.5">
-                  <span id="cd-secs" class="block font-display text-2xl sm:text-3xl font-bold text-accent-dark tabular-nums">45</span>
-                  <span class="text-[10px] text-accent-dark">Seg</span>
-                </div>
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-display font-bold text-lg text-carbon">Calzado y Streetwear de Alto Gramaje</h3>
+                <span class="text-xs font-bold text-signal">100% Verificado</span>
               </div>
-            </div>
+            </article>
 
-            <div id="drop-size-container" class="space-y-3 p-2.5 -m-2.5 rounded-xl border border-transparent transition-colors">
-              <div class="flex items-baseline justify-between">
-                <div>
-                  <span class="text-xs font-semibold text-neutral-300">Talla EUR:</span>
-                  <span id="drop-size-equiv" class="font-mono text-xs text-accent-dark ml-2">Selecciona</span>
-                </div>
-                <div class="text-right">
-                  <span id="drop-price-val" class="font-display font-extrabold text-3xl text-accent-dark">$245</span>
-                  <span data-cfg="currency-code" class="font-mono text-xs text-neutral-400 ml-1">USD</span>
-                </div>
+            <article class="lg:col-span-5 bg-gallery radius-card border border-tech p-3.5 flex flex-col justify-between reveal-up">
+              <div class="aspect-[16/10] lg:aspect-auto lg:flex-1 min-h-[240px] radius-inner bg-obsidian overflow-hidden border border-tech relative mb-3">
+                <video id="vault-lookbook-video" src="Fotos/video-street-lookbook.mp4" poster="Fotos/lookbook-urban.jpg" autoplay muted loop playsinline class="w-full h-full object-cover"></video>
+                <span class="absolute top-3 left-3 rounded-full bg-brand-gradient text-white px-3 py-1 text-[10px] font-bold">02 • Street Motion</span>
               </div>
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-display font-bold text-lg text-carbon">Lookbook en Movimiento</h3>
+                <span class="text-xs text-graphite">Nueva Temporada</span>
+              </div>
+            </article>
 
-              <div id="drop-sizes-list" class="flex flex-wrap items-center gap-2.5"></div>
+            <article class="lg:col-span-5 bg-gallery radius-card border border-tech p-3.5 reveal-up">
+              <div class="aspect-[16/10] radius-inner bg-studio overflow-hidden border border-tech relative mb-3">
+                <img id="vault-lookbook-img" src="Fotos/lookbook-urban.jpg" alt="Lookbook" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                <span data-cfg="vault-city-tag" class="absolute bottom-3 left-3 rounded-full bg-obsidian/85 text-white px-3 py-1 text-[10px] font-semibold">03 • CARACAS</span>
+              </div>
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-display font-bold text-lg text-carbon">Delivery Express el Mismo Día</h3>
+                <span data-cfg="region-short" class="text-xs text-graphite">EXPRESS</span>
+              </div>
+            </article>
 
-              <p id="drop-size-alert" class="hidden text-xs font-medium text-accent-dark">
-                ↑ Selecciona tu talla para reservar este artículo.
-              </p>
-            </div>
-
-            <div class="flex flex-col sm:flex-row gap-3 pt-1">
-              <button
-                id="drop-add-cart-btn"
-                type="button"
-                data-magnetic
-                class="flex-1 btn-sweep btn-sweep--signal-dark rounded-full h-[50px] px-6 text-xs font-bold tracking-wide"
-              >
-                <span>Reservar Ahora</span>
-                <span class="btn-arrow">→</span>
-              </button>
-              <button
-                id="drop-inspect-bp-btn"
-                type="button"
-                class="h-[50px] px-5 rounded-full border border-white/25 hover:border-white text-xs font-semibold text-white transition-colors"
-              >
-                Ver Detalle
-              </button>
-            </div>
+            <article class="lg:col-span-7 bg-gallery radius-card border border-tech p-3.5 reveal-up">
+              <div class="aspect-[16/10] radius-inner bg-studio overflow-hidden border border-tech relative mb-3">
+                <img id="vault-packaging-img" src="Fotos/packaging-delivery.jpg" alt="Empaque" class="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                <span class="absolute top-3 right-3 drop-tab-badge">04 • DOBLE PROTECCIÓN</span>
+              </div>
+              <div class="flex items-center justify-between px-1">
+                <h3 class="font-display font-bold text-lg text-carbon">Envíos Nacionales Asegurados (Zoom / MRW)</h3>
+                <a href="#catalogo" class="text-xs font-bold text-signal hover:underline">Comprar →</a>
+              </div>
+            </article>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ======================================================================
-         7. EXPERIENCIA, LOOKBOOK Y ENVÍOS
-         ====================================================================== -->
-    <section id="boveda" data-feature="enableVaultSection" class="py-16 sm:py-24 bg-concrete border-b border-tech">
-      <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
-        <div class="flex flex-wrap items-end justify-between gap-4 mb-10 reveal-up">
-          <div>
-            <span class="text-xs font-bold uppercase tracking-widest text-signal block mb-1">
-              Calidad &amp; Logística
-            </span>
-            <h2 class="font-display font-extrabold text-3xl sm:text-5xl tracking-tight text-carbon">
-              Experiencia de Compra
-            </h2>
-          </div>
-          <div class="flex flex-wrap gap-2 text-xs font-semibold">
-            <span class="px-3.5 py-1.5 rounded-full bg-gallery border border-tech text-carbon">Calidad Garantizada</span>
-            <span class="px-3.5 py-1.5 rounded-full bg-gallery border border-tech text-carbon">Atención por WhatsApp</span>
-          </div>
-        </div>
-
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <article class="lg:col-span-7 bg-gallery rounded-2xl border border-tech p-3.5 relative reveal-up">
-            <div class="aspect-[16/10] rounded-xl bg-obsidian overflow-hidden border border-tech relative mb-3">
-              <img
-                id="vault-about-img"
-                src="Fotos/about-vault.jpg"
-                alt="Curaduría de productos"
-                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              />
-              <span class="absolute top-3 left-3 rounded-full bg-obsidian/85 text-white px-3 py-1 text-[10px] font-semibold">
-                01 • Curaduría de Moda
-              </span>
-            </div>
-            <div class="flex items-center justify-between gap-3 px-1">
-              <h3 class="font-display font-bold text-lg text-carbon">
-                Selección verificada en Calzado, Ropa y Accesorios
-              </h3>
-              <span class="text-xs font-bold text-signal shrink-0">
-                100% Original
-              </span>
-            </div>
-          </article>
-
-          <article class="lg:col-span-5 bg-gallery rounded-2xl border border-tech p-3.5 flex flex-col justify-between relative reveal-up">
-            <div class="aspect-[16/10] lg:aspect-auto lg:flex-1 min-h-[240px] rounded-xl bg-obsidian overflow-hidden border border-tech relative mb-3">
-              <video
-                id="vault-lookbook-video"
-                src="Fotos/video-street-lookbook.mp4"
-                poster="Fotos/lookbook-urban.jpg"
-                autoplay
-                muted
-                loop
-                playsinline
-                class="w-full h-full object-cover"
-              ></video>
-              <span class="absolute top-3 left-3 rounded-full bg-signal text-white px-3 py-1 text-[10px] font-bold">
-                02 • Lookbook en Movimiento
-              </span>
-            </div>
-            <div class="flex items-center justify-between gap-3 px-1">
-              <h3 class="font-display font-bold text-lg text-carbon">
-                Estilo Contemporáneo
-              </h3>
-              <span class="text-xs font-medium text-graphite">
-                Nueva Temporada
-              </span>
-            </div>
-          </article>
-
-          <article class="lg:col-span-5 bg-gallery rounded-2xl border border-tech p-3.5 relative reveal-up">
-            <div class="aspect-[16/10] rounded-xl bg-white overflow-hidden border border-tech relative mb-3">
-              <img
-                id="vault-lookbook-img"
-                src="Fotos/lookbook-urban.jpg"
-                alt="Lookbook Urbano"
-                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              />
-              <span data-cfg="vault-city-tag" class="absolute bottom-3 left-3 rounded-full bg-obsidian/85 text-white px-3 py-1 text-[10px] font-semibold">
-                03 • CARACAS
-              </span>
-            </div>
-            <div class="flex items-center justify-between gap-3 px-1">
-              <h3 class="font-display font-bold text-lg text-carbon">
-                Entrega Rápida Local
-              </h3>
-              <span data-cfg="region-short" class="text-xs font-medium text-graphite">
-                EXPRESS
-              </span>
-            </div>
-          </article>
-
-          <article class="lg:col-span-7 bg-gallery rounded-2xl border border-tech p-3.5 relative reveal-up">
-            <div class="aspect-[16/10] rounded-xl bg-white overflow-hidden border border-tech relative mb-3">
-              <img
-                id="vault-packaging-img"
-                src="Fotos/packaging-delivery.jpg"
-                alt="Empaque protegido"
-                class="w-full h-full object-cover hover:scale-105 transition-transform duration-700"
-              />
-              <span class="absolute top-3 right-3 drop-tab-badge">
-                04 • ENVÍO PROTEGIDO
-              </span>
-            </div>
-            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
-              <h3 class="font-display font-bold text-lg text-carbon">
-                Envíos Seguros a Todo el País
-              </h3>
-              <a href="#catalogo" class="text-xs font-bold text-signal hover:underline">
-                Explorar Catálogo →
-              </a>
-            </div>
-          </article>
-        </div>
-      </div>
-    </section>
+    </div>
   </main>
 
   <!-- ========================================================================
-       8. FOOTER MINIMALISTA
+       FOOTER MINIMALISTA
        ======================================================================== -->
-  <footer class="bg-obsidian text-white pt-16 pb-8 border-t border-neutral-800 overflow-hidden">
+  <footer class="bg-obsidian text-white pt-16 pb-8 border-t border-neutral-800">
     <div class="max-w-[1440px] mx-auto px-4 sm:px-8">
       <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-10 pb-12 border-b border-white/10">
         <div class="lg:col-span-4 space-y-4">
           <div class="flex items-center gap-3">
-            <img
-              id="footer-brand-logo"
-              src=""
-              alt="Logo"
-              class="hidden h-8 w-auto max-w-[120px] object-contain rounded-lg bg-white p-1"
-            />
-            <div id="footer-brand-initial" class="w-8 h-8 rounded-lg bg-signal text-white flex items-center justify-center font-display font-bold">
-              V
-            </div>
+            <img id="footer-brand-logo" src="" alt="Logo" class="hidden h-8 w-auto max-w-[120px] object-contain rounded-lg bg-white p-1" />
+            <div id="footer-brand-initial" class="w-8 h-8 rounded-lg bg-brand-gradient text-white flex items-center justify-center font-display font-bold">V</div>
             <span data-cfg="brand-name" class="font-display font-bold text-xl tracking-tight">VÉRTICE</span>
           </div>
           <p id="footer-brand-bio" class="text-sm text-neutral-400 leading-relaxed max-w-sm">
-            Tienda especializada en calzado, ropa y accesorios con pedidos directos por WhatsApp.
+            Tienda especializada en calzado, streetwear y accesorios con pedidos directos por WhatsApp.
           </p>
         </div>
 
         <div class="lg:col-span-2 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400">Navegación</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400">Explorar</h4>
           <ul class="space-y-2 text-sm text-neutral-200">
             <li><a href="#inicio" class="hover:text-accent-dark transition-colors">Inicio</a></li>
+            <li><a href="#bento-categorias" class="hover:text-accent-dark transition-colors">Categorías</a></li>
             <li><a href="#catalogo" class="hover:text-accent-dark transition-colors">Catálogo</a></li>
-            <li data-feature="enableSpecializedViewer"><a href="#visor-especializado" class="hover:text-accent-dark transition-colors">Visor Producto</a></li>
-            <li data-feature="enableWeeklyDrop"><a href="#drop-semanal" class="hover:text-accent-dark transition-colors">Drop Destacado</a></li>
-            <li><a href="landing.html" class="hover:text-accent-dark transition-colors">Plataforma SaaS</a></li>
+            <li><a href="#completa-outfit" class="hover:text-accent-dark transition-colors">Shop the Look</a></li>
+            <li><a href="landing.html" class="hover:text-accent-dark transition-colors">SaaS Landing</a></li>
           </ul>
         </div>
 
         <div class="lg:col-span-3 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400">Categorías</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400">Universos</h4>
           <ul class="space-y-2 text-sm text-neutral-200">
-            <li><button type="button" data-footer-cat="Calzado" class="hover:text-accent-dark transition-colors text-left">Calzado (Tallas 38–44)</button></li>
-            <li><button type="button" data-footer-cat="Ropa" class="hover:text-accent-dark transition-colors text-left">Ropa (S, M, L, XL)</button></li>
+            <li><button type="button" data-footer-cat="Calzado" class="hover:text-accent-dark transition-colors text-left">Calzado (38–44 EUR)</button></li>
+            <li><button type="button" data-footer-cat="Ropa" class="hover:text-accent-dark transition-colors text-left">Ropa &amp; Streetwear (XS–XXL)</button></li>
             <li><button type="button" data-footer-cat="Accesorios" class="hover:text-accent-dark transition-colors text-left">Accesorios (Talla Única)</button></li>
-            <li><button type="button" data-footer-cat="Todas" class="hover:text-accent-dark transition-colors text-left">Ver todo el catálogo</button></li>
+            <li><button type="button" data-footer-cat="Todas" class="hover:text-accent-dark transition-colors text-left">Ver Toda la Colección</button></li>
           </ul>
         </div>
 
         <div class="lg:col-span-3 space-y-3">
-          <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400">Ubicación &amp; Contacto</h4>
+          <h4 class="text-xs font-bold uppercase tracking-wider text-neutral-400">Contacto</h4>
           <p class="text-sm text-neutral-200 leading-relaxed">
             <span data-cfg="location-full">Caracas, Distrito Capital, Venezuela</span><br />
             <span data-cfg="schedule" class="text-neutral-400">Lun–Sáb • 9:00 AM – 7:00 PM</span>
           </p>
           <div class="pt-2 flex flex-wrap gap-2 text-xs font-semibold">
-            <a
-              id="footer-wa-link"
-              href="https://wa.me/584120000000"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-3.5 py-1.5 rounded-full bg-signal text-white hover:opacity-90 transition-opacity"
-            >
+            <a id="footer-wa-link" href="https://wa.me/584120000000" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full bg-brand-gradient text-white hover:opacity-90 transition-opacity">
               WhatsApp ↗
             </a>
-            <a
-              id="footer-ig-link"
-              href="https://instagram.com/vertice.studio"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="px-3.5 py-1.5 rounded-full border border-white/20 hover:border-white transition-colors"
-            >
+            <a id="footer-ig-link" href="https://instagram.com/vertice.studio" target="_blank" rel="noopener noreferrer" class="px-3.5 py-1.5 rounded-full border border-white/20 hover:border-white transition-colors">
               @vertice.studio
             </a>
           </div>
@@ -1112,25 +1115,23 @@
     </div>
   </footer>
 
-  <!-- ========================================================================
-       BOTÓN FLOTANTE DISCRETO ESQUINA INFERIOR IZQUIERDA (MODO DEMO ADMIN)
-       ======================================================================== -->
+  <!-- Botón Flotante Modo Demo Admin Studio -->
   <a
     id="floating-demo-admin-btn"
     href="admin.html"
-    aria-label="Modo Demo: Editar Tienda en el Panel Admin"
-    class="fixed bottom-5 left-5 z-40 h-10 px-4 rounded-full bg-white/95 backdrop-blur-md text-carbon border border-tech hover:border-signal shadow-lg shadow-slate-900/10 flex items-center gap-2 text-xs font-semibold transition-all duration-300 hover:-translate-y-0.5"
+    aria-label="Modo Demo: Editar Tienda en Admin Studio"
+    class="fixed bottom-5 left-5 z-40 h-10 px-4 rounded-full bg-studio/95 backdrop-blur-md text-carbon border border-tech hover:border-signal shadow-lg flex items-center gap-2 text-xs font-semibold transition-all duration-300 hover:-translate-y-0.5"
   >
     <span>⚙️ Modo Demo: Editar Tienda</span>
   </a>
 
-  <!-- Botón Flotante Derecha: WhatsApp -->
+  <!-- Botón Flotante WhatsApp (Posición Derecha o Izquierda configurable desde Admin) -->
   <a
     id="floating-wa-btn"
     href="https://wa.me/584120000000"
     target="_blank"
     rel="noopener noreferrer"
-    aria-label="Atención directa por WhatsApp"
+    aria-label="Atención por WhatsApp"
     class="fixed bottom-5 right-5 z-40 h-10 px-4 rounded-full bg-obsidian text-white border border-white/15 hover:bg-signal hover:border-signal shadow-lg flex items-center gap-2 text-xs font-semibold transition-all duration-300 hover:-translate-y-0.5"
   >
     <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
@@ -1139,21 +1140,21 @@
   </a>
 
   <!-- ========================================================================
-       QUICK-VIEW MODAL MULTI-CATEGORÍA (CON OVERLAY TÉCNICO OPCIONAL)
+       QUICK-VIEW MODAL INTELIGENTE (SWATCHES + FIT + GUÍA CM/PRENDA + 2 FOTOS)
        ======================================================================== -->
   <div
     id="quickview-modal"
-    class="modal-backdrop fixed inset-0 z-[90] bg-obsidian/60 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
+    class="modal-backdrop fixed inset-0 z-[90] bg-obsidian/65 backdrop-blur-sm flex items-center justify-center p-2 sm:p-6 overflow-y-auto"
     role="dialog"
     aria-modal="true"
     aria-labelledby="qv-product-title"
   >
-    <div class="modal-panel relative w-full max-w-[1120px] bg-white border border-tech shadow-2xl my-auto max-h-[95vh] overflow-y-auto">
-      <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-tech px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
+    <div class="modal-panel relative w-full max-w-[1140px] bg-studio border border-tech shadow-2xl my-auto max-h-[95vh] overflow-y-auto">
+      <div class="sticky top-0 z-30 bg-studio/95 backdrop-blur-md border-b border-tech px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3">
         <div class="flex items-center gap-2.5 text-xs font-semibold">
           <span class="w-2 h-2 rounded-full bg-signal"></span>
           <span id="qv-top-code" class="font-mono font-bold text-carbon">ITEM #001</span>
-          <span id="qv-top-subtitle" class="hidden sm:inline text-graphite">• Detalle de Producto</span>
+          <span id="qv-top-subtitle" class="hidden sm:inline text-graphite">• Ficha Interactiva</span>
         </div>
 
         <div class="flex items-center gap-2">
@@ -1167,7 +1168,7 @@
           <button
             id="qv-close-btn"
             type="button"
-            aria-label="Cerrar vista rápida"
+            aria-label="Cerrar"
             class="w-8 h-8 rounded-full border border-tech bg-gallery hover:bg-carbon hover:text-white flex items-center justify-center transition-colors"
           >
             <i data-lucide="x" class="w-4 h-4"></i>
@@ -1176,83 +1177,70 @@
       </div>
 
       <div class="grid grid-cols-1 lg:grid-cols-12">
-        <!-- Columna Izquierda: Imagen + Overlay Técnico Opcional -->
+        <!-- Columna Izquierda: Imagen + Selector Foto 1 / Foto 2 + Blueprint -->
         <div class="lg:col-span-7 border-b lg:border-b-0 lg:border-r border-tech bg-gallery flex flex-col justify-center">
           <div id="qv-blueprint-canvas" class="blueprint-canvas">
-            <span class="bp-crop-tick bp-crop-tick--top"></span>
-            <span class="bp-crop-tick bp-crop-tick--bottom"></span>
-            <span class="bp-crop-tick bp-crop-tick--left"></span>
-            <span class="bp-crop-tick bp-crop-tick--right"></span>
-
             <div class="blueprint-inner-frame">
               <img
                 id="qv-shoe-image"
                 src="Fotos/shoe-01.jpg"
                 alt="Vista de producto"
-                class="w-full h-full object-cover"
+                class="w-full h-full object-cover transition-opacity duration-300"
               />
 
               <div class="blueprint-overlay-layer">
-                <div class="absolute top-3 left-3.5 sm:top-4 sm:left-4 font-mono text-carbon leading-snug bg-white/80 backdrop-blur-xs px-2 py-1 rounded-md border border-tech">
-                  <div data-cfg="fullname-archive" class="text-[10px] font-bold">
-                    VÉRTICE STUDIO
-                  </div>
-                  <div id="qv-bp-series" class="text-[9.5px] text-graphite">
-                    COLECCIÓN 01 // ITEM #001
-                  </div>
+                <div class="absolute top-3 left-3.5 font-mono text-carbon leading-snug bg-studio/85 backdrop-blur-xs px-2.5 py-1 rounded-md border border-tech">
+                  <div data-cfg="fullname-archive" class="text-[10px] font-bold">VÉRTICE STUDIO</div>
+                  <div id="qv-bp-series" class="text-[9.5px] text-graphite">SERIES 01 // ITEM #001</div>
                 </div>
 
-                <svg
-                  id="qv-annotations-svg"
-                  class="hidden sm:block absolute inset-0 w-full h-full"
-                  viewBox="0 0 600 600"
-                  preserveAspectRatio="xMidYMid meet"
-                ></svg>
+                <svg id="qv-annotations-svg" class="hidden sm:block absolute inset-0 w-full h-full" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet"></svg>
 
-                <div class="absolute bottom-2.5 left-3 right-3 sm:bottom-3.5 sm:left-4 sm:right-4 flex items-end justify-between gap-2">
-                  <div class="bg-white/90 backdrop-blur-xs border border-tech rounded-lg px-2.5 py-1.5 font-mono text-[8px] sm:text-[9px] leading-[1.4] text-carbon uppercase max-w-[65%]">
+                <div class="absolute bottom-2.5 left-3 right-3 flex items-end justify-between gap-2">
+                  <div class="bg-studio/90 backdrop-blur-xs border border-tech rounded-lg px-2.5 py-1.5 font-mono text-[8px] sm:text-[9px] leading-[1.4] text-carbon uppercase max-w-[65%]">
                     <div class="grid grid-cols-[58px_1fr] gap-x-1.5">
                       <span class="font-bold text-graphite">MODELO:</span><span id="qv-spec-model" class="truncate">PRODUCTO</span>
                       <span class="font-bold text-graphite">SKU:</span><span id="qv-spec-sku" class="truncate">SKU-001</span>
-                      <span class="font-bold text-graphite">DETALLE:</span><span id="qv-spec-material" class="truncate">PREMIUM</span>
+                      <span class="font-bold text-graphite">MATERIAL:</span><span id="qv-spec-material" class="truncate">PREMIUM</span>
                       <span class="font-bold text-graphite">ACABADO:</span><span id="qv-spec-outsole" class="truncate">ORIGINAL</span>
-                      <span class="hidden sm:inline font-bold text-graphite">LÍNEA:</span><span id="qv-spec-origin" class="hidden sm:inline truncate">STUDIO</span>
                       <span class="font-bold text-graphite">ESTADO:</span><span id="qv-spec-status" class="truncate">DISPONIBLE</span>
                     </div>
                   </div>
 
-                  <div class="bp-tolerance-box-wrap shrink-0">
+                  <div class="flex flex-col items-end shrink-0">
                     <div id="qv-bp-drop-tab" class="bp-orange-tab">ITEM #001</div>
                     <div class="bp-tolerance-box">
                       <div id="qv-bp-size-range" class="font-semibold">STOCK VERIFICADO</div>
-                      <div>CALIDAD GARANTIZADA</div>
+                      <div id="qv-spec-origin">ORIGINAL</div>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+
+            <!-- Miniaturas Front / Back (cuando el producto tiene segunda foto) -->
+            <div id="qv-photo-thumbs" class="hidden mt-3 flex items-center justify-center gap-2.5"></div>
           </div>
         </div>
 
-        <!-- Columna Derecha: Ficha + Selector Dinámico de Talla -->
-        <div class="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between space-y-6 bg-white">
-          <div class="space-y-5">
-            <div class="flex items-center justify-between gap-2">
-              <span id="qv-brand-cat" class="px-3 py-1 rounded-full bg-gallery border border-tech text-[11px] font-semibold text-carbon">
-                MARCA • CATEGORÍA
-              </span>
-              <span class="text-[11px] font-semibold text-emerald-700">
-                ● Disponible
-              </span>
+        <!-- Columna Derecha: Swatches de Color + Fit + Tallas + Guía de Medidas -->
+        <div class="lg:col-span-5 p-5 sm:p-7 flex flex-col justify-between space-y-5 bg-studio">
+          <div class="space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span id="qv-brand-cat" class="px-3 py-1 rounded-full bg-gallery border border-tech text-[11px] font-semibold text-carbon">
+                  MARCA • CATEGORÍA
+                </span>
+                <span id="qv-fit-badge" class="fit-pill-badge">True to Size</span>
+              </div>
+              <span class="text-[11px] font-semibold text-emerald-600">● En Stock</span>
             </div>
 
             <div class="border-b border-tech pb-4">
               <h2 id="qv-product-title" class="font-display font-extrabold text-2xl sm:text-3xl text-carbon tracking-tight">
                 Nombre del Producto
               </h2>
-              <p id="qv-product-colorway" class="text-xs font-medium text-graphite mt-1">
-                Color / Variante
-              </p>
+              <p id="qv-product-colorway" class="text-xs font-medium text-graphite mt-1">Color / SKU</p>
               <div class="mt-3 flex items-baseline gap-1.5">
                 <span id="qv-product-price" class="font-display font-extrabold text-3xl text-signal">$135</span>
                 <span data-cfg="currency-code" class="font-mono text-xs text-graphite">USD</span>
@@ -1261,42 +1249,53 @@
 
             <p id="qv-product-desc" class="text-xs sm:text-sm text-graphite leading-relaxed"></p>
 
-            <div id="qv-mobile-specs" class="sm:hidden bg-gallery rounded-xl border border-tech p-3 space-y-1.5 font-mono text-[10px]"></div>
+            <!-- Selector de Color (Swatches) -->
+            <div id="qv-colors-section" class="space-y-2">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-bold text-carbon">Color:</span>
+                <span id="qv-selected-color-name" class="font-mono text-[11px] text-graphite">Original</span>
+              </div>
+              <div id="qv-colors-list" class="flex flex-wrap items-center gap-2.5"></div>
+            </div>
 
-            <!-- Selector de Talla Adaptativo (38-44, S-XL o Talla Única) -->
-            <div id="qv-size-wrapper" class="space-y-3 p-3.5 rounded-2xl border border-tech transition-colors bg-gallery">
-              <div class="flex items-center justify-between">
+            <!-- Selector Inteligente de Talla + Guía de Medidas -->
+            <div id="qv-size-wrapper" class="space-y-3 p-3.5 radius-inner border border-tech transition-colors bg-gallery">
+              <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-bold text-carbon">
                   Seleccionar Talla <span class="text-signal">*</span>
                 </span>
-                <span id="qv-size-conversion" class="font-mono text-[11px] text-graphite">
-                  Elige tu talla
-                </span>
+                <button
+                  id="qv-toggle-guide-btn"
+                  type="button"
+                  class="text-[11px] font-semibold text-secondary hover:underline flex items-center gap-1"
+                >
+                  <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
+                  <span id="qv-guide-btn-label">Guía de medidas</span>
+                </button>
               </div>
+
+              <div id="qv-size-conversion" class="font-mono text-[11px] text-graphite">Elige tu talla</div>
 
               <div id="qv-sizes-grid" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
 
+              <!-- Tabla Desplegable de Guía de Centímetros (Calzado) o Medidas de Prenda (Ropa) -->
+              <div id="qv-size-guide-box" class="hidden pt-2.5 border-t border-tech text-[11px]"></div>
+
               <p id="qv-size-error" class="hidden text-xs font-semibold text-signal">
-                ↑ Por favor selecciona una talla disponible para continuar.
+                ↑ Por favor selecciona una talla disponible.
               </p>
             </div>
+
+            <div id="qv-mobile-specs" class="sm:hidden bg-gallery radius-inner border border-tech p-3 space-y-1.5 font-mono text-[10px]"></div>
           </div>
 
           <div class="space-y-2.5 pt-2 border-t border-tech">
-            <button
-              id="qv-add-to-cart-btn"
-              type="button"
-              class="w-full btn-sweep btn-sweep--signal rounded-full h-12 px-6 text-xs font-bold tracking-wide"
-            >
+            <button id="qv-add-to-cart-btn" type="button" class="w-full btn-sweep btn-sweep--signal h-12 px-6 text-xs font-bold tracking-wide">
               <span>Añadir a la Bolsa</span>
               <span class="btn-arrow">→</span>
             </button>
 
-            <button
-              id="qv-direct-wa-btn"
-              type="button"
-              class="w-full btn-sweep btn-sweep--outline rounded-full h-11 px-5 text-xs font-semibold"
-            >
+            <button id="qv-direct-wa-btn" type="button" class="w-full btn-sweep btn-sweep--outline h-11 px-5 text-xs font-semibold">
               <span>Pedir Directo por WhatsApp</span>
               <span class="btn-arrow">↗</span>
             </button>
@@ -1307,33 +1306,18 @@
   </div>
 
   <!-- ========================================================================
-       9. BOLSA DE COMPRAS LATERAL & CHECKOUT POR WHATSAPP
+       BOLSA LATERAL & CHECKOUT POR WHATSAPP
        ======================================================================== -->
-  <div
-    id="cart-backdrop"
-    class="modal-backdrop fixed inset-0 z-[95] bg-obsidian/50 backdrop-blur-sm"
-    aria-hidden="true"
-  ></div>
+  <div id="cart-backdrop" class="modal-backdrop fixed inset-0 z-[95] bg-obsidian/55 backdrop-blur-sm" aria-hidden="true"></div>
 
-  <aside
-    id="cart-drawer"
-    class="cart-drawer fixed top-0 right-0 bottom-0 z-[100] w-full max-w-md bg-white border-l border-tech shadow-2xl flex flex-col"
-    aria-label="Bolsa de compras"
-  >
+  <aside id="cart-drawer" class="cart-drawer fixed top-0 right-0 bottom-0 z-[100] w-full max-w-md bg-studio border-l border-tech shadow-2xl flex flex-col" aria-label="Bolsa de compras">
     <div class="px-5 py-4 border-b border-tech bg-gallery flex items-center justify-between">
       <div class="flex items-center gap-2.5">
-        <span class="w-2.5 h-2.5 rounded-full bg-signal"></span>
-        <h2 class="font-display font-bold text-base text-carbon">
-          Tu Bolsa
-        </h2>
+        <span class="w-2.5 h-2.5 rounded-full bg-brand-gradient"></span>
+        <h2 class="font-display font-bold text-base text-carbon">Tu Bolsa</h2>
         <span id="drawer-count-tag" class="font-mono text-xs text-graphite">[0]</span>
       </div>
-      <button
-        id="close-cart-btn"
-        type="button"
-        aria-label="Cerrar bolsa"
-        class="w-8 h-8 rounded-full border border-tech bg-white hover:bg-carbon hover:text-white flex items-center justify-center transition-colors"
-      >
+      <button id="close-cart-btn" type="button" aria-label="Cerrar bolsa" class="w-8 h-8 rounded-full border border-tech bg-studio hover:bg-carbon hover:text-white flex items-center justify-center transition-colors">
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
     </div>
@@ -1342,9 +1326,7 @@
 
     <div id="cart-footer" class="border-t border-tech bg-gallery p-5 space-y-4">
       <div class="space-y-2">
-        <span class="block text-xs font-bold text-carbon">
-          Método de Entrega:
-        </span>
+        <span class="block text-xs font-bold text-carbon">Método de Entrega:</span>
         <div class="grid grid-cols-1 gap-2" id="shipping-options-group"></div>
       </div>
 
@@ -1353,14 +1335,14 @@
           id="cart-customer-note"
           type="text"
           placeholder="Tu nombre o ciudad de entrega (opcional)..."
-          class="w-full h-10 px-4 rounded-full bg-white border border-tech focus:border-signal text-xs text-carbon placeholder:text-graphite/70 focus:outline-none"
+          class="w-full h-10 px-4 rounded-full bg-studio border border-tech focus:border-signal text-xs text-carbon placeholder:text-graphite/70 focus:outline-none"
         />
       </div>
 
       <div class="pt-2 border-t border-tech flex items-baseline justify-between">
         <div>
           <span class="text-xs font-bold text-carbon">Total Estimado</span>
-          <span class="block text-[11px] text-graphite">Confirmación directa por WhatsApp</span>
+          <span class="block text-[11px] text-graphite">Confirmación inmediata por WhatsApp</span>
         </div>
         <div class="text-right">
           <span id="cart-total-usd" class="font-display font-extrabold text-2xl text-signal">$0</span>
@@ -1368,23 +1350,19 @@
         </div>
       </div>
 
-      <button
-        id="checkout-whatsapp-btn"
-        type="button"
-        class="w-full btn-sweep btn-sweep--signal rounded-full h-12 px-6 text-xs font-bold tracking-wide"
-      >
+      <button id="checkout-whatsapp-btn" type="button" class="w-full btn-sweep btn-sweep--signal h-12 px-6 text-xs font-bold tracking-wide">
         <span>Enviar Pedido por WhatsApp</span>
         <span class="btn-arrow">→</span>
       </button>
     </div>
   </aside>
 
-  <!-- Notificación Toast (ubicada sobre el botón de Modo Demo) -->
+  <!-- Notificación Toast -->
   <div
     id="toast-notification"
     role="status"
     aria-live="polite"
-    class="fixed bottom-18 left-5 z-[110] max-w-sm rounded-full bg-obsidian text-white border border-white/15 px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-3 transition-all duration-300 text-xs font-medium"
+    class="fixed left-5 z-[110] max-w-sm rounded-full bg-obsidian text-white border border-white/15 px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-3 transition-all duration-300 text-xs font-medium"
     style="bottom: 4.5rem;"
   >
     <div class="flex items-center gap-2.5">

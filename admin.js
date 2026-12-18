@@ -1,7 +1,7 @@
 /* ==========================================================================
-   VÉRTICE SAAS MARCA BLANCA — NO-CODE VISUAL ADMIN CONTROLLER (admin.js)
-   Sincronización en tiempo real con localStorage (VERTICE_SAAS_CONFIG)
-   y exportación directa de config.js listo para producción en Vercel.
+   VÉRTICE SAAS MARCA BLANCA STUDIO — 6-TAB NO-CODE BUILDER (admin.js)
+   Control Total: Identidad & Paleta Dual • Layout & Orden de Secciones •
+   Multimedia • Widgets • Animaciones con Playground • Catálogo Inteligente
    ========================================================================== */
 
 (function () {
@@ -14,6 +14,66 @@
       window.STORE_CONFIG.catalog.sampleGoogleSheetCsvUrl) ||
     "https://docs.google.com/spreadsheets/d/e/2PACX-1vRY-2OjC98pBpCHggTND3MV_NcDdTFQfJS8rXVne0wPySClHJ2s8QdA5eDNRWYjT77LOACopyJ2fQwL/pub?output=csv";
 
+  const THEME_PRESETS = {
+    gallery: {
+      bgMain: "#F6F7F9",
+      bgSection: "#FFFFFF",
+      bgCard: "#FFFFFF",
+      borderTech: "#E2E5EC",
+      textMain: "#0F1115",
+      textMuted: "#5E6573",
+      bgDark: "#0A0A0C"
+    },
+    architectural: {
+      bgMain: "#E9E9E7",
+      bgSection: "#E1E1DE",
+      bgCard: "#F4F4F2",
+      borderTech: "#C8C8C3",
+      textMain: "#111111",
+      textMuted: "#52525B",
+      bgDark: "#0A0A0A"
+    },
+    obsidian: {
+      bgMain: "#0D0E12",
+      bgSection: "#13151C",
+      bgCard: "#181B24",
+      borderTech: "#2A2F3D",
+      textMain: "#F8FAFC",
+      textMuted: "#94A3B8",
+      bgDark: "#07080A"
+    },
+    cream: {
+      bgMain: "#F5F0E6",
+      bgSection: "#FCF9F2",
+      bgCard: "#FFFFFF",
+      borderTech: "#E2D9C8",
+      textMain: "#1C1917",
+      textMuted: "#6B635B",
+      bgDark: "#141210"
+    }
+  };
+
+  const SECTION_LABELS = {
+    bento: { title: "Bento Grid de Categorías", desc: "Bloques clicables de Calzado, Ropa, Accesorios y Drops" },
+    catalog: { title: "Catálogo Principal", desc: "Grilla completa con filtros, tallas y swatches" },
+    outfit: { title: "Completa el Outfit (Shop the Look)", desc: "Foto editorial con pines (+) interactivos" },
+    visor: { title: "Visor Especializado 360°", desc: "Escenario multi-ángulo de 4 vistas con hotspots" },
+    drop: { title: "Drop de la Semana", desc: "Lanzamiento de alto contraste con cuenta regresiva" },
+    vault: { title: "Bóveda, Lookbook & Envíos", desc: "Mosaico de garantías, video urbano y logística" }
+  };
+
+  const FIT_OPTIONS_BY_TYPE = {
+    Calzado: ["True to Size", "Horma Amplia", "Horma Ajustada"],
+    Ropa: ["Oversize", "Boxy Fit", "Regular", "Relaxed"],
+    Accesorios: ["Ajustable", "Ajuste Universal", "Talla Estándar"]
+  };
+
+  const SIZE_CHIPS_BY_TYPE = {
+    Calzado: ["38", "39", "40", "41", "42", "43", "44"],
+    Ropa: ["XS", "S", "M", "L", "XL", "XXL"],
+    Accesorios: ["Talla Única", "S/M", "L/XL"]
+  };
+
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -21,43 +81,46 @@
   function darkenHexColor(hexValue, factor = 0.14) {
     if (!hexValue || typeof hexValue !== "string") return "#E03D00";
     const clean = hexValue.trim().replace(/^#/, "");
-    let full = clean;
-    if (clean.length === 3) {
-      full = clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2];
-    }
+    let full = clean.length === 3 ? clean[0] + clean[0] + clean[1] + clean[1] + clean[2] + clean[2] : clean;
     if (!/^[0-9a-fA-F]{6}$/.test(full)) return hexValue;
     const r = parseInt(full.slice(0, 2), 16);
     const g = parseInt(full.slice(2, 4), 16);
     const b = parseInt(full.slice(4, 6), 16);
     const lum = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
     if (lum < 0.12) {
-      const nr = Math.min(255, r + 38);
-      const ng = Math.min(255, g + 38);
-      const nb = Math.min(255, b + 38);
-      return `#${[nr, ng, nb].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+      return `#${[Math.min(255, r + 40), Math.min(255, g + 40), Math.min(255, b + 40)]
+        .map((v) => v.toString(16).padStart(2, "0"))
+        .join("")}`;
     }
-    const nr = Math.max(0, Math.round(r * (1 - factor)));
-    const ng = Math.max(0, Math.round(g * (1 - factor)));
-    const nb = Math.max(0, Math.round(b * (1 - factor)));
-    return `#${[nr, ng, nb].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
+    return `#${[
+      Math.max(0, Math.round(r * (1 - factor))),
+      Math.max(0, Math.round(g * (1 - factor))),
+      Math.max(0, Math.round(b * (1 - factor)))
+    ]
+      .map((v) => v.toString(16).padStart(2, "0"))
+      .join("")}`;
   }
 
-  function sanitizeCatalogProductForAdmin(item, idx) {
+  function getHexLuminance(hex) {
+    const clean = String(hex || "#FFFFFF").replace(/^#/, "");
+    if (clean.length !== 6) return 1;
+    const r = parseInt(clean.slice(0, 2), 16);
+    const g = parseInt(clean.slice(2, 4), 16);
+    const b = parseInt(clean.slice(4, 6), 16);
+    return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  }
+
+  function sanitizeProductForStudio(item, idx) {
     const padded = String(idx + 1).padStart(3, "0");
     let category = String(item.category || "Calzado").trim();
     const lowerCat = category.toLowerCase();
     if (
-      [
-        "terrace & low-profile",
-        "court & high-top",
-        "techwear & y2k",
-        "skate & chunky",
-        "zapatos",
-        "sneakers"
-      ].includes(lowerCat)
+      ["terrace & low-profile", "court & high-top", "techwear & y2k", "skate & chunky", "zapatos", "sneakers"].includes(
+        lowerCat
+      )
     ) {
       category = "Calzado";
-    } else if (lowerCat === "ropa") {
+    } else if (lowerCat === "ropa" || lowerCat === "streetwear") {
       category = "Ropa";
     } else if (lowerCat === "accesorios" || lowerCat === "accesorio") {
       category = "Accesorios";
@@ -81,18 +144,29 @@
           : ["38", "39", "40", "41", "42", "43", "44"];
     }
 
+    const colors =
+      Array.isArray(item.colors) && item.colors.length > 0
+        ? item.colors.map((c) => ({ name: c.name || "Color", hex: c.hex || "#111111" }))
+        : [{ name: item.colorway || "Original", hex: "#111111" }];
+
     return {
       id: item.id !== undefined && item.id !== "" ? item.id : Date.now() + idx,
       itemCode: item.itemCode || `#${padded}`,
       name: String(item.name || `Producto #${padded}`).trim(),
-      brand: String(item.brand || "Marca").trim(),
+      brand: String(item.brand || "Vértice").trim(),
       category,
-      colorway: String(item.colorway || "Estándar").trim(),
+      fit:
+        item.fit ||
+        (category === "Calzado" ? "True to Size" : category === "Ropa" ? "Oversize" : "Ajustable"),
+      colorway: String(item.colorway || "Original").trim(),
       price: Number(item.price) || 0,
       sizes,
+      colors,
       image: String(item.image || "Fotos/shoe-01.jpg").trim(),
+      imageHover: String(item.imageHover || "").trim(),
       sku: String(item.sku || `SKU-${padded}`).trim(),
       description: String(item.description || "").trim(),
+      isNewDrop: Boolean(item.isNewDrop),
       active:
         item.active === undefined
           ? true
@@ -100,150 +174,270 @@
     };
   }
 
-  function buildInitialAdminConfig() {
-    const baseFileCfg = window.STORE_CONFIG ? deepClone(window.STORE_CONFIG) : {};
+  function buildInitialStudioState() {
+    const base = window.STORE_CONFIG ? deepClone(window.STORE_CONFIG) : {};
     const fallbackProducts = Array.isArray(window.CATALOG_PRODUCTS)
-      ? window.CATALOG_PRODUCTS.map(sanitizeCatalogProductForAdmin)
+      ? window.CATALOG_PRODUCTS.map(sanitizeProductForStudio)
       : [];
 
     let saved = null;
     try {
       const raw = localStorage.getItem(SAAS_STORAGE_KEY);
       if (raw) saved = JSON.parse(raw);
-    } catch (err) {
-      console.warn("[Admin] Error al leer VERTICE_SAAS_CONFIG:", err);
+    } catch (_) {}
+
+    const merge = (def, a, b) => Object.assign({}, def, a || {}, b || {});
+
+    const cfg = {
+      brand: merge(
+        {
+          name: "VÉRTICE",
+          subtitle: "STUDIO",
+          fullName: "VÉRTICE STUDIO",
+          tagline: "CALZADO, STREETWEAR Y ACCESORIOS • NUEVA COLECCIÓN",
+          heroDescription:
+            "Curaduría especializada en sneakers verificados, prendas de alto gramaje y accesorios esenciales con pedido directo a WhatsApp.",
+          logoUrl: "",
+          faviconUrl: "",
+          location: "Caracas, Distrito Capital, Venezuela",
+          coordinates: "10.4806° N, 66.9036° W",
+          seriesLabel: "SERIES 01",
+          badgeText: "VÉRTICE STUDIO • CALZADO • ROPA • ACCESORIOS •",
+          instagram: "@vertice.studio",
+          schedule: "Lun–Sáb • 9:00 AM – 7:00 PM"
+        },
+        base.brand,
+        saved && saved.brand
+      ),
+      theme: merge(
+        {
+          preset: "gallery",
+          bgMain: "#F6F7F9",
+          bgSection: "#FFFFFF",
+          bgCard: "#FFFFFF",
+          borderTech: "#E2E5EC",
+          textMain: "#0F1115",
+          textMuted: "#5E6573",
+          bgDark: "#0A0A0C",
+          accentPrimary: "#FF4500",
+          accentSecondary: "#2563EB",
+          accent: "#FF4500",
+          accentHover: "#E03D00",
+          fontPreset: "streetwear"
+        },
+        base.theme,
+        saved && saved.theme
+      ),
+      layout: merge(
+        {
+          navbarStyle: "capsule",
+          borderRadius: 16,
+          catalogColumns: 4,
+          cardStyle: "editorial",
+          sectionOrder: ["bento", "catalog", "outfit", "visor", "drop", "vault"],
+          sectionsEnabled: {
+            ticker: true,
+            bento: true,
+            visor: true,
+            catalog: true,
+            drop: true,
+            outfit: true,
+            vault: true
+          }
+        },
+        base.layout,
+        saved && saved.layout
+      ),
+      checkout: merge(
+        {
+          whatsappNumber: "584120000000",
+          currency: "USD",
+          currencySymbol: "$",
+          deliveryOptions: [
+            { id: "local", label: "Delivery Express Local", detail: "Entrega rápida el mismo día • Gratis", cost: 0 },
+            { id: "national", label: "Envío Nacional Asegurado (Zoom / MRW)", detail: "Doble protección a todo el país", cost: 0 }
+          ],
+          messageHeader: "¡Hola! Quiero confirmar disponibilidad para el siguiente pedido:"
+        },
+        base.checkout,
+        saved && saved.checkout
+      ),
+      features: merge(
+        {
+          enablePreloader: true,
+          enableCustomCursor: false,
+          enableBlueprintOverlay: true,
+          enableSpecializedViewer: true,
+          enableWeeklyDrop: true,
+          enableVaultSection: true
+        },
+        base.features,
+        saved && saved.features
+      ),
+      media: merge(
+        {
+          heroType: "video",
+          heroVideo: "Fotos/video-hero-vomero.mp4",
+          heroImage: "Fotos/hero-streetwear.jpg",
+          heroPoster: "Fotos/visor-01-side.jpg",
+          bento: {
+            calzadoImg: "Fotos/shoe-20.jpg",
+            ropaImg: "Fotos/lookbook-urban.jpg",
+            accesoriosImg: "Fotos/packaging-delivery.jpg",
+            dropsImg: "Fotos/drop-banner-jordan.jpg"
+          },
+          dropType: "video",
+          dropVideo: "Fotos/video-drop-jordan.mp4",
+          dropPoster: "Fotos/drop-banner-jordan.jpg",
+          visorFrames: [
+            "Fotos/visor-01-side.jpg",
+            "Fotos/visor-02-front.jpg",
+            "Fotos/visor-03-rear.jpg",
+            "Fotos/visor-04-top.jpg"
+          ],
+          outfitImage: "Fotos/hero-streetwear.jpg",
+          lookbookVideo: "Fotos/video-street-lookbook.mp4",
+          aboutVault: "Fotos/about-vault.jpg",
+          packaging: "Fotos/packaging-delivery.jpg",
+          lookbook: "Fotos/lookbook-urban.jpg"
+        },
+        base.media,
+        saved && saved.media
+      ),
+      widgets: {
+        ticker: merge(
+          {
+            enabled: true,
+            text: "ENVÍOS SEGUROS A TODO EL PAÍS • NUEVOS DROPS DE CALZADO Y STREETWEAR CADA VIERNES • ATENCIÓN INMEDIATA POR WHATSAPP"
+          },
+          base.widgets && base.widgets.ticker,
+          saved && saved.widgets && saved.widgets.ticker
+        ),
+        rotatingSeal: merge(
+          {
+            enabled: true,
+            text: "VÉRTICE STUDIO • 100% VERIFIED • CALZADO & STREETWEAR •",
+            placement: "both"
+          },
+          base.widgets && base.widgets.rotatingSeal,
+          saved && saved.widgets && saved.widgets.rotatingSeal
+        ),
+        techGrid: merge(
+          { enabled: true, opacity: 0.04 },
+          base.widgets && base.widgets.techGrid,
+          saved && saved.widgets && saved.widgets.techGrid
+        ),
+        marquee: merge(
+          {
+            enabled: true,
+            text: "CALZADO (38–44 EUR) • STREETWEAR (XS–XXL) • ACCESORIOS • NIKE • AIR JORDAN • ADIDAS ORIGINALS • NEW BALANCE • VÉRTICE ESSENTIALS"
+          },
+          base.widgets && base.widgets.marquee,
+          saved && saved.widgets && saved.widgets.marquee
+        ),
+        floatingWhatsapp: merge(
+          {
+            enabled: true,
+            position: "right",
+            welcomeMessage: "¡Hola! Vi su tienda online y quisiera atención personalizada."
+          },
+          base.widgets && base.widgets.floatingWhatsapp,
+          saved && saved.widgets && saved.widgets.floatingWhatsapp
+        )
+      },
+      animations: merge(
+        {
+          cardHover: "tilt-3d",
+          buttonStyle: "fill-sweep",
+          scrollReveal: "slide-up",
+          preloader: "minimal-bar",
+          customCursor: "native"
+        },
+        base.animations,
+        saved && saved.animations
+      ),
+      outfit: merge(
+        {
+          title: "Completa el Outfit",
+          subtitle:
+            "Toca los pines pulsantes (+) sobre el look editorial para inspeccionar cada prenda y agregarla directo a tu bolsa.",
+          hotspots: [
+            { id: "pin-1", x: 51, y: 18, label: "Gorra", productId: 29 },
+            { id: "pin-2", x: 47, y: 42, label: "Hoodie Oversize", productId: 26 },
+            { id: "pin-3", x: 53, y: 67, label: "Cargo Pants", productId: 27 },
+            { id: "pin-4", x: 46, y: 88, label: "Sneakers", productId: 20 }
+          ]
+        },
+        base.outfit,
+        saved && saved.outfit
+      ),
+      catalog: merge(
+        {
+          source: "local",
+          googleSheetCsvUrl: "",
+          sampleGoogleSheetCsvUrl: DEFAULT_SAMPLE_SHEET_URL,
+          products: null
+        },
+        base.catalog,
+        saved && saved.catalog
+      )
+    };
+
+    cfg.layout.sectionsEnabled = merge(
+      { ticker: true, bento: true, visor: true, catalog: true, drop: true, outfit: true, vault: true },
+      base.layout && base.layout.sectionsEnabled,
+      saved && saved.layout && saved.layout.sectionsEnabled
+    );
+
+    // Garantizar que las 6 secciones reordenables estén presentes
+    const allSecs = ["bento", "catalog", "outfit", "visor", "drop", "vault"];
+    const validOrder = (cfg.layout.sectionOrder || []).filter((s) => allSecs.includes(s));
+    allSecs.forEach((s) => {
+      if (!validOrder.includes(s)) validOrder.push(s);
+    });
+    cfg.layout.sectionOrder = validOrder;
+
+    cfg.media.bento = merge(
+      {
+        calzadoImg: "Fotos/shoe-20.jpg",
+        ropaImg: "Fotos/lookbook-urban.jpg",
+        accesoriosImg: "Fotos/packaging-delivery.jpg",
+        dropsImg: "Fotos/drop-banner-jordan.jpg"
+      },
+      base.media && base.media.bento,
+      saved && saved.media && saved.media.bento
+    );
+
+    if (!Array.isArray(cfg.media.visorFrames) || cfg.media.visorFrames.length < 4) {
+      cfg.media.visorFrames = [
+        "Fotos/visor-01-side.jpg",
+        "Fotos/visor-02-front.jpg",
+        "Fotos/visor-03-rear.jpg",
+        "Fotos/visor-04-top.jpg"
+      ];
     }
 
-    const mergedBrand = Object.assign(
-      {
-        name: "VÉRTICE",
-        subtitle: "STUDIO",
-        fullName: "VÉRTICE STUDIO",
-        tagline: "CALZADO, ROPA Y ACCESORIOS • EDICIÓN CURADA",
-        heroDescription:
-          "Piezas seleccionadas de calzado, indumentaria y accesorios con disponibilidad inmediata y atención directa por WhatsApp.",
-        logoUrl: "",
-        location: "Caracas, Distrito Capital, Venezuela",
-        coordinates: "10.4806° N, 66.9036° W",
-        seriesLabel: "COLECCIÓN 01",
-        badgeText: "CATÁLOGO VERIFICADO • CALZADO • ROPA • ACCESORIOS •",
-        instagram: "@vertice.studio",
-        schedule: "Lun–Sáb • 9:00 AM – 7:00 PM"
-      },
-      baseFileCfg.brand || {},
-      (saved && saved.brand) || {}
-    );
+    cfg.theme.accentPrimary = cfg.theme.accentPrimary || cfg.theme.accent || "#FF4500";
+    cfg.theme.accent = cfg.theme.accentPrimary;
 
-    const mergedTheme = Object.assign(
-      {
-        bgMain: "#F8F9FA",
-        bgSection: "#FFFFFF",
-        bgCard: "#FFFFFF",
-        borderTech: "#E2E8F0",
-        textMain: "#111111",
-        textMuted: "#64748B",
-        bgDark: "#0A0A0A",
-        accent: "#FF4500",
-        accentHover: "#E03D00"
-      },
-      baseFileCfg.theme || {},
-      (saved && saved.theme) || {}
-    );
-
-    const mergedCheckout = Object.assign(
-      {
-        whatsappNumber: "584120000000",
-        currency: "USD",
-        currencySymbol: "$",
-        deliveryOptions: [
-          {
-            id: "local",
-            label: "Delivery Express Local",
-            detail: "Entrega rápida el mismo día • Gratis",
-            cost: 0
-          },
-          {
-            id: "national",
-            label: "Envío Nacional (Zoom / MRW)",
-            detail: "Empaque protegido a todo el país",
-            cost: 0
-          }
-        ],
-        messageHeader: "¡Hola! Quiero confirmar el siguiente pedido:"
-      },
-      baseFileCfg.checkout || {},
-      (saved && saved.checkout) || {}
-    );
-
-    const mergedFeatures = Object.assign(
-      {
-        enablePreloader: false,
-        enableCustomCursor: false,
-        enableBlueprintOverlay: true,
-        enableSpecializedViewer: true,
-        enableWeeklyDrop: true,
-        enableVaultSection: true
-      },
-      baseFileCfg.features || {},
-      (saved && saved.features) || {}
-    );
-
-    const mergedMedia = Object.assign(
-      {
-        heroVideo: "Fotos/video-hero-vomero.mp4",
-        heroPoster: "Fotos/visor-01-side.jpg",
-        dropVideo: "Fotos/video-drop-jordan.mp4",
-        dropPoster: "Fotos/drop-banner-jordan.jpg",
-        lookbookVideo: "Fotos/video-street-lookbook.mp4",
-        aboutVault: "Fotos/about-vault.jpg",
-        packaging: "Fotos/packaging-delivery.jpg",
-        lookbook: "Fotos/lookbook-urban.jpg",
-        heroThumb: "Fotos/hero-streetwear.jpg"
-      },
-      baseFileCfg.media || {},
-      (saved && saved.media) || {}
-    );
-
-    const rawCatalog = Object.assign(
-      {
-        source: "local",
-        googleSheetCsvUrl: "",
-        sampleGoogleSheetCsvUrl: DEFAULT_SAMPLE_SHEET_URL,
-        products: null
-      },
-      baseFileCfg.catalog || {},
-      (saved && saved.catalog) || {}
-    );
-
-    const productsList =
-      Array.isArray(rawCatalog.products) && rawCatalog.products.length > 0
-        ? rawCatalog.products.map(sanitizeCatalogProductForAdmin)
+    cfg.catalog.products =
+      Array.isArray(cfg.catalog.products) && cfg.catalog.products.length > 0
+        ? cfg.catalog.products.map(sanitizeProductForStudio)
         : fallbackProducts;
 
-    return {
-      brand: mergedBrand,
-      theme: mergedTheme,
-      checkout: mergedCheckout,
-      features: mergedFeatures,
-      media: mergedMedia,
-      catalog: {
-        source: rawCatalog.source === "sheets" ? "sheets" : "local",
-        googleSheetCsvUrl: String(rawCatalog.googleSheetCsvUrl || "").trim(),
-        sampleGoogleSheetCsvUrl: DEFAULT_SAMPLE_SHEET_URL,
-        products: productsList
-      }
-    };
+    return cfg;
   }
 
-  const adminState = {
-    activeTab: "brand",
+  const studio = {
+    activeTab: "identity",
     productSearch: "",
-    productCategoryFilter: "Todas",
-    config: buildInitialAdminConfig()
+    productCatFilter: "Todas",
+    modalSwatches: [],
+    config: buildInitialStudioState()
   };
 
   /* ========================================================================
-     UTILIDADES VISUALES & COMPRESIÓN DE IMAGEN BASE64 PARA LOCALSTORAGE
+     UTILIDADES, SUBIDA DE IMÁGENES BASE64 Y PERSISTENCIA
      ======================================================================== */
   function refreshIcons() {
     if (window.lucide && typeof window.lucide.createIcons === "function") {
@@ -251,37 +445,34 @@
     }
   }
 
-  let toastTimeout = null;
-  function showAdminToast(message) {
+  let toastTimer = null;
+  function showStudioToast(msg) {
     const toast = document.getElementById("admin-toast");
-    const msg = document.getElementById("admin-toast-msg");
-    if (!toast || !msg) return;
-
-    msg.textContent = message;
+    const txt = document.getElementById("admin-toast-msg");
+    if (!toast || !txt) return;
+    txt.textContent = msg;
     toast.classList.remove("opacity-0", "translate-y-2");
     toast.classList.add("opacity-100", "translate-y-0");
-
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => {
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
       toast.classList.add("opacity-0", "translate-y-2");
       toast.classList.remove("opacity-100", "translate-y-0");
-    }, 2600);
+    }, 2500);
   }
 
-  function fileToOptimizedDataUrl(file, maxSide = 640, quality = 0.84) {
+  function fileToOptimizedDataUrl(file, maxSide = 680, quality = 0.84) {
     return new Promise((resolve, reject) => {
-      if (!file) return reject(new Error("Archivo vacío"));
+      if (!file) return reject(new Error("Sin archivo"));
       const reader = new FileReader();
-      reader.onerror = () => reject(new Error("No se pudo leer la imagen"));
+      reader.onerror = () => reject(new Error("Error lectura"));
       reader.onload = () => {
-        const dataUrl = reader.result;
-        // Si es SVG o muy liviana (< 120 KB), usar directo sin recodificar
-        if (file.type === "image/svg+xml" || file.size < 120 * 1024) {
-          resolve(dataUrl);
+        const rawUrl = reader.result;
+        if (file.type === "image/svg+xml" || file.size < 110 * 1024) {
+          resolve(rawUrl);
           return;
         }
         const img = new Image();
-        img.onerror = () => resolve(dataUrl);
+        img.onerror = () => resolve(rawUrl);
         img.onload = () => {
           let w = img.width;
           let h = img.height;
@@ -297,304 +488,850 @@
           const canvas = document.createElement("canvas");
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          const outMime = file.type === "image/png" ? "image/png" : "image/jpeg";
-          resolve(canvas.toDataURL(outMime, quality));
+          canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL(file.type === "image/png" ? "image/png" : "image/jpeg", quality));
         };
-        img.src = dataUrl;
+        img.src = rawUrl;
       };
       reader.readAsDataURL(file);
     });
   }
 
-  function persistConfigToLocalStorage(silent = false) {
-    const cfg = adminState.config;
+  function syncLegacyFeatureFlags() {
+    const cfg = studio.config;
     cfg.brand.fullName = [cfg.brand.name, cfg.brand.subtitle].filter(Boolean).join(" ").trim();
-    cfg.theme.accentHover = darkenHexColor(cfg.theme.accent);
+    cfg.theme.accent = cfg.theme.accentPrimary;
+    cfg.theme.accentHover = darkenHexColor(cfg.theme.accentPrimary);
 
+    cfg.features.enableSpecializedViewer = cfg.layout.sectionsEnabled.visor !== false;
+    cfg.features.enableWeeklyDrop = cfg.layout.sectionsEnabled.drop !== false;
+    cfg.features.enableVaultSection = cfg.layout.sectionsEnabled.vault !== false;
+    cfg.features.enablePreloader = cfg.animations.preloader !== "disabled";
+    cfg.features.enableCustomCursor = cfg.animations.customCursor !== "native";
+  }
+
+  function saveToLocalStorage(silent = true) {
+    syncLegacyFeatureFlags();
     try {
-      localStorage.setItem(SAAS_STORAGE_KEY, JSON.stringify(cfg));
-      if (!silent) {
-        showAdminToast("Cambios guardados en tiempo real.");
-      }
+      localStorage.setItem(SAAS_STORAGE_KEY, JSON.stringify(studio.config));
+      if (!silent) showStudioToast("Configuración guardada en tiempo real.");
       return true;
     } catch (err) {
-      console.error("[Admin] Error al guardar en localStorage:", err);
-      showAdminToast("Imagen demasiado pesada para localStorage. Usa una URL o foto más liviana.");
+      console.error("[Studio] Quota error:", err);
+      showStudioToast("Imagen muy pesada para almacenamiento local. Usa URL o imagen más liviana.");
       return false;
     }
   }
 
   /* ========================================================================
-     NAVEGACIÓN DE PESTAÑAS (SIDEBAR)
+     NAVEGACIÓN DE LAS 6 PESTAÑAS DEL STUDIO
      ======================================================================== */
-  const TAB_META = {
-    brand: {
-      title: "Identidad y Marca",
-      subtitle: "Personaliza nombre, logo, color activo, WhatsApp y módulos de tu tienda."
-    },
-    products: {
-      title: "Gestor de Productos",
-      subtitle: "Administra zapatos, ropa y accesorios sin código o conecta Google Sheets."
-    },
-    guide: {
-      title: "Guía Rápida / Tutorial",
-      subtitle: "Aprende a configurar colores, catálogo y WhatsApp en menos de 3 minutos."
-    }
+  const TAB_TITLES = {
+    identity: ["1. Identidad & Temas", "Configura marca, moneda, paleta dual, presets de tema y tipografía editorial."],
+    layout: ["2. Estructura y Layout", "Elige estilo de navbar, radio de esquinas, columnas, tarjetas y orden de secciones."],
+    media: ["3. Multimedia (Fotos y Videos)", "Personaliza videos/imágenes del Hero, Bento Grid, Visor 360°, Drop y pines de Outfit."],
+    widgets: ["4. Elementos Gráficos & Widgets", "Controla el ticker superior, sello circular SVG, retícula, marquee y WhatsApp flotante."],
+    animations: ["5. Animaciones, Hovers & Preloader", "Prueba en vivo efectos hover, estilos de botón CTA, reveals, preloader y cursor."],
+    catalog: ["6. Catálogo Inteligente + Google Sheets", "Gestiona zapatos, ropa y accesorios con fit, swatches, 2ª foto hover o CSV en vivo."]
   };
 
-  function switchTab(tabKey) {
-    adminState.activeTab = tabKey;
-
-    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.adminTab === tabKey);
+  function switchStudioTab(tabKey) {
+    studio.activeTab = tabKey;
+    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+      btn.classList.toggle("is-active", btn.dataset.studioTab === tabKey);
     });
 
-    ["brand", "products", "guide"].forEach((key) => {
-      const panel = document.getElementById(`tab-panel-${key}`);
-      if (panel) {
-        panel.classList.toggle("hidden", key !== tabKey);
-      }
+    Object.keys(TAB_TITLES).forEach((key) => {
+      const panel = document.getElementById(`studio-panel-${key}`);
+      if (panel) panel.classList.toggle("hidden", key !== tabKey);
     });
 
-    const meta = TAB_META[tabKey] || TAB_META.brand;
-    const titleEl = document.getElementById("topbar-tab-title");
-    const subEl = document.getElementById("topbar-tab-subtitle");
-    if (titleEl) titleEl.textContent = meta.title;
-    if (subEl) subEl.textContent = meta.subtitle;
+    const [title, sub] = TAB_TITLES[tabKey] || TAB_TITLES.identity;
+    document.getElementById("topbar-tab-title").textContent = title;
+    document.getElementById("topbar-tab-subtitle").textContent = sub;
+
+    if (tabKey === "media") renderOutfitPinsEditor();
   }
 
   /* ========================================================================
-     PESTAÑA 1: IDENTIDAD, COLOR ACTIVO, MÓDULOS Y VISTA PREVIA EN VIVO
+     PESTAÑA 1: IDENTIDAD, PALETA DUAL, PRESETS Y VISTA PREVIA EN VIVO
      ======================================================================== */
-  function applyAdminAccentUI(hexColor) {
-    const cleanHex = /^#[0-9a-fA-F]{6}$/.test(hexColor) ? hexColor.toUpperCase() : "#FF4500";
-    adminState.config.theme.accent = cleanHex;
-    adminState.config.theme.accentHover = darkenHexColor(cleanHex);
-
-    document.documentElement.style.setProperty("--admin-accent", cleanHex);
-
-    const picker = document.getElementById("inp-accent-picker");
-    const hexInp = document.getElementById("inp-accent-hex");
-    const badge = document.getElementById("preview-hex-badge");
-
-    if (picker && picker.value.toUpperCase() !== cleanHex) picker.value = cleanHex;
-    if (hexInp && hexInp.value.toUpperCase() !== cleanHex) hexInp.value = cleanHex;
-    if (badge) badge.textContent = cleanHex;
-
-    document.querySelectorAll("[data-color-preset]").forEach((btn) => {
-      const preset = String(btn.dataset.colorPreset || "").toUpperCase();
-      btn.classList.toggle("is-selected", preset === cleanHex);
-    });
+  function updateAdminBrandVars() {
+    const p = studio.config.theme.accentPrimary || "#FF4500";
+    const s = studio.config.theme.accentSecondary || "#2563EB";
+    document.documentElement.style.setProperty("--admin-primary", p);
+    document.documentElement.style.setProperty("--admin-secondary", s);
   }
 
-  function updateLivePreview() {
-    const b = adminState.config.brand;
-    const c = adminState.config.checkout;
-    const f = adminState.config.features;
+  function renderIdentityLivePreview() {
+    updateAdminBrandVars();
+    const b = studio.config.brand;
+    const t = studio.config.theme;
+    const l = studio.config.layout;
+    const c = studio.config.checkout;
 
-    const setTxt = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.textContent = val;
+    const stage = document.getElementById("live-preview-stage");
+    const navBox = document.getElementById("prev-navbar-box");
+    const cardBox = document.getElementById("prev-card-box");
+    const ctaBtn = document.getElementById("prev-cta-btn");
+    const bagPill = document.getElementById("prev-bag-pill");
+    const fitPill = document.getElementById("prev-fit-pill");
+    const priceEl = document.getElementById("prev-price");
+    const curEl = document.getElementById("prev-currency");
+    const heroHeading = document.getElementById("prev-hero-heading");
+
+    if (!stage) return;
+
+    const radius = Number(l.borderRadius ?? 16);
+    stage.style.backgroundColor = t.bgMain;
+    stage.style.borderColor = t.borderTech;
+    stage.style.color = t.textMain;
+
+    const fontMap = {
+      apple: "'Inter', sans-serif",
+      streetwear: "'Space Grotesk', sans-serif",
+      luxury: "'Playfair Display', serif",
+      urban: "'Syne', sans-serif"
     };
+    if (heroHeading) heroHeading.style.fontFamily = fontMap[t.fontPreset] || fontMap.streetwear;
+
+    if (navBox) {
+      navBox.style.backgroundColor = l.navbarStyle === "minimal" ? "transparent" : t.bgSection;
+      navBox.style.borderColor = l.navbarStyle === "minimal" ? "transparent" : t.borderTech;
+      navBox.style.borderRadius = l.navbarStyle === "capsule" ? "9999px" : l.navbarStyle === "full" ? "0px" : `${radius}px`;
+    }
+
+    if (cardBox) {
+      cardBox.style.backgroundColor = t.bgCard;
+      cardBox.style.borderColor = l.cardStyle === "floating" ? "transparent" : t.borderTech;
+      cardBox.style.borderRadius = `${radius}px`;
+      cardBox.style.boxShadow = l.cardStyle === "floating" ? "0 14px 30px -12px rgba(0,0,0,0.18)" : "none";
+    }
+
+    const grad = `linear-gradient(135deg, ${t.accentPrimary}, ${t.accentSecondary})`;
+    if (bagPill) bagPill.style.background = grad;
+    if (ctaBtn) {
+      ctaBtn.style.backgroundColor = t.accentPrimary;
+      ctaBtn.style.borderRadius = radius === 0 ? "0px" : radius >= 20 ? "9999px" : `${radius}px`;
+    }
+    if (fitPill) {
+      fitPill.style.color = t.accentSecondary;
+      fitPill.style.border = `1px solid ${t.accentSecondary}`;
+    }
+    if (priceEl) {
+      priceEl.style.color = t.accentPrimary;
+      priceEl.textContent = `${c.currencySymbol}78`;
+    }
+    if (curEl) curEl.textContent = c.currency;
 
     const nameVal = b.name || "MI TIENDA";
     const subVal = b.subtitle ? (b.subtitle.endsWith(".") ? b.subtitle : `${b.subtitle}.`) : "";
+    document.getElementById("prev-brand-name").textContent = nameVal;
+    document.getElementById("prev-hero-name").textContent = nameVal;
+    const subEl = document.getElementById("prev-hero-sub");
+    subEl.textContent = ` ${subVal}`;
+    subEl.style.color = t.accentPrimary;
 
-    setTxt("prev-brand-name", nameVal);
-    setTxt("prev-hero-name", nameVal);
-    setTxt("prev-hero-sub", subVal);
-    setTxt("prev-tagline", b.tagline || "CALZADO, ROPA Y ACCESORIOS");
-    setTxt(
-      "prev-hero-desc",
-      b.heroDescription || "Catálogo online con pedidos directos a tu WhatsApp."
-    );
-    setTxt("prev-wa-display", `WA: ${c.whatsappNumber || "Sin número"}`);
+    document.getElementById("prev-tagline").textContent = b.tagline || "NUEVA COLECCIÓN";
+    document.getElementById("prev-hero-desc").textContent = b.heroDescription || "";
 
     const logoImg = document.getElementById("prev-logo-img");
-    const monogram = document.getElementById("prev-logo-monogram");
+    const logoBadge = document.getElementById("prev-logo-badge");
     if (b.logoUrl && b.logoUrl.trim()) {
-      if (logoImg) {
-        logoImg.src = b.logoUrl.trim();
-        logoImg.classList.remove("hidden");
-      }
-      if (monogram) monogram.classList.add("hidden");
+      logoImg.src = b.logoUrl.trim();
+      logoImg.classList.remove("hidden");
+      logoBadge.classList.add("hidden");
     } else {
-      if (logoImg) logoImg.classList.add("hidden");
-      if (monogram) {
-        monogram.textContent = nameVal.trim().charAt(0).toUpperCase() || "V";
-        monogram.classList.remove("hidden");
-      }
-    }
-
-    const pillsWrap = document.getElementById("prev-modules-pills");
-    if (pillsWrap) {
-      const modules = [
-        ["Visor", f.enableSpecializedViewer !== false],
-        ["Drop", f.enableWeeklyDrop !== false],
-        ["Overlay", f.enableBlueprintOverlay !== false]
-      ];
-      pillsWrap.innerHTML = modules
-        .map(
-          ([label, on]) => `
-          <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
-            on
-              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-              : "bg-slate-100 text-slate-400 border-slate-200 line-through"
-          }">
-            ${label}: ${on ? "ON" : "OFF"}
-          </span>
-        `
-        )
-        .join("");
+      logoImg.classList.add("hidden");
+      logoBadge.classList.remove("hidden");
+      logoBadge.style.background = grad;
+      logoBadge.textContent = nameVal.trim().charAt(0).toUpperCase() || "V";
     }
   }
 
-  function hydrateBrandTabInputs() {
-    const b = adminState.config.brand;
-    const c = adminState.config.checkout;
-    const f = adminState.config.features;
+  function hydrateTab1() {
+    const b = studio.config.brand;
+    const t = studio.config.theme;
+    const c = studio.config.checkout;
 
-    const setVal = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.value = val ?? "";
-    };
+    document.getElementById("inp-brand-name").value = b.name || "";
+    document.getElementById("inp-brand-subtitle").value = b.subtitle || "";
+    document.getElementById("inp-brand-tagline").value = b.tagline || "";
+    document.getElementById("inp-hero-desc").value = b.heroDescription || "";
+    document.getElementById("inp-whatsapp").value = c.whatsappNumber || "";
+    document.getElementById("inp-instagram").value = b.instagram || "";
+    document.getElementById("inp-location").value = b.location || "";
+    document.getElementById("inp-logo-url").value = b.logoUrl || "";
+    document.getElementById("inp-favicon-url").value = b.faviconUrl || "";
 
-    setVal("inp-brand-name", b.name);
-    setVal("inp-brand-subtitle", b.subtitle);
-    setVal("inp-brand-tagline", b.tagline);
-    setVal("inp-hero-desc", b.heroDescription);
-    setVal("inp-whatsapp", c.whatsappNumber);
-    setVal("inp-location", b.location);
-    setVal("inp-instagram", b.instagram);
-    setVal("inp-schedule", b.schedule);
-    setVal("inp-logo-url", b.logoUrl);
+    const curSelect = document.getElementById("inp-currency-select");
+    const curVal = `${c.currency}|${c.currencySymbol}`;
+    if ([...curSelect.options].some((o) => o.value === curVal)) {
+      curSelect.value = curVal;
+    }
 
-    const setCheck = (id, val) => {
-      const el = document.getElementById(id);
-      if (el) el.checked = val !== false;
-    };
+    document.getElementById("inp-primary-picker").value = t.accentPrimary;
+    document.getElementById("inp-primary-hex").value = t.accentPrimary;
+    document.getElementById("inp-secondary-picker").value = t.accentSecondary;
+    document.getElementById("inp-secondary-hex").value = t.accentSecondary;
 
-    setCheck("sw-specialized-viewer", f.enableSpecializedViewer);
-    setCheck("sw-weekly-drop", f.enableWeeklyDrop);
-    setCheck("sw-blueprint-overlay", f.enableBlueprintOverlay);
-    setCheck("sw-vault-section", f.enableVaultSection);
+    document.getElementById("inp-bg-main-picker").value = t.bgMain;
+    document.getElementById("lbl-bg-main-hex").textContent = t.bgMain.toUpperCase();
+    document.getElementById("inp-bg-card-picker").value = t.bgCard;
+    document.getElementById("lbl-bg-card-hex").textContent = t.bgCard.toUpperCase();
 
-    applyAdminAccentUI(adminState.config.theme.accent || "#FF4500");
-    updateLivePreview();
+    document.querySelectorAll("[data-theme-preset]").forEach((btn) => {
+      btn.classList.toggle("is-selected", btn.dataset.themePreset === t.preset);
+    });
+    document.querySelectorAll("[data-font-preset]").forEach((btn) => {
+      btn.classList.toggle("is-selected", btn.dataset.fontPreset === t.fontPreset);
+    });
+
+    renderIdentityLivePreview();
   }
 
-  function bindBrandTabEvents() {
-    const bindInput = (id, setter) => {
+  function bindTab1Events() {
+    const bindTxt = (id, fn) => {
       const el = document.getElementById(id);
       if (!el) return;
       el.addEventListener("input", () => {
-        setter(el.value);
-        updateLivePreview();
+        fn(el.value);
+        saveToLocalStorage(true);
+        renderIdentityLivePreview();
       });
     };
 
-    bindInput("inp-brand-name", (v) => {
-      adminState.config.brand.name = v.trim();
-    });
-    bindInput("inp-brand-subtitle", (v) => {
-      adminState.config.brand.subtitle = v.trim();
-    });
-    bindInput("inp-brand-tagline", (v) => {
-      adminState.config.brand.tagline = v.trim();
-    });
-    bindInput("inp-hero-desc", (v) => {
-      adminState.config.brand.heroDescription = v.trim();
-    });
-    bindInput("inp-whatsapp", (v) => {
-      adminState.config.checkout.whatsappNumber = v.replace(/[^0-9]/g, "");
-    });
-    bindInput("inp-location", (v) => {
-      adminState.config.brand.location = v.trim();
-    });
-    bindInput("inp-instagram", (v) => {
-      adminState.config.brand.instagram = v.trim();
-    });
-    bindInput("inp-schedule", (v) => {
-      adminState.config.brand.schedule = v.trim();
-    });
-    bindInput("inp-logo-url", (v) => {
-      adminState.config.brand.logoUrl = v.trim();
+    bindTxt("inp-brand-name", (v) => (studio.config.brand.name = v.trim()));
+    bindTxt("inp-brand-subtitle", (v) => (studio.config.brand.subtitle = v.trim()));
+    bindTxt("inp-brand-tagline", (v) => (studio.config.brand.tagline = v.trim()));
+    bindTxt("inp-hero-desc", (v) => (studio.config.brand.heroDescription = v.trim()));
+    bindTxt("inp-whatsapp", (v) => (studio.config.checkout.whatsappNumber = v.replace(/[^0-9]/g, "")));
+    bindTxt("inp-instagram", (v) => (studio.config.brand.instagram = v.trim()));
+    bindTxt("inp-location", (v) => (studio.config.brand.location = v.trim()));
+    bindTxt("inp-logo-url", (v) => (studio.config.brand.logoUrl = v.trim()));
+    bindTxt("inp-favicon-url", (v) => (studio.config.brand.faviconUrl = v.trim()));
+
+    document.getElementById("inp-currency-select").addEventListener("change", (e) => {
+      const [code, sym] = e.target.value.split("|");
+      studio.config.checkout.currency = code;
+      studio.config.checkout.currencySymbol = sym;
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+      renderProductsTable();
     });
 
-    const logoFileInp = document.getElementById("inp-logo-file");
-    if (logoFileInp) {
-      logoFileInp.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const dataUrl = await fileToOptimizedDataUrl(file, 360, 0.88);
-          adminState.config.brand.logoUrl = dataUrl;
-          const urlInp = document.getElementById("inp-logo-url");
-          if (urlInp) urlInp.value = dataUrl;
-          updateLivePreview();
-          showAdminToast("Logo cargado correctamente.");
-        } catch (_) {
-          showAdminToast("No se pudo cargar la imagen del logo.");
-        }
-      });
-    }
+    document.getElementById("inp-logo-file").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = await fileToOptimizedDataUrl(file, 360, 0.88);
+      studio.config.brand.logoUrl = url;
+      document.getElementById("inp-logo-url").value = url;
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+      showStudioToast("Logo cargado.");
+    });
 
-    const clearLogoBtn = document.getElementById("clear-logo-btn");
-    if (clearLogoBtn) {
-      clearLogoBtn.addEventListener("click", () => {
-        adminState.config.brand.logoUrl = "";
-        const urlInp = document.getElementById("inp-logo-url");
-        if (urlInp) urlInp.value = "";
-        updateLivePreview();
-      });
-    }
+    document.getElementById("clear-logo-btn").addEventListener("click", () => {
+      studio.config.brand.logoUrl = "";
+      document.getElementById("inp-logo-url").value = "";
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+    });
 
-    document.querySelectorAll("[data-color-preset]").forEach((btn) => {
+    document.getElementById("inp-favicon-file").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = await fileToOptimizedDataUrl(file, 128, 0.9);
+      studio.config.brand.faviconUrl = url;
+      document.getElementById("inp-favicon-url").value = url;
+      saveToLocalStorage(true);
+      showStudioToast("Favicon personalizado cargado.");
+    });
+
+    const setPrimary = (hex) => {
+      const clean = hex.toUpperCase();
+      studio.config.theme.accentPrimary = clean;
+      document.getElementById("inp-primary-picker").value = clean;
+      document.getElementById("inp-primary-hex").value = clean;
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+    };
+
+    const setSecondary = (hex) => {
+      const clean = hex.toUpperCase();
+      studio.config.theme.accentSecondary = clean;
+      document.getElementById("inp-secondary-picker").value = clean;
+      document.getElementById("inp-secondary-hex").value = clean;
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+    };
+
+    document.getElementById("inp-primary-picker").addEventListener("input", (e) => setPrimary(e.target.value));
+    document.getElementById("inp-primary-hex").addEventListener("input", (e) => {
+      const v = e.target.value.startsWith("#") ? e.target.value : `#${e.target.value}`;
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) setPrimary(v);
+    });
+    document.querySelectorAll("[data-quick-primary]").forEach((btn) => {
+      btn.addEventListener("click", () => setPrimary(btn.dataset.quickPrimary));
+    });
+
+    document.getElementById("inp-secondary-picker").addEventListener("input", (e) => setSecondary(e.target.value));
+    document.getElementById("inp-secondary-hex").addEventListener("input", (e) => {
+      const v = e.target.value.startsWith("#") ? e.target.value : `#${e.target.value}`;
+      if (/^#[0-9a-fA-F]{6}$/.test(v)) setSecondary(v);
+    });
+    document.querySelectorAll("[data-quick-secondary]").forEach((btn) => {
+      btn.addEventListener("click", () => setSecondary(btn.dataset.quickSecondary));
+    });
+
+    // Presets de Tema
+    document.querySelectorAll("[data-theme-preset]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        applyAdminAccentUI(btn.dataset.colorPreset);
-        updateLivePreview();
+        const key = btn.dataset.themePreset;
+        const presetVals = THEME_PRESETS[key];
+        if (!presetVals) return;
+        Object.assign(studio.config.theme, presetVals, { preset: key });
+        hydrateTab1();
+        saveToLocalStorage(true);
       });
     });
 
-    const picker = document.getElementById("inp-accent-picker");
-    if (picker) {
-      picker.addEventListener("input", () => {
-        applyAdminAccentUI(picker.value);
-        updateLivePreview();
-      });
-    }
+    // Pickers libres de Fondo y Tarjetas
+    document.getElementById("inp-bg-main-picker").addEventListener("input", (e) => {
+      const val = e.target.value.toUpperCase();
+      studio.config.theme.bgMain = val;
+      studio.config.theme.bgSection = val;
+      studio.config.theme.preset = "custom";
+      const isDark = getHexLuminance(val) < 0.32;
+      studio.config.theme.textMain = isDark ? "#F8FAFC" : "#0F1115";
+      studio.config.theme.textMuted = isDark ? "#94A3B8" : "#5E6573";
+      studio.config.theme.borderTech = isDark ? "#2A2F3D" : "#E2E5EC";
+      document.getElementById("lbl-bg-main-hex").textContent = val;
+      document.querySelectorAll("[data-theme-preset]").forEach((b) => b.classList.remove("is-selected"));
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+    });
 
-    const hexInp = document.getElementById("inp-accent-hex");
-    if (hexInp) {
-      hexInp.addEventListener("input", () => {
-        let val = hexInp.value.trim();
-        if (val && !val.startsWith("#")) val = `#${val}`;
-        if (/^#[0-9a-fA-F]{6}$/.test(val)) {
-          applyAdminAccentUI(val);
-          updateLivePreview();
-        }
-      });
-    }
+    document.getElementById("inp-bg-card-picker").addEventListener("input", (e) => {
+      const val = e.target.value.toUpperCase();
+      studio.config.theme.bgCard = val;
+      studio.config.theme.preset = "custom";
+      document.getElementById("lbl-bg-card-hex").textContent = val;
+      document.querySelectorAll("[data-theme-preset]").forEach((b) => b.classList.remove("is-selected"));
+      saveToLocalStorage(true);
+      renderIdentityLivePreview();
+    });
 
-    const bindSwitch = (id, featureKey) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-      el.addEventListener("change", () => {
-        adminState.config.features[featureKey] = Boolean(el.checked);
-        updateLivePreview();
+    // Tipografía
+    document.querySelectorAll("[data-font-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        studio.config.theme.fontPreset = btn.dataset.fontPreset;
+        document.querySelectorAll("[data-font-preset]").forEach((b) => {
+          b.classList.toggle("is-selected", b === btn);
+        });
+        saveToLocalStorage(true);
+        renderIdentityLivePreview();
       });
-    };
-
-    bindSwitch("sw-specialized-viewer", "enableSpecializedViewer");
-    bindSwitch("sw-weekly-drop", "enableWeeklyDrop");
-    bindSwitch("sw-blueprint-overlay", "enableBlueprintOverlay");
-    bindSwitch("sw-vault-section", "enableVaultSection");
+    });
   }
 
   /* ========================================================================
-     PESTAÑA 2: GESTOR DE PRODUCTOS + CONEXIÓN GOOGLE SHEETS CSV
+     PESTAÑA 2: ESTRUCTURA, LAYOUT Y GESTOR DE SECCIONES (ORDEN ↑ / ↓)
+     ======================================================================== */
+  function renderSectionsOrderManager() {
+    const listWrap = document.getElementById("sections-order-list");
+    if (!listWrap) return;
+
+    const order = studio.config.layout.sectionOrder;
+    const enabled = studio.config.layout.sectionsEnabled;
+
+    listWrap.innerHTML = order
+      .map((secId, idx) => {
+        const info = SECTION_LABELS[secId] || { title: secId, desc: "" };
+        const isOn = enabled[secId] !== false;
+        return `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="flex flex-col gap-0.5">
+                <button
+                  type="button"
+                  data-sec-move="${secId}"
+                  data-dir="-1"
+                  ${idx === 0 ? "disabled" : ""}
+                  class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30"
+                  title="Subir sección"
+                >↑</button>
+                <button
+                  type="button"
+                  data-sec-move="${secId}"
+                  data-dir="1"
+                  ${idx === order.length - 1 ? "disabled" : ""}
+                  class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30"
+                  title="Bajar sección"
+                >↓</button>
+              </div>
+              <div class="min-w-0">
+                <span class="text-xs font-bold block truncate ${isOn ? "text-[#0F1115]" : "text-slate-400 line-through"}">
+                  ${idx + 1}. ${info.title}
+                </span>
+                <span class="text-[11px] text-slate-500 block truncate">${info.desc}</span>
+              </div>
+            </div>
+
+            <label class="relative inline-block w-11 h-6 shrink-0 cursor-pointer">
+              <input type="checkbox" data-sec-toggle="${secId}" class="toggle-checkbox sr-only" ${isOn ? "checked" : ""} />
+              <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5 transition-colors">
+                <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+              </span>
+            </label>
+          </div>
+        `;
+      })
+      .join("");
+
+    listWrap.querySelectorAll("[data-sec-move]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const secId = btn.dataset.secMove;
+        const dir = Number(btn.dataset.dir);
+        const idx = order.indexOf(secId);
+        const nextIdx = idx + dir;
+        if (idx < 0 || nextIdx < 0 || nextIdx >= order.length) return;
+        const temp = order[idx];
+        order[idx] = order[nextIdx];
+        order[nextIdx] = temp;
+        saveToLocalStorage(true);
+        renderSectionsOrderManager();
+      });
+    });
+
+    listWrap.querySelectorAll("[data-sec-toggle]").forEach((chk) => {
+      chk.addEventListener("change", () => {
+        enabled[chk.dataset.secToggle] = chk.checked;
+        saveToLocalStorage(true);
+        renderSectionsOrderManager();
+      });
+    });
+  }
+
+  function hydrateAndBindTab2() {
+    const l = studio.config.layout;
+
+    const refreshTab2Selections = () => {
+      document.querySelectorAll("[data-navbar-choice]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.navbarChoice === l.navbarStyle);
+      });
+      document.querySelectorAll("[data-radius-preset]").forEach((b) => {
+        b.classList.toggle("is-selected", Number(b.dataset.radiusPreset) === Number(l.borderRadius));
+      });
+      document.querySelectorAll("[data-cols-choice]").forEach((b) => {
+        b.classList.toggle("is-selected", Number(b.dataset.colsChoice) === Number(l.catalogColumns));
+      });
+      document.querySelectorAll("[data-cardstyle-choice]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.cardstyleChoice === l.cardStyle);
+      });
+      document.getElementById("inp-radius-slider").value = l.borderRadius;
+      document.getElementById("lbl-radius-val").textContent = `${l.borderRadius}px`;
+      document.getElementById("sw-sec-ticker").checked = l.sectionsEnabled.ticker !== false;
+    };
+
+    refreshTab2Selections();
+    renderSectionsOrderManager();
+
+    document.querySelectorAll("[data-navbar-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        l.navbarStyle = btn.dataset.navbarChoice;
+        refreshTab2Selections();
+        renderIdentityLivePreview();
+        saveToLocalStorage(true);
+      });
+    });
+
+    document.querySelectorAll("[data-radius-preset]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        l.borderRadius = Number(btn.dataset.radiusPreset);
+        refreshTab2Selections();
+        renderIdentityLivePreview();
+        saveToLocalStorage(true);
+      });
+    });
+
+    document.getElementById("inp-radius-slider").addEventListener("input", (e) => {
+      l.borderRadius = Number(e.target.value);
+      refreshTab2Selections();
+      renderIdentityLivePreview();
+      saveToLocalStorage(true);
+    });
+
+    document.querySelectorAll("[data-cols-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        l.catalogColumns = Number(btn.dataset.colsChoice);
+        refreshTab2Selections();
+        saveToLocalStorage(true);
+      });
+    });
+
+    document.querySelectorAll("[data-cardstyle-choice]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        l.cardStyle = btn.dataset.cardstyleChoice;
+        refreshTab2Selections();
+        renderIdentityLivePreview();
+        saveToLocalStorage(true);
+      });
+    });
+
+    document.getElementById("sw-sec-ticker").addEventListener("change", (e) => {
+      l.sectionsEnabled.ticker = e.target.checked;
+      studio.config.widgets.ticker.enabled = e.target.checked;
+      document.getElementById("sw-widget-ticker").checked = e.target.checked;
+      saveToLocalStorage(true);
+    });
+  }
+
+  /* ========================================================================
+     PESTAÑA 3: MULTIMEDIA & EDITOR DE PINES DE "COMPLETA EL OUTFIT"
+     ======================================================================== */
+  function renderOutfitPinsEditor() {
+    const container = document.getElementById("admin-outfit-pins-editor");
+    if (!container) return;
+
+    const prods = studio.config.catalog.products || [];
+    const pins = studio.config.outfit.hotspots || [];
+
+    container.innerHTML = pins
+      .map((pin, idx) => {
+        const opts = prods
+          .map(
+            (p) =>
+              `<option value="${p.id}" ${String(p.id) === String(pin.productId) ? "selected" : ""}>${p.itemCode} — ${p.name} ($${p.price})</option>`
+          )
+          .join("");
+
+        return `
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 grid grid-cols-1 sm:grid-cols-12 gap-2 items-center text-xs">
+            <input
+              type="text"
+              data-pin-label="${idx}"
+              value="${pin.label || ""}"
+              placeholder="Etiqueta"
+              class="sm:col-span-3 h-8 px-2.5 rounded-lg bg-white border border-slate-200 font-semibold"
+            />
+            <select
+              data-pin-prod="${idx}"
+              class="sm:col-span-5 h-8 px-2 rounded-lg bg-white border border-slate-200 text-[11px]"
+            >
+              ${opts}
+            </select>
+            <div class="sm:col-span-4 flex items-center gap-1.5 font-mono text-[11px]">
+              <span>X%</span>
+              <input type="number" min="5" max="95" data-pin-x="${idx}" value="${pin.x}" class="w-14 h-8 px-1.5 rounded-lg bg-white border border-slate-200 text-center" />
+              <span>Y%</span>
+              <input type="number" min="5" max="95" data-pin-y="${idx}" value="${pin.y}" class="w-14 h-8 px-1.5 rounded-lg bg-white border border-slate-200 text-center" />
+            </div>
+          </div>
+        `;
+      })
+      .join("");
+
+    container.querySelectorAll("[data-pin-label]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        pins[Number(inp.dataset.pinLabel)].label = inp.value;
+        saveToLocalStorage(true);
+      });
+    });
+    container.querySelectorAll("[data-pin-prod]").forEach((sel) => {
+      sel.addEventListener("change", () => {
+        const val = sel.value;
+        pins[Number(sel.dataset.pinProd)].productId = Number(val) || val;
+        saveToLocalStorage(true);
+      });
+    });
+    container.querySelectorAll("[data-pin-x]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        pins[Number(inp.dataset.pinX)].x = Math.max(5, Math.min(95, Number(inp.value) || 50));
+        saveToLocalStorage(true);
+      });
+    });
+    container.querySelectorAll("[data-pin-y]").forEach((inp) => {
+      inp.addEventListener("input", () => {
+        pins[Number(inp.dataset.pinY)].y = Math.max(5, Math.min(95, Number(inp.value) || 50));
+        saveToLocalStorage(true);
+      });
+    });
+  }
+
+  function hydrateAndBindTab3() {
+    const m = studio.config.media;
+
+    const refreshTypeToggles = () => {
+      document.querySelectorAll("[data-hero-type]").forEach((b) => {
+        const on = b.dataset.heroType === m.heroType;
+        b.className = `px-3.5 py-1.5 rounded-lg ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+      });
+      document.querySelectorAll("[data-drop-type]").forEach((b) => {
+        const on = b.dataset.dropType === m.dropType;
+        b.className = `px-3.5 py-1.5 rounded-lg ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+      });
+    };
+
+    refreshTypeToggles();
+
+    document.querySelectorAll("[data-hero-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        m.heroType = btn.dataset.heroType;
+        refreshTypeToggles();
+        saveToLocalStorage(true);
+      });
+    });
+
+    document.querySelectorAll("[data-drop-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        m.dropType = btn.dataset.dropType;
+        refreshTypeToggles();
+        saveToLocalStorage(true);
+      });
+    });
+
+    const bindMediaField = (id, getter, setter) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.value = getter() || "";
+      el.addEventListener("input", () => {
+        setter(el.value.trim());
+        saveToLocalStorage(true);
+      });
+    };
+
+    bindMediaField("inp-media-hero-video", () => m.heroVideo, (v) => (m.heroVideo = v));
+    bindMediaField("inp-media-hero-image", () => m.heroImage, (v) => {
+      m.heroImage = v;
+      m.heroPoster = v;
+    });
+    bindMediaField("inp-media-drop-video", () => m.dropVideo, (v) => (m.dropVideo = v));
+    bindMediaField("inp-media-drop-poster", () => m.dropPoster, (v) => (m.dropPoster = v));
+
+    bindMediaField("inp-bento-calzado", () => m.bento.calzadoImg, (v) => (m.bento.calzadoImg = v));
+    bindMediaField("inp-bento-ropa", () => m.bento.ropaImg, (v) => (m.bento.ropaImg = v));
+    bindMediaField("inp-bento-accesorios", () => m.bento.accesoriosImg, (v) => (m.bento.accesoriosImg = v));
+    bindMediaField("inp-bento-drops", () => m.bento.dropsImg, (v) => (m.bento.dropsImg = v));
+
+    [0, 1, 2, 3].forEach((idx) => {
+      bindMediaField(
+        `inp-visor-${idx}`,
+        () => m.visorFrames[idx],
+        (v) => {
+          m.visorFrames[idx] = v;
+        }
+      );
+    });
+
+    bindMediaField("inp-outfit-image", () => m.outfitImage, (v) => (m.outfitImage = v));
+
+    // Subidores universales Base64 para campos multimedia
+    document.querySelectorAll(".media-file-uploader").forEach((fileInp) => {
+      fileInp.addEventListener("change", async (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const targetId = fileInp.dataset.uploadTarget;
+        const targetEl = document.getElementById(targetId);
+        if (!targetEl) return;
+        const dataUrl = await fileToOptimizedDataUrl(file, 720, 0.82);
+        targetEl.value = dataUrl;
+        targetEl.dispatchEvent(new Event("input"));
+        showStudioToast("Imagen multimedia cargada.");
+      });
+    });
+
+    renderOutfitPinsEditor();
+  }
+
+  /* ========================================================================
+     PESTAÑA 4: ELEMENTOS GRÁFICOS & WIDGETS
+     ======================================================================== */
+  function hydrateAndBindTab4() {
+    const w = studio.config.widgets;
+    const f = studio.config.features;
+
+    const swTicker = document.getElementById("sw-widget-ticker");
+    const inpTicker = document.getElementById("inp-widget-ticker-text");
+    swTicker.checked = w.ticker.enabled !== false;
+    inpTicker.value = w.ticker.text || "";
+
+    swTicker.addEventListener("change", () => {
+      w.ticker.enabled = swTicker.checked;
+      studio.config.layout.sectionsEnabled.ticker = swTicker.checked;
+      document.getElementById("sw-sec-ticker").checked = swTicker.checked;
+      saveToLocalStorage(true);
+    });
+    inpTicker.addEventListener("input", () => {
+      w.ticker.text = inpTicker.value;
+      saveToLocalStorage(true);
+    });
+
+    const swMarquee = document.getElementById("sw-widget-marquee");
+    const inpMarquee = document.getElementById("inp-widget-marquee-text");
+    swMarquee.checked = w.marquee.enabled !== false;
+    inpMarquee.value = w.marquee.text || "";
+    swMarquee.addEventListener("change", () => {
+      w.marquee.enabled = swMarquee.checked;
+      saveToLocalStorage(true);
+    });
+    inpMarquee.addEventListener("input", () => {
+      w.marquee.text = inpMarquee.value;
+      saveToLocalStorage(true);
+    });
+
+    const swGrid = document.getElementById("sw-widget-grid");
+    const inpGridOp = document.getElementById("inp-widget-grid-opacity");
+    const lblGridOp = document.getElementById("lbl-grid-opacity");
+    swGrid.checked = w.techGrid.enabled !== false;
+    inpGridOp.value = w.techGrid.opacity || 0.04;
+    lblGridOp.textContent = `${Math.round((w.techGrid.opacity || 0.04) * 100)}%`;
+
+    swGrid.addEventListener("change", () => {
+      w.techGrid.enabled = swGrid.checked;
+      saveToLocalStorage(true);
+    });
+    inpGridOp.addEventListener("input", () => {
+      w.techGrid.opacity = Number(inpGridOp.value);
+      lblGridOp.textContent = `${Math.round(w.techGrid.opacity * 100)}%`;
+      saveToLocalStorage(true);
+    });
+
+    const swSeal = document.getElementById("sw-widget-seal");
+    const inpSealTxt = document.getElementById("inp-widget-seal-text");
+    const selSealPlace = document.getElementById("inp-widget-seal-place");
+    swSeal.checked = w.rotatingSeal.enabled !== false;
+    inpSealTxt.value = w.rotatingSeal.text || "";
+    selSealPlace.value = w.rotatingSeal.placement || "both";
+
+    swSeal.addEventListener("change", () => {
+      w.rotatingSeal.enabled = swSeal.checked;
+      saveToLocalStorage(true);
+    });
+    inpSealTxt.addEventListener("input", () => {
+      w.rotatingSeal.text = inpSealTxt.value;
+      saveToLocalStorage(true);
+    });
+    selSealPlace.addEventListener("change", () => {
+      w.rotatingSeal.placement = selSealPlace.value;
+      saveToLocalStorage(true);
+    });
+
+    const swWa = document.getElementById("sw-widget-wa");
+    const selWaPos = document.getElementById("inp-widget-wa-pos");
+    const inpWaMsg = document.getElementById("inp-widget-wa-msg");
+    swWa.checked = w.floatingWhatsapp.enabled !== false;
+    selWaPos.value = w.floatingWhatsapp.position || "right";
+    inpWaMsg.value = w.floatingWhatsapp.welcomeMessage || "";
+
+    swWa.addEventListener("change", () => {
+      w.floatingWhatsapp.enabled = swWa.checked;
+      saveToLocalStorage(true);
+    });
+    selWaPos.addEventListener("change", () => {
+      w.floatingWhatsapp.position = selWaPos.value;
+      saveToLocalStorage(true);
+    });
+    inpWaMsg.addEventListener("input", () => {
+      w.floatingWhatsapp.welcomeMessage = inpWaMsg.value;
+      saveToLocalStorage(true);
+    });
+
+    const swBp = document.getElementById("sw-blueprint-overlay");
+    swBp.checked = f.enableBlueprintOverlay !== false;
+    swBp.addEventListener("change", () => {
+      f.enableBlueprintOverlay = swBp.checked;
+      saveToLocalStorage(true);
+    });
+  }
+
+  /* ========================================================================
+     PESTAÑA 5: ANIMACIONES, HOVERS Y MINI-PLAYGROUND INTERACTIVO
+     ======================================================================== */
+  function hydrateAndBindTab5() {
+    const a = studio.config.animations;
+    const pgCard = document.getElementById("pg-demo-card");
+    const pgBtn = document.getElementById("pg-demo-btn");
+    const pgSummary = document.getElementById("pg-status-summary");
+
+    function syncAnimUI() {
+      document.querySelectorAll("[data-anim-hover]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.animHover === a.cardHover);
+      });
+      document.querySelectorAll("[data-anim-btn]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.animBtn === a.buttonStyle);
+      });
+      document.querySelectorAll("[data-anim-reveal]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.animReveal === a.scrollReveal);
+      });
+      document.querySelectorAll("[data-anim-preloader]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.animPreloader === a.preloader);
+      });
+      document.querySelectorAll("[data-anim-cursor]").forEach((b) => {
+        b.classList.toggle("is-selected", b.dataset.animCursor === a.customCursor);
+      });
+
+      if (pgCard) {
+        pgCard.dataset.hover = a.cardHover;
+        pgCard.style.transform = "";
+      }
+      if (pgBtn) {
+        pgBtn.dataset.btn = a.buttonStyle;
+        pgBtn.style.transform = "";
+      }
+      if (pgSummary) {
+        pgSummary.textContent = `Hover: ${a.cardHover} • CTA: ${a.buttonStyle} • Preloader: ${a.preloader}`;
+      }
+    }
+
+    syncAnimUI();
+
+    const bindGroup = (attr, prop) => {
+      document.querySelectorAll(`[${attr}]`).forEach((btn) => {
+        btn.addEventListener("click", () => {
+          a[prop] = btn.getAttribute(attr);
+          syncAnimUI();
+          saveToLocalStorage(true);
+        });
+      });
+    };
+
+    bindGroup("data-anim-hover", "cardHover");
+    bindGroup("data-anim-btn", "buttonStyle");
+    bindGroup("data-anim-reveal", "scrollReveal");
+    bindGroup("data-anim-preloader", "preloader");
+    bindGroup("data-anim-cursor", "customCursor");
+
+    // Efecto 3D real y botón magnético dentro del Laboratorio Interactivo
+    if (pgCard) {
+      pgCard.addEventListener("mousemove", (e) => {
+        if (a.cardHover !== "tilt-3d") return;
+        const rect = pgCard.getBoundingClientRect();
+        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+        pgCard.style.transform = `perspective(700px) rotateX(${(-ny * 7).toFixed(2)}deg) rotateY(${(nx * 8).toFixed(2)}deg)`;
+      });
+      pgCard.addEventListener("mouseleave", () => {
+        pgCard.style.transform = "";
+      });
+    }
+
+    if (pgBtn) {
+      pgBtn.addEventListener("mousemove", (e) => {
+        if (a.buttonStyle !== "magnetic") return;
+        const rect = pgBtn.getBoundingClientRect();
+        const rx = e.clientX - (rect.left + rect.width / 2);
+        const ry = e.clientY - (rect.top + rect.height / 2);
+        pgBtn.style.transform = `translate(${(rx * 0.22).toFixed(1)}px, ${(ry * 0.28).toFixed(1)}px)`;
+      });
+      pgBtn.addEventListener("mouseleave", () => {
+        pgBtn.style.transform = "";
+      });
+    }
+  }
+
+  /* ========================================================================
+     PESTAÑA 6: CATÁLOGO INTELIGENTE + GOOGLE SHEETS CSV
      ======================================================================== */
   function parseCSVText(csvText) {
     const text = String(csvText || "").replace(/^\uFEFF/, "");
@@ -606,7 +1343,6 @@
     for (let i = 0; i < text.length; i++) {
       const ch = text[i];
       const next = text[i + 1];
-
       if (inQuotes) {
         if (ch === '"' && next === '"') {
           currentField += '"';
@@ -636,78 +1372,62 @@
         currentField += ch;
       }
     }
-
     if (currentField.length > 0 || currentRow.length > 0) {
       currentRow.push(currentField);
       rows.push(currentRow);
     }
-
     if (rows.length < 2) return [];
-
     const headers = rows[0].map((h) => h.trim());
-    const records = [];
-    for (let r = 1; r < rows.length; r++) {
-      const values = rows[r];
-      if (values.length === 1 && values[0].trim() === "") continue;
+    return rows.slice(1).reduce((acc, values) => {
+      if (values.length === 1 && values[0].trim() === "") return acc;
       const obj = {};
-      headers.forEach((header, idx) => {
-        if (!header) return;
-        obj[header] = values[idx] !== undefined ? values[idx].trim() : "";
+      headers.forEach((h, idx) => {
+        if (h) obj[h] = values[idx] !== undefined ? values[idx].trim() : "";
       });
-      records.push(obj);
-    }
-    return records;
+      acc.push(obj);
+      return acc;
+    }, []);
   }
 
-  function updateCatalogSourcePills() {
-    const src = adminState.config.catalog.source || "local";
+  function updateCatalogSourceButtons() {
+    const src = studio.config.catalog.source || "local";
     document.querySelectorAll("[data-catalog-source]").forEach((btn) => {
       const active = btn.dataset.catalogSource === src;
-      btn.classList.toggle("bg-[#111111]", active);
-      btn.classList.toggle("text-white", active);
-      btn.classList.toggle("text-slate-600", !active);
+      btn.className = `px-3.5 py-1.5 rounded-full transition-colors ${
+        active ? "bg-[#0F1115] text-white" : "text-slate-600 hover:text-slate-900"
+      }`;
     });
-  }
-
-  function updateProductsCountBadge() {
-    const badge = document.getElementById("sidebar-products-badge");
-    if (!badge) return;
-    const list = adminState.config.catalog.products || [];
-    const activeCount = list.filter((p) => p.active !== false).length;
-    badge.textContent = `${activeCount}/${list.length}`;
   }
 
   function renderProductsTable() {
     const tbody = document.getElementById("admin-products-tbody");
+    const badge = document.getElementById("sidebar-products-badge");
     if (!tbody) return;
 
-    updateProductsCountBadge();
+    const list = studio.config.catalog.products || [];
+    const activeTotal = list.filter((p) => p.active !== false).length;
+    if (badge) badge.textContent = `${activeTotal}/${list.length}`;
 
-    const list = adminState.config.catalog.products || [];
-    const q = adminState.productSearch.trim().toLowerCase();
-    const catFilter = adminState.productCategoryFilter;
+    const sym = studio.config.checkout.currencySymbol || "$";
+    const cur = studio.config.checkout.currency || "USD";
+    const q = studio.productSearch.trim().toLowerCase();
+    const catF = studio.productCatFilter;
 
     const filtered = list.filter((p) => {
-      if (catFilter !== "Todas" && p.category !== catFilter) return false;
+      if (catF !== "Todas" && p.category !== catF) return false;
       if (q) {
-        const hay = `${p.name} ${p.brand} ${p.category} ${p.sku} ${p.colorway}`.toLowerCase();
+        const hay = `${p.name} ${p.brand} ${p.category} ${p.fit} ${p.sku} ${p.colorway}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
 
     if (filtered.length === 0) {
-      tbody.innerHTML = `
-        <tr>
-          <td colspan="6" class="py-12 text-center text-xs text-slate-500">
-            No hay productos que coincidan con este filtro. Haz clic en <strong>"Agregar Producto"</strong> para crear uno nuevo.
-          </td>
-        </tr>
-      `;
+      tbody.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-xs text-slate-500">Sin productos en este filtro.</td></tr>`;
       return;
     }
 
-    const catBadgeStyles = {
+    const catStyles = {
       Calzado: "bg-blue-50 text-blue-700 border-blue-200",
       Ropa: "bg-purple-50 text-purple-700 border-purple-200",
       Accesorios: "bg-amber-50 text-amber-700 border-amber-200"
@@ -716,503 +1436,493 @@
     tbody.innerHTML = filtered
       .map((prod) => {
         const isOn = prod.active !== false;
-        const badgeCls =
-          catBadgeStyles[prod.category] || "bg-slate-100 text-slate-700 border-slate-200";
-        const sizesBadges = (prod.sizes || [])
+        const has2nd = Boolean(prod.imageHover && prod.imageHover !== prod.image);
+        const swatches = (prod.colors || [])
+          .slice(0, 4)
           .map(
-            (s) =>
-              `<span class="inline-block px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-700">${s}</span>`
+            (c) =>
+              `<span class="inline-block w-3.5 h-3.5 rounded-full border border-black/20" style="background-color: ${c.hex};" title="${c.name}"></span>`
           )
+          .join("");
+        const sizesHtml = (prod.sizes || [])
+          .map((s) => `<span class="px-1.5 py-0.5 rounded bg-slate-100 font-mono text-[10px] text-slate-700">${s}</span>`)
           .join(" ");
 
         return `
-          <tr class="hover:bg-slate-50/70 transition-colors ${isOn ? "" : "opacity-55"}">
+          <tr class="hover:bg-slate-50/70 transition-colors ${isOn ? "" : "opacity-50"}">
             <td class="py-3 px-4">
               <div class="flex items-center gap-3">
-                <img
-                  src="${prod.image}"
-                  alt="${prod.name}"
-                  class="w-11 h-11 rounded-xl object-cover border border-slate-200 bg-slate-100 shrink-0"
-                  onerror="this.src='Fotos/shoe-01.jpg'"
-                />
+                <div class="relative shrink-0">
+                  <img src="${prod.image}" alt="${prod.name}" class="w-11 h-11 rounded-xl object-cover border border-slate-200" onerror="this.src='Fotos/shoe-01.jpg'" />
+                  ${has2nd ? `<span class="absolute -bottom-1 -right-1 px-1 rounded bg-[#0F1115] text-white font-mono text-[8px]">2x</span>` : ""}
+                </div>
                 <div class="min-w-0">
-                  <div class="font-bold text-sm text-[#111111] truncate max-w-[220px]">${prod.name}</div>
-                  <div class="text-xs text-slate-500 truncate max-w-[220px]">${prod.colorway} • <span class="font-mono text-[11px]">${prod.sku}</span></div>
+                  <div class="font-bold text-sm text-[#0F1115] truncate max-w-[210px]">${prod.name}</div>
+                  <div class="text-xs text-slate-500 truncate max-w-[210px]">${prod.brand} • <span class="font-mono text-[10.5px]">${prod.sku}</span></div>
                 </div>
               </div>
             </td>
 
             <td class="py-3 px-4">
-              <span class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${badgeCls}">
-                ${prod.category}
-              </span>
-              <div class="text-xs text-slate-500 font-medium mt-0.5">${prod.brand}</div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full border text-[11px] font-semibold ${catStyles[prod.category] || "bg-slate-100"}">${prod.category}</span>
+              <div class="text-[11px] font-semibold text-slate-500 mt-0.5">${prod.fit || ""}</div>
             </td>
 
             <td class="py-3 px-4">
-              <div class="flex flex-wrap gap-1 max-w-[220px]">${sizesBadges}</div>
+              <div class="flex items-center gap-1 mb-1">${swatches}</div>
+              <div class="flex flex-wrap gap-1 max-w-[210px]">${sizesHtml}</div>
             </td>
 
-            <td class="py-3 px-4 font-bold text-sm text-[#111111] whitespace-nowrap">
-              $${prod.price} <span class="text-[10px] font-mono font-normal text-slate-400">USD</span>
+            <td class="py-3 px-4 font-extrabold text-sm whitespace-nowrap">
+              ${sym}${prod.price} <span class="text-[10px] font-mono font-normal text-slate-400">${cur}</span>
             </td>
 
             <td class="py-3 px-4 text-center">
               <button
                 type="button"
-                data-toggle-active="${prod.id}"
-                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-[11px] font-bold transition-colors ${
-                  isOn
-                    ? "bg-emerald-50 text-emerald-700 border-emerald-200 hover:bg-emerald-100"
-                    : "bg-slate-100 text-slate-500 border-slate-200 hover:bg-slate-200"
+                data-toggle-prod="${prod.id}"
+                class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border font-mono text-[10.5px] font-bold ${
+                  isOn ? "bg-emerald-50 text-emerald-700 border-emerald-200" : "bg-slate-100 text-slate-500 border-slate-200"
                 }"
               >
                 <span class="w-1.5 h-1.5 rounded-full ${isOn ? "bg-emerald-500" : "bg-slate-400"}"></span>
-                <span>${isOn ? "TRUE" : "FALSE"}</span>
+                ${isOn ? "TRUE" : "FALSE"}
               </button>
             </td>
 
             <td class="py-3 px-4 text-right whitespace-nowrap">
-              <div class="inline-flex items-center gap-1.5">
-                <button
-                  type="button"
-                  data-edit-prod="${prod.id}"
-                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-[#111111] bg-white text-xs font-semibold text-slate-700 hover:text-[#111111] transition-colors"
-                >
-                  Editar
-                </button>
-                <button
-                  type="button"
-                  data-delete-prod="${prod.id}"
-                  class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-rose-300 hover:bg-rose-50 text-xs font-semibold text-slate-500 hover:text-rose-600 transition-colors"
-                >
-                  Eliminar
-                </button>
-              </div>
+              <button type="button" data-edit-prod="${prod.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-slate-900 text-xs font-semibold mr-1">Editar</button>
+              <button type="button" data-del-prod="${prod.id}" class="px-2.5 py-1.5 rounded-lg border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-xs font-semibold text-slate-500">Eliminar</button>
             </td>
           </tr>
         `;
       })
       .join("");
 
-    tbody.querySelectorAll("[data-toggle-active]").forEach((btn) => {
+    tbody.querySelectorAll("[data-toggle-prod]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const id = btn.dataset.toggleActive;
-        const target = adminState.config.catalog.products.find((p) => String(p.id) === String(id));
+        const target = list.find((p) => String(p.id) === String(btn.dataset.toggleProd));
         if (!target) return;
         target.active = !target.active;
-        // Al editar en tabla, asegurar modo local para que el cliente vea su cambio inmediato
-        adminState.config.catalog.source = "local";
-        updateCatalogSourcePills();
-        persistConfigToLocalStorage(true);
+        studio.config.catalog.source = "local";
+        updateCatalogSourceButtons();
+        saveToLocalStorage(true);
         renderProductsTable();
-        showAdminToast(
-          `${target.name}: ${target.active ? "Activado (TRUE)" : "Desactivado (FALSE)"}`
-        );
       });
     });
 
     tbody.querySelectorAll("[data-edit-prod]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        openProductModal(btn.dataset.editProd);
-      });
+      btn.addEventListener("click", () => openSmartProductModal(btn.dataset.editProd));
     });
 
-    tbody.querySelectorAll("[data-delete-prod]").forEach((btn) => {
+    tbody.querySelectorAll("[data-del-prod]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const id = btn.dataset.deleteProd;
-        const target = adminState.config.catalog.products.find((p) => String(p.id) === String(id));
+        const target = list.find((p) => String(p.id) === String(btn.dataset.delProd));
         if (!target) return;
-        if (window.confirm(`¿Deseas eliminar "${target.name}" del catálogo?`)) {
-          adminState.config.catalog.products = adminState.config.catalog.products.filter(
-            (p) => String(p.id) !== String(id)
-          );
-          adminState.config.catalog.source = "local";
-          updateCatalogSourcePills();
-          persistConfigToLocalStorage(true);
+        if (window.confirm(`¿Eliminar "${target.name}"?`)) {
+          studio.config.catalog.products = list.filter((p) => String(p.id) !== String(target.id));
+          studio.config.catalog.source = "local";
+          updateCatalogSourceButtons();
+          saveToLocalStorage(true);
           renderProductsTable();
-          showAdminToast("Producto eliminado.");
+          showStudioToast("Producto eliminado.");
         }
       });
     });
   }
 
-  /* Modal Agregar / Editar Producto */
-  function openProductModal(editId = null) {
-    const modal = document.getElementById("product-modal");
-    const title = document.getElementById("product-modal-title");
-    if (!modal) return;
+  /* Formulario Inteligente de Producto */
+  function syncModalSmartFieldsForType(type, currentFit = null, resetSizes = false) {
+    document.getElementById("prod-category").value = type;
+    document.querySelectorAll("[data-prod-type]").forEach((b) => {
+      b.classList.toggle("is-selected", b.dataset.prodType === type);
+    });
 
-    const list = adminState.config.catalog.products || [];
-    const existing =
-      editId !== null ? list.find((p) => String(p.id) === String(editId)) : null;
+    // Actualizar opciones de Fit según tipo
+    const fitSelect = document.getElementById("prod-fit");
+    const fitOpts = FIT_OPTIONS_BY_TYPE[type] || FIT_OPTIONS_BY_TYPE.Calzado;
+    fitSelect.innerHTML = fitOpts.map((f) => `<option value="${f}">${f}</option>`).join("");
+    if (currentFit && fitOpts.includes(currentFit)) {
+      fitSelect.value = currentFit;
+    }
+
+    const sizesInp = document.getElementById("prod-sizes");
+    if (resetSizes) {
+      sizesInp.value =
+        type === "Calzado"
+          ? "38, 39, 40, 41, 42, 43, 44"
+          : type === "Ropa"
+          ? "S, M, L, XL"
+          : "Talla Única";
+    }
+
+    renderModalSizeChips(type);
+  }
+
+  function renderModalSizeChips(type) {
+    const chipsWrap = document.getElementById("prod-size-chips");
+    const sizesInp = document.getElementById("prod-sizes");
+    if (!chipsWrap || !sizesInp) return;
+
+    const currentTokens = sizesInp.value
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const universe = SIZE_CHIPS_BY_TYPE[type] || SIZE_CHIPS_BY_TYPE.Calzado;
+
+    chipsWrap.innerHTML = universe
+      .map((sz) => {
+        const active = currentTokens.includes(sz);
+        return `
+          <button
+            type="button"
+            data-modal-size-chip="${sz}"
+            class="px-2.5 py-1 rounded-lg border font-mono text-xs font-bold transition-colors ${
+              active ? "bg-[#0F1115] text-white border-[#0F1115]" : "bg-white text-slate-600 border-slate-200"
+            }"
+          >
+            ${sz}
+          </button>
+        `;
+      })
+      .join("");
+
+    chipsWrap.querySelectorAll("[data-modal-size-chip]").forEach((chip) => {
+      chip.addEventListener("click", () => {
+        const sz = chip.dataset.modalSizeChip;
+        let tokens = sizesInp.value
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean);
+        if (tokens.includes(sz)) {
+          tokens = tokens.filter((t) => t !== sz);
+        } else {
+          tokens.push(sz);
+        }
+        sizesInp.value = tokens.join(", ");
+        renderModalSizeChips(type);
+      });
+    });
+  }
+
+  function renderModalSwatches() {
+    const wrap = document.getElementById("prod-swatches-list");
+    if (!wrap) return;
+
+    wrap.innerHTML = studio.modalSwatches
+      .map(
+        (sw, i) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-medium">
+          <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background-color: ${sw.hex};"></span>
+          <span>${sw.name}</span>
+          <button type="button" data-rm-swatch="${i}" class="text-slate-400 hover:text-rose-600 ml-0.5">✕</button>
+        </span>
+      `
+      )
+      .join("");
+
+    wrap.querySelectorAll("[data-rm-swatch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        studio.modalSwatches.splice(Number(btn.dataset.rmSwatch), 1);
+        renderModalSwatches();
+      });
+    });
+  }
+
+  function openSmartProductModal(editId = null) {
+    const modal = document.getElementById("product-modal");
+    const list = studio.config.catalog.products || [];
+    const existing = editId !== null ? list.find((p) => String(p.id) === String(editId)) : null;
 
     document.getElementById("prod-id").value = existing ? existing.id : "";
     document.getElementById("prod-name").value = existing ? existing.name : "";
-    document.getElementById("prod-brand").value = existing
-      ? existing.brand
-      : adminState.config.brand.name || "Marca";
-    document.getElementById("prod-category").value = existing ? existing.category : "Calzado";
+    document.getElementById("prod-brand").value = existing ? existing.brand : studio.config.brand.name || "Vértice";
     document.getElementById("prod-price").value = existing ? existing.price : "";
     document.getElementById("prod-colorway").value = existing ? existing.colorway : "";
     document.getElementById("prod-sizes").value = existing
       ? (existing.sizes || []).join(", ")
       : "38, 39, 40, 41, 42, 43, 44";
     document.getElementById("prod-image").value = existing ? existing.image : "Fotos/shoe-01.jpg";
+    document.getElementById("prod-image-hover").value = existing ? existing.imageHover || "" : "";
     document.getElementById("prod-sku").value = existing ? existing.sku : "";
     document.getElementById("prod-desc").value = existing ? existing.description : "";
+    document.getElementById("prod-new-drop").checked = existing ? Boolean(existing.isNewDrop) : true;
     document.getElementById("prod-active").checked = existing ? existing.active !== false : true;
 
-    if (title) {
-      title.textContent = existing ? `Editar: ${existing.name}` : "Agregar Nuevo Producto";
-    }
+    studio.modalSwatches = existing && Array.isArray(existing.colors) && existing.colors.length
+      ? deepClone(existing.colors)
+      : [{ name: "Negro", hex: "#111111" }];
+
+    renderModalSwatches();
+
+    const type = existing ? existing.category : "Calzado";
+    syncModalSmartFieldsForType(type, existing ? existing.fit : null, !existing);
+
+    document.getElementById("product-modal-title").textContent = existing
+      ? `Editar: ${existing.name}`
+      : "Agregar Producto Inteligente";
 
     modal.classList.remove("hidden");
     modal.classList.add("flex");
   }
 
-  function closeProductModal() {
+  function closeSmartProductModal() {
     const modal = document.getElementById("product-modal");
-    if (!modal) return;
     modal.classList.add("hidden");
     modal.classList.remove("flex");
   }
 
-  function bindProductsTabEvents() {
+  function hydrateAndBindTab6() {
     const sheetInp = document.getElementById("inp-sheet-csv-url");
-    if (sheetInp) {
-      sheetInp.value = adminState.config.catalog.googleSheetCsvUrl || "";
-      sheetInp.addEventListener("input", () => {
-        adminState.config.catalog.googleSheetCsvUrl = sheetInp.value.trim();
-      });
-    }
+    sheetInp.value = studio.config.catalog.googleSheetCsvUrl || "";
+    sheetInp.addEventListener("input", () => {
+      studio.config.catalog.googleSheetCsvUrl = sheetInp.value.trim();
+      saveToLocalStorage(true);
+    });
 
-    updateCatalogSourcePills();
+    updateCatalogSourceButtons();
 
     document.querySelectorAll("[data-catalog-source]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const nextSource = btn.dataset.catalogSource;
-        if (nextSource === "sheets" && !adminState.config.catalog.googleSheetCsvUrl) {
-          showAdminToast("Pega primero un enlace CSV de Google Sheets o usa el de ejemplo.");
-        }
-        adminState.config.catalog.source = nextSource;
-        updateCatalogSourcePills();
+        studio.config.catalog.source = btn.dataset.catalogSource;
+        updateCatalogSourceButtons();
+        saveToLocalStorage(true);
       });
     });
 
-    const sampleBtn = document.getElementById("load-sample-sheet-btn");
-    if (sampleBtn && sheetInp) {
-      sampleBtn.addEventListener("click", () => {
-        sheetInp.value = DEFAULT_SAMPLE_SHEET_URL;
-        adminState.config.catalog.googleSheetCsvUrl = DEFAULT_SAMPLE_SHEET_URL;
-        showAdminToast("URL CSV de ejemplo cargada. Pulsa 'Probar conexión'.");
-      });
-    }
+    document.getElementById("load-sample-sheet-btn").addEventListener("click", () => {
+      sheetInp.value = DEFAULT_SAMPLE_SHEET_URL;
+      studio.config.catalog.googleSheetCsvUrl = DEFAULT_SAMPLE_SHEET_URL;
+      saveToLocalStorage(true);
+      showStudioToast("URL CSV de ejemplo cargada.");
+    });
 
-    const testSheetBtn = document.getElementById("test-sheet-btn");
-    const feedbackBox = document.getElementById("sheet-test-feedback");
+    document.getElementById("test-sheet-btn").addEventListener("click", async () => {
+      const feedback = document.getElementById("sheet-test-feedback");
+      const url = sheetInp.value.trim();
+      if (!url) {
+        feedback.className = "rounded-xl p-3.5 text-xs border bg-amber-50 border-amber-200 text-amber-800";
+        feedback.textContent = "Pega primero el enlace CSV publicado de Google Sheets.";
+        feedback.classList.remove("hidden");
+        return;
+      }
 
-    if (testSheetBtn && feedbackBox) {
-      testSheetBtn.addEventListener("click", async () => {
-        const url = (sheetInp ? sheetInp.value : "").trim();
-        if (!url) {
-          feedbackBox.className =
-            "rounded-xl p-3.5 text-xs border bg-amber-50 border-amber-200 text-amber-800";
-          feedbackBox.textContent =
-            "Por favor pega primero el enlace CSV publicado de tu Google Sheet.";
-          feedbackBox.classList.remove("hidden");
-          return;
-        }
+      feedback.className = "rounded-xl p-3.5 text-xs border bg-slate-50 border-slate-200 text-slate-600";
+      feedback.textContent = "Probando conexión con Google Sheets...";
+      feedback.classList.remove("hidden");
 
-        feedbackBox.className =
-          "rounded-xl p-3.5 text-xs border bg-slate-50 border-slate-200 text-slate-600";
-        feedbackBox.textContent = "Consultando hoja de Google Sheets en tiempo real...";
-        feedbackBox.classList.remove("hidden");
+      try {
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+        const rows = parseCSVText(await resp.text());
+        if (!rows.length) throw new Error("CSV sin filas válidas");
+        const activeRows = rows.filter((r) => String(r.active || "TRUE").trim().toUpperCase() === "TRUE");
 
-        try {
-          const resp = await fetch(url, { cache: "no-store" });
-          if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-          const text = await resp.text();
-          const rows = parseCSVText(text);
-          if (rows.length === 0) {
-            throw new Error("El archivo CSV está vacío o no tiene formato válido.");
-          }
-          const activeRows = rows.filter(
-            (r) => String(r.active || "TRUE").trim().toUpperCase() === "TRUE"
-          );
+        feedback.className =
+          "rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 flex flex-wrap items-center justify-between gap-3";
+        feedback.innerHTML = `
+          <div><strong>✓ Conexión verificada:</strong> ${rows.length} filas totales (${activeRows.length} activas).</div>
+          <div class="flex gap-2">
+            <button type="button" id="act-live-sheets-btn" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-semibold">Usar Sheets Live</button>
+            <button type="button" id="imp-sheets-local-btn" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 font-semibold">Importar a Tabla</button>
+          </div>
+        `;
 
-          feedbackBox.className =
-            "rounded-xl p-3.5 text-xs border bg-emerald-50 border-emerald-200 text-emerald-900 flex flex-wrap items-center justify-between gap-3";
-          feedbackBox.innerHTML = `
-            <div>
-              <strong>✓ Conexión exitosa con Google Sheets:</strong> se detectaron <strong>${rows.length}</strong> filas totales y <strong>${activeRows.length}</strong> productos activos (<code class="font-mono">TRUE</code>).
-            </div>
-            <div class="flex flex-wrap gap-2">
-              <button
-                type="button"
-                id="use-live-sheet-now-btn"
-                class="px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white font-semibold transition-colors"
-              >
-                Activar Google Sheets Live
-              </button>
-              <button
-                type="button"
-                id="import-sheet-to-table-btn"
-                class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 hover:bg-emerald-100 text-emerald-900 font-semibold transition-colors"
-              >
-                Importar a mi tabla
-              </button>
-            </div>
-          `;
-
-          const liveBtn = document.getElementById("use-live-sheet-now-btn");
-          if (liveBtn) {
-            liveBtn.addEventListener("click", () => {
-              adminState.config.catalog.source = "sheets";
-              adminState.config.catalog.googleSheetCsvUrl = url;
-              updateCatalogSourcePills();
-              persistConfigToLocalStorage(true);
-              showAdminToast("Modo Google Sheets Live activado.");
-            });
-          }
-
-          const importBtn = document.getElementById("import-sheet-to-table-btn");
-          if (importBtn) {
-            importBtn.addEventListener("click", () => {
-              adminState.config.catalog.products = rows.map(sanitizeCatalogProductForAdmin);
-              adminState.config.catalog.source = "local";
-              updateCatalogSourcePills();
-              renderProductsTable();
-              persistConfigToLocalStorage(true);
-              showAdminToast(`${rows.length} productos importados a la tabla visual.`);
-            });
-          }
-        } catch (err) {
-          feedbackBox.className =
-            "rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-200 text-rose-800";
-          feedbackBox.textContent = `No se pudo conectar al CSV (${err.message}). Verifica que el enlace provenga de "Publicar en la web → CSV".`;
-        }
-      });
-    }
-
-    const searchInp = document.getElementById("admin-product-search");
-    if (searchInp) {
-      searchInp.addEventListener("input", () => {
-        adminState.productSearch = searchInp.value;
-        renderProductsTable();
-      });
-    }
-
-    const catPillsWrap = document.getElementById("admin-cat-pills");
-    if (catPillsWrap) {
-      catPillsWrap.querySelectorAll("[data-admin-cat]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          adminState.productCategoryFilter = btn.dataset.adminCat;
-          catPillsWrap.querySelectorAll("[data-admin-cat]").forEach((b) => {
-            const active = b.dataset.adminCat === adminState.productCategoryFilter;
-            b.className = active
-              ? "px-3 py-1.5 rounded-full bg-[#111111] text-white text-xs font-semibold"
-              : "px-3 py-1.5 rounded-full bg-[#F8F9FA] text-slate-600 hover:text-[#111111] border border-slate-200 text-xs font-semibold";
-          });
-          renderProductsTable();
+        document.getElementById("act-live-sheets-btn").addEventListener("click", () => {
+          studio.config.catalog.source = "sheets";
+          updateCatalogSourceButtons();
+          saveToLocalStorage(true);
+          showStudioToast("Modo Google Sheets Live activado.");
         });
-      });
-    }
 
-    const newProdBtn = document.getElementById("open-new-product-btn");
-    if (newProdBtn) newProdBtn.addEventListener("click", () => openProductModal(null));
+        document.getElementById("imp-sheets-local-btn").addEventListener("click", () => {
+          studio.config.catalog.products = rows.map(sanitizeProductForStudio);
+          studio.config.catalog.source = "local";
+          updateCatalogSourceButtons();
+          renderProductsTable();
+          saveToLocalStorage(true);
+          showStudioToast(`${rows.length} productos importados.`);
+        });
+      } catch (err) {
+        feedback.className = "rounded-xl p-3.5 text-xs border bg-rose-50 border-rose-200 text-rose-800";
+        feedback.textContent = `No se pudo conectar (${err.message}). Se usará el respaldo local automáticamente.`;
+      }
+    });
 
-    const closeModalBtn = document.getElementById("close-product-modal-btn");
-    const cancelModalBtn = document.getElementById("cancel-product-modal-btn");
-    const modal = document.getElementById("product-modal");
+    document.getElementById("admin-product-search").addEventListener("input", (e) => {
+      studio.productSearch = e.target.value;
+      renderProductsTable();
+    });
 
-    if (closeModalBtn) closeModalBtn.addEventListener("click", closeProductModal);
-    if (cancelModalBtn) cancelModalBtn.addEventListener("click", closeProductModal);
-    if (modal) {
-      modal.addEventListener("click", (e) => {
-        if (e.target === modal) closeProductModal();
-      });
-    }
-
-    // Cambiar categoría sugiere automáticamente las tallas del nicho si es producto nuevo
-    const prodCategorySel = document.getElementById("prod-category");
-    const prodSizesInp = document.getElementById("prod-sizes");
-    if (prodCategorySel && prodSizesInp) {
-      prodCategorySel.addEventListener("change", () => {
-        const isEditing = Boolean(document.getElementById("prod-id").value);
-        if (isEditing) return;
-        const cat = prodCategorySel.value;
-        if (cat === "Calzado") {
-          prodSizesInp.value = "38, 39, 40, 41, 42, 43, 44";
-          document.getElementById("prod-image").value = "Fotos/shoe-01.jpg";
-        } else if (cat === "Ropa") {
-          prodSizesInp.value = "S, M, L, XL";
-          document.getElementById("prod-image").value = "Fotos/lookbook-urban.jpg";
-        } else if (cat === "Accesorios") {
-          prodSizesInp.value = "Talla Única";
-          document.getElementById("prod-image").value = "Fotos/about-vault.jpg";
-        }
-      });
-    }
-
-    document.querySelectorAll("[data-size-preset]").forEach((btn) => {
+    document.querySelectorAll("[data-admin-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        if (prodSizesInp) prodSizesInp.value = btn.dataset.sizePreset;
+        studio.productCatFilter = btn.dataset.adminCat;
+        document.querySelectorAll("[data-admin-cat]").forEach((b) => {
+          const on = b === btn;
+          b.className = on
+            ? "px-3 py-1.5 rounded-full bg-[#0F1115] text-white text-xs font-semibold"
+            : "px-3 py-1.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold";
+        });
+        renderProductsTable();
       });
     });
 
-    const prodFileInp = document.getElementById("prod-image-file");
-    if (prodFileInp) {
-      prodFileInp.addEventListener("change", async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        try {
-          const dataUrl = await fileToOptimizedDataUrl(file, 640, 0.82);
-          document.getElementById("prod-image").value = dataUrl;
-          showAdminToast("Foto del producto procesada.");
-        } catch (_) {
-          showAdminToast("Error al procesar la imagen.");
+    document.getElementById("open-new-product-btn").addEventListener("click", () => openSmartProductModal(null));
+    document.getElementById("close-product-modal-btn").addEventListener("click", closeSmartProductModal);
+    document.getElementById("cancel-product-modal-btn").addEventListener("click", closeSmartProductModal);
+
+    // Cambio de tipo de producto dentro del modal
+    document.querySelectorAll("[data-prod-type]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextType = btn.dataset.prodType;
+        const isNew = !document.getElementById("prod-id").value;
+        syncModalSmartFieldsForType(nextType, null, true);
+        if (isNew) {
+          document.getElementById("prod-image").value =
+            nextType === "Ropa"
+              ? "Fotos/lookbook-urban.jpg"
+              : nextType === "Accesorios"
+              ? "Fotos/packaging-delivery.jpg"
+              : "Fotos/shoe-01.jpg";
         }
       });
-    }
+    });
 
-    const form = document.getElementById("product-form");
-    if (form) {
-      form.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const existingId = document.getElementById("prod-id").value;
-        const list = adminState.config.catalog.products;
+    document.getElementById("prod-sizes").addEventListener("input", () => {
+      renderModalSizeChips(document.getElementById("prod-category").value);
+    });
 
-        const nextIdx = existingId
-          ? list.findIndex((p) => String(p.id) === String(existingId))
-          : list.length;
-        const padded = String((nextIdx >= 0 ? nextIdx : list.length) + 1).padStart(3, "0");
-
-        const rawSizes = document
-          .getElementById("prod-sizes")
-          .value.split(",")
-          .map((s) => s.trim())
-          .filter(Boolean);
-
-        const record = sanitizeCatalogProductForAdmin(
-          {
-            id: existingId ? (Number(existingId) || existingId) : Date.now(),
-            itemCode:
-              existingId && nextIdx >= 0 ? list[nextIdx].itemCode : `#${padded}`,
-            name: document.getElementById("prod-name").value,
-            brand: document.getElementById("prod-brand").value,
-            category: document.getElementById("prod-category").value,
-            price: Number(document.getElementById("prod-price").value) || 0,
-            colorway: document.getElementById("prod-colorway").value || "Estándar",
-            sizes: rawSizes,
-            image: document.getElementById("prod-image").value || "Fotos/shoe-01.jpg",
-            sku: document.getElementById("prod-sku").value || `SKU-${padded}`,
-            description: document.getElementById("prod-desc").value,
-            active: document.getElementById("prod-active").checked
-          },
-          nextIdx >= 0 ? nextIdx : list.length
-        );
-
-        if (existingId && nextIdx >= 0) {
-          list[nextIdx] = record;
-        } else {
-          list.unshift(record);
-        }
-
-        adminState.config.catalog.source = "local";
-        updateCatalogSourcePills();
-        persistConfigToLocalStorage(true);
-        renderProductsTable();
-        closeProductModal();
-        showAdminToast(existingId ? "Producto actualizado." : "Nuevo producto agregado.");
+    document.getElementById("add-swatch-btn").addEventListener("click", () => {
+      const nameInp = document.getElementById("new-swatch-name");
+      const hexInp = document.getElementById("new-swatch-hex");
+      studio.modalSwatches.push({
+        name: nameInp.value.trim() || hexInp.value.toUpperCase(),
+        hex: hexInp.value.toUpperCase()
       });
-    }
+      nameInp.value = "";
+      renderModalSwatches();
+    });
+
+    document.getElementById("prod-image-file").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("prod-image").value = await fileToOptimizedDataUrl(file, 640, 0.82);
+      showStudioToast("Foto principal cargada.");
+    });
+
+    document.getElementById("prod-image-hover-file").addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      document.getElementById("prod-image-hover").value = await fileToOptimizedDataUrl(file, 640, 0.82);
+      showStudioToast("2ª foto hover cargada.");
+    });
+
+    document.getElementById("product-form").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const list = studio.config.catalog.products;
+      const existingId = document.getElementById("prod-id").value;
+      const idx = existingId ? list.findIndex((p) => String(p.id) === String(existingId)) : list.length;
+      const padded = String((idx >= 0 ? idx : list.length) + 1).padStart(3, "0");
+
+      const record = sanitizeProductForStudio(
+        {
+          id: existingId ? Number(existingId) || existingId : Date.now(),
+          itemCode: existingId && idx >= 0 ? list[idx].itemCode : `#${padded}`,
+          name: document.getElementById("prod-name").value,
+          brand: document.getElementById("prod-brand").value,
+          category: document.getElementById("prod-category").value,
+          fit: document.getElementById("prod-fit").value,
+          price: Number(document.getElementById("prod-price").value) || 0,
+          colorway: document.getElementById("prod-colorway").value || "Original",
+          sizes: document
+            .getElementById("prod-sizes")
+            .value.split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          colors: studio.modalSwatches.length ? deepClone(studio.modalSwatches) : [{ name: "Original", hex: "#111111" }],
+          image: document.getElementById("prod-image").value || "Fotos/shoe-01.jpg",
+          imageHover: document.getElementById("prod-image-hover").value || "",
+          sku: document.getElementById("prod-sku").value || `SKU-${padded}`,
+          description: document.getElementById("prod-desc").value,
+          isNewDrop: document.getElementById("prod-new-drop").checked,
+          active: document.getElementById("prod-active").checked
+        },
+        idx >= 0 ? idx : list.length
+      );
+
+      if (existingId && idx >= 0) list[idx] = record;
+      else list.unshift(record);
+
+      studio.config.catalog.source = "local";
+      updateCatalogSourceButtons();
+      saveToLocalStorage(true);
+      renderProductsTable();
+      closeSmartProductModal();
+      showStudioToast(existingId ? "Producto actualizado." : "Producto creado.");
+    });
+
+    renderProductsTable();
   }
 
   /* ========================================================================
-     BOTONES DE ACCIÓN GLOBALES (GUARDAR / VER TIENDA / EXPORTAR CONFIG.JS)
+     ACCIONES DEL HEADER: GUARDAR Y VER TIENDA / EXPORTAR CONFIG.JS / RESTAURAR
      ======================================================================== */
-  function exportConfigJsFile() {
-    const cfg = deepClone(adminState.config);
-    cfg.brand.fullName = [cfg.brand.name, cfg.brand.subtitle].filter(Boolean).join(" ").trim();
-    cfg.theme.accentHover = darkenHexColor(cfg.theme.accent);
-
-    const fileContent = [
-      "// config.js — Exportado desde VÉRTICE SaaS Panel Admin (Smachina)",
-      `// Generado el: ${new Date().toISOString()}`,
-      `const STORE_CONFIG = ${JSON.stringify(cfg, null, 2)};`,
+  function exportProductionConfigJs() {
+    syncLegacyFeatureFlags();
+    const content = [
+      "// config.js — Exportado desde VÉRTICE Admin Studio (Smachina)",
+      `// Fecha: ${new Date().toISOString()}`,
+      `const STORE_CONFIG = ${JSON.stringify(studio.config, null, 2)};`,
       "",
       "window.STORE_CONFIG = STORE_CONFIG;",
       ""
     ].join("\n");
 
-    const blob = new Blob([fileContent], { type: "application/javascript;charset=utf-8" });
+    const blob = new Blob([content], { type: "application/javascript;charset=utf-8" });
     const url = URL.createObjectURL(blob);
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = "config.js";
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "config.js";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
     URL.revokeObjectURL(url);
-
-    showAdminToast("Archivo config.js descargado y listo para Vercel.");
+    showStudioToast("config.js exportado y listo para subir a Vercel.");
   }
 
-  function bindGlobalActions() {
-    document.querySelectorAll("[data-admin-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => switchTab(btn.dataset.adminTab));
+  function bindHeaderAndTabNavigation() {
+    document.querySelectorAll("[data-studio-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => switchStudioTab(btn.dataset.studioTab));
     });
 
-    const saveOnlyBtn = document.getElementById("save-only-btn");
-    if (saveOnlyBtn) {
-      saveOnlyBtn.addEventListener("click", () => {
-        persistConfigToLocalStorage(false);
-      });
-    }
+    document.getElementById("save-and-view-btn").addEventListener("click", () => {
+      if (saveToLocalStorage(true)) {
+        window.location.href = "index.html";
+      }
+    });
 
-    const saveAndViewBtn = document.getElementById("save-and-view-btn");
-    if (saveAndViewBtn) {
-      saveAndViewBtn.addEventListener("click", () => {
-        const ok = persistConfigToLocalStorage(true);
-        if (ok) {
-          window.location.href = "index.html";
-        }
-      });
-    }
+    document.getElementById("export-config-btn").addEventListener("click", () => {
+      saveToLocalStorage(true);
+      exportProductionConfigJs();
+    });
 
-    const exportBtn = document.getElementById("export-config-btn");
-    if (exportBtn) {
-      exportBtn.addEventListener("click", () => {
-        persistConfigToLocalStorage(true);
-        exportConfigJsFile();
-      });
-    }
-
-    const resetBtn = document.getElementById("reset-defaults-btn");
-    if (resetBtn) {
-      resetBtn.addEventListener("click", () => {
-        if (
-          window.confirm(
-            "¿Deseas restaurar la tienda a la configuración original de demostración?"
-          )
-        ) {
-          localStorage.removeItem(SAAS_STORAGE_KEY);
-          window.location.reload();
-        }
-      });
-    }
+    document.getElementById("reset-defaults-btn").addEventListener("click", () => {
+      if (window.confirm("¿Restaurar toda la configuración y el catálogo a los valores por defecto de fábrica?")) {
+        localStorage.removeItem(SAAS_STORAGE_KEY);
+        window.location.reload();
+      }
+    });
   }
 
-  /* ========================================================================
-     INICIALIZACIÓN DEL PANEL ADMIN
-     ======================================================================== */
   document.addEventListener("DOMContentLoaded", () => {
     refreshIcons();
-    hydrateBrandTabInputs();
-    bindBrandTabEvents();
-    bindProductsTabEvents();
-    renderProductsTable();
-    bindGlobalActions();
+    hydrateTab1();
+    bindTab1Events();
+    hydrateAndBindTab2();
+    hydrateAndBindTab3();
+    hydrateAndBindTab4();
+    hydrateAndBindTab5();
+    hydrateAndBindTab6();
+    bindHeaderAndTabNavigation();
   });
 })();

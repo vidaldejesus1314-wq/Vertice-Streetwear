@@ -812,27 +812,35 @@ window.CATALOG_PRODUCTS = [
     id: 26,
     itemCode: "#026",
     dropCode: "NEW // #026",
-    name: "Heavyweight Boxy Hoodie",
+    name: "Hoodie Oversize Heavyweight",
     colorway: "Washed Charcoal",
-    brand: "Essentials Studio",
+    brand: "Vértice Essentials",
     category: "Ropa",
     subCategory: "Hoodies & Outerwear",
+    fit: "Oversize",
     silhouette: "chunky",
-    price: 75,
+    price: 78,
     image: "Fotos/lookbook-urban.jpg",
+    imageHover: "Fotos/hero-streetwear.jpg",
+    colors: [
+      { name: "Washed Charcoal", hex: "#27272A" },
+      { name: "Bone Cream", hex: "#E7E5E4" },
+      { name: "Electric Cobalt", hex: "#2563EB" }
+    ],
     sku: "APP-HD-026 // VRT-RP-026",
     material: "ALGODÓN FRENCH TERRY 480 GSM",
     outsole: "COSTURA DOBLE & PUÑOS ACANALADOS",
     origin: "CAPSULE APPAREL // UNISEX",
     status: "DISPONIBLE // ENVÍO INMEDIATO",
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     active: true,
+    isNewDrop: true,
     description:
-      "Hoodie de corte boxy contemporáneo confeccionado en algodón French Terry de 480 GSM con lavado enzimático suave, capucha de doble capa sin cordones y caída estructurada.",
+      "Hoodie de silueta Oversize confeccionado en algodón French Terry de 480 GSM con lavado enzimático suave, capucha de doble capa sin cordones y hombro caído estructurado.",
     specs: [
       ["FRENCH TERRY 480 GSM", "ALGODÓN PEINADO ALTO GRAMAJE"],
       ["CAPUCHA DOBLE CAPA", "ESTRUCTURA MINIMALISTA SIN CORDÓN"],
-      ["CORTE BOXY RELAJADO", "HOMBRO CAÍDO PROPORCIÓN MODERNA"],
+      ["CORTE OVERSIZE", "HOMBRO CAÍDO PROPORCIÓN MODERNA"],
       ["RIBETE ELASTIZADO 2X2", "PRE-ENCOGIDO DE FÁBRICA"]
     ]
   },
@@ -840,95 +848,208 @@ window.CATALOG_PRODUCTS = [
     id: 27,
     itemCode: "#027",
     dropCode: "NEW // #027",
-    name: "Oversized Graphic Tee",
-    colorway: "Optic White / Ink",
-    brand: "Essentials Studio",
+    name: "Cargo Pants Ripstop Utility",
+    colorway: "Obsidian Black",
+    brand: "Vértice Essentials",
     category: "Ropa",
-    subCategory: "T-Shirts & Tops",
-    silhouette: "terrace",
-    price: 38,
+    subCategory: "Pants & Bottoms",
+    fit: "Relaxed",
+    silhouette: "runner",
+    price: 68,
     image: "Fotos/hero-streetwear.jpg",
-    sku: "APP-TS-027 // VRT-RP-027",
-    material: "JERSEY ALGODÓN ORGÁNICO 280 GSM",
-    outsole: "CUELLO MOCK-NECK REFORZADO",
-    origin: "STUDIO LINE // UNISEX",
+    imageHover: "Fotos/lookbook-urban.jpg",
+    colors: [
+      { name: "Obsidian Black", hex: "#111111" },
+      { name: "Olive Drab", hex: "#4B5548" },
+      { name: "Sandstone", hex: "#D6C7B2" }
+    ],
+    sku: "APP-CG-027 // VRT-RP-027",
+    material: "ALGODÓN RIPSTOP 320 GSM + NYLON",
+    outsole: "AJUSTE TOBILLO TOGGLE-CORD",
+    origin: "UTILITY LINE // UNISEX",
     status: "DISPONIBLE // ENVÍO INMEDIATO",
-    sizes: ["S", "M", "L", "XL"],
+    sizes: ["XS", "S", "M", "L", "XL"],
     active: true,
+    isNewDrop: true,
     description:
-      "Franela oversized de caída limpia en algodón peinado de 280 GSM. Cuello acanalado alto que mantiene su forma lavado tras lavado y tacto fresco ideal para uso diario.",
+      "Pantalón cargo de corte Relaxed en tejido Ripstop antidesgarro con 6 bolsillos funcionales con fuelle, rodillas articuladas y tensores elásticos en la bota para lucir sobre tus sneakers.",
     specs: [
-      ["ALGODÓN ORGÁNICO 280 GSM", "TEJIDO DENSO TRANSPIRABLE"],
-      ["CUELLO ALTO 2.8 CM", "COSTURA CUBIERTA ANTI-DEFORMACIÓN"],
-      ["FIT OVERSIZED LIMPIO", "MANGA MEDIA ESTRUCTURADA"],
-      ["ACABADO SOFT-WASH", "TACTO SUAVE DESDE EL PRIMER USO"]
+      ["TEJIDO RIPSTOP 320 GSM", "RESISTENCIA URBANA Y CAÍDA FLUIDA"],
+      ["BOLSILLOS 3D CON FUELLE", "BROCHES OCULTOS DE SEGURIDAD"],
+      ["RODILLAS ARTICULADAS", "ERGONOMÍA Y VOLUMEN STREETWEAR"],
+      ["TENSOR EN BOTA", "AJUSTE PERFECTO SOBRE CALZADO"]
     ]
   },
   {
     id: 28,
     itemCode: "#028",
-    dropCode: "ACC // #028",
-    name: "Structured Twill Cap",
-    colorway: "Obsidian Black",
-    brand: "Vértice Goods",
-    category: "Accesorios",
-    subCategory: "Headwear & Caps",
+    dropCode: "NEW // #028",
+    name: "Franela Boxy Studio 280GSM",
+    colorway: "Optic White / Signal",
+    brand: "Vértice Essentials",
+    category: "Ropa",
+    subCategory: "T-Shirts & Tops",
+    fit: "Boxy Fit",
     silhouette: "terrace",
-    price: 28,
+    price: 38,
     image: "Fotos/about-vault.jpg",
-    sku: "ACC-CP-028 // VRT-AC-028",
-    material: "SARGA DE ALGODÓN 100% & HEBILLA METÁLICA",
-    outsole: "AJUSTE UNIVERSAL TRASERO",
-    origin: "ESSENTIAL GOODS // UNISEX",
+    imageHover: "Fotos/lookbook-urban.jpg",
+    colors: [
+      { name: "Optic White", hex: "#F8FAFC" },
+      { name: "Jet Black", hex: "#0F1115" },
+      { name: "Signal Orange", hex: "#FF4500" }
+    ],
+    sku: "APP-TS-028 // VRT-RP-028",
+    material: "JERSEY ALGODÓN ORGÁNICO 280 GSM",
+    outsole: "CUELLO MOCK-NECK 2.8 CM",
+    origin: "STUDIO LINE // UNISEX",
     status: "DISPONIBLE // ENVÍO INMEDIATO",
-    sizes: ["Talla Única"],
+    sizes: ["XS", "S", "M", "L", "XL", "XXL"],
     active: true,
+    isNewDrop: true,
     description:
-      "Gorra de 6 paneles de perfil medio en sarga de algodón cepillado con bordado minimalista tonal, visera precurvada y correa trasera ajustable con hebilla metálica mate.",
+      "Franela Boxy Fit de torso cuadrado y manga media estructurada en jersey pesado de 280 GSM. Cuello alto acanalado indeformable y tacto ultra fresco.",
     specs: [
-      ["SARGA DE ALGODÓN DENSO", "6 PANELES CON OJALES BORDADOS"],
-      ["BORDADO FRONTAL 3D", "HILO DE ALTA DENSIDAD"],
-      ["VISERA PRECURVADA", "NÚCLEO FLEXIBLE INDEFORMABLE"],
-      ["CIERRE METÁLICO MATE", "AJUSTE UNIVERSAL TALLA ÚNICA"]
+      ["ALGODÓN ORGÁNICO 280 GSM", "TEJIDO DENSO NO TRANSPARENTA"],
+      ["CUELLO ALTO 2.8 CM", "COSTURA REFORZADA ANTI-DEFORMACIÓN"],
+      ["BOXY FIT PROPORCIONADO", "CAÍDA CUADRADA CONTEMPORÁNEA"],
+      ["ACABADO SOFT-WASH", "SUAVIDAD DESDE EL PRIMER USO"]
     ]
   },
   {
     id: 29,
     itemCode: "#029",
     dropCode: "ACC // #029",
-    name: "Crossbody Tech Bag",
-    colorway: "Stealth Matte",
+    name: "Gorra 6-Panel Archival Twill",
+    colorway: "Stealth Black",
+    brand: "Vértice Goods",
+    category: "Accesorios",
+    subCategory: "Headwear & Caps",
+    fit: "Ajustable",
+    silhouette: "terrace",
+    price: 28,
+    image: "Fotos/packaging-delivery.jpg",
+    imageHover: "Fotos/about-vault.jpg",
+    colors: [
+      { name: "Stealth Black", hex: "#111111" },
+      { name: "Concrete Grey", hex: "#9CA3AF" },
+      { name: "Navy Ink", hex: "#1E3A8A" }
+    ],
+    sku: "ACC-CP-029 // VRT-AC-029",
+    material: "SARGA DE ALGODÓN 100% & HEBILLA METÁLICA",
+    outsole: "CORREA TRASERA AJUSTABLE",
+    origin: "ESSENTIAL GOODS // UNISEX",
+    status: "DISPONIBLE // ENVÍO INMEDIATO",
+    sizes: ["Talla Única"],
+    active: true,
+    isNewDrop: true,
+    description:
+      "Gorra de 6 paneles de corona media en sarga de algodón cepillado con bordado 3D frontal, visera curva con memoria y hebilla metálica mate.",
+    specs: [
+      ["SARGA DE ALGODÓN DENSO", "6 PANELES CON OJALES BORDADOS"],
+      ["BORDADO FRONTAL 3D", "RELIEVE DE ALTA DENSIDAD"],
+      ["VISERA PRECURVADA", "NÚCLEO FLEXIBLE INDEFORMABLE"],
+      ["CIERRE METÁLICO MATE", "CIRCUNFERENCIA 54–61 CM"]
+    ]
+  },
+  {
+    id: 30,
+    itemCode: "#030",
+    dropCode: "ACC // #030",
+    name: "Crossbody Tech Bag Cordura®",
+    colorway: "Matte Black / Signal",
     brand: "Vértice Goods",
     category: "Accesorios",
     subCategory: "Bags & Carry",
+    fit: "Universal",
     silhouette: "runner",
     price: 45,
-    image: "Fotos/packaging-delivery.jpg",
-    sku: "ACC-BG-029 // VRT-AC-029",
-    material: "NYLON CORDURA® REPELENTE AL AGUA",
+    image: "Fotos/about-vault.jpg",
+    imageHover: "Fotos/packaging-delivery.jpg",
+    colors: [
+      { name: "Matte Black", hex: "#18181B" },
+      { name: "Signal Orange", hex: "#FF4500" }
+    ],
+    sku: "ACC-BG-030 // VRT-AC-030",
+    material: "NYLON CORDURA® 1000D HIDRORREPELENTE",
     outsole: "CREMALLERAS SELLADAS YKK®",
     origin: "URBAN CARRY // UNISEX",
     status: "DISPONIBLE // ENVÍO INMEDIATO",
     sizes: ["Talla Única"],
     active: true,
+    isNewDrop: false,
     description:
-      "Bolso cruzado compacto fabricado en nylon balístico repelente al agua con compartimento principal acolchado, bolsillo rápido magnético y correa regulable de liberación rápida.",
+      "Bolso cruzado impermeable en nylon balístico Cordura® con compartimento acolchado, bolsillo magnético de acceso rápido y correa desmontable.",
     specs: [
-      ["NYLON CORDURA® 1000D", "RECUBRIMIENTO HIDRORREPELENTE"],
-      ["CIERRES SELLADOS", "TIRADORES TÁCTICOS ANTIDESLIZANTES"],
-      ["ORGANIZADOR INTERNO", "DIVISIÓN PARA MÓVIL Y LLAVES"],
-      ["CORREA AJUSTABLE", "HEBILLA RÁPIDA TALLA ÚNICA"]
+      ["NYLON CORDURA® 1000D", "RECUBRIMIENTO REPELENTE AL AGUA"],
+      ["CIERRES SELLADOS YKK®", "TIRADORES TÁCTICOS ANTIDESLIZANTES"],
+      ["ORGANIZADOR INTERNO", "DIVISIÓN PARA MÓVIL Y BILLETERA"],
+      ["CORREA REGULABLE", "HEBILLA RÁPIDA TALLA ÚNICA"]
     ]
   }
 ].map((item) => {
   const anchors = SILHOUETTE_ANCHORS[item.silhouette] || SILHOUETTE_ANCHORS.terrace;
   const isMainCategory =
     item.category === "Calzado" || item.category === "Ropa" || item.category === "Accesorios";
+  const finalCategory = isMainCategory ? item.category : "Calzado";
+
+  // Inferir swatches de color realistas a partir del colorway cuando no se definieron explícitamente
+  function inferColorSwatches(colorwayStr) {
+    const lower = String(colorwayStr || "").toLowerCase();
+    const palette = [
+      { key: "black", name: "Black", hex: "#141417" },
+      { key: "white", name: "White", hex: "#F5F5F4" },
+      { key: "bone", name: "Off-White", hex: "#EAE6DF" },
+      { key: "cream", name: "Cream", hex: "#EFECE6" },
+      { key: "sail", name: "Sail", hex: "#F3EFE6" },
+      { key: "grey", name: "Grey", hex: "#71717A" },
+      { key: "silver", name: "Metallic Silver", hex: "#A1A1AA" },
+      { key: "chrome", name: "Chrome", hex: "#D4D4D8" },
+      { key: "blue", name: "Cobalt Blue", hex: "#1D4ED8" },
+      { key: "navy", name: "Navy", hex: "#1E3A8A" },
+      { key: "red", name: "Varsity Red", hex: "#DC2626" },
+      { key: "burgundy", name: "Burgundy", hex: "#7F1D1D" },
+      { key: "green", name: "Pine Green", hex: "#15803D" },
+      { key: "olive", name: "Olive", hex: "#4D5D53" },
+      { key: "mocha", name: "Dark Mocha", hex: "#5C4033" },
+      { key: "gum", name: "Gum Sole", hex: "#B45309" },
+      { key: "yellow", name: "Cyber Yellow", hex: "#EAB308" },
+      { key: "orange", name: "Signal Orange", hex: "#FF4500" }
+    ];
+    const found = [];
+    palette.forEach((p) => {
+      if (lower.includes(p.key) && found.length < 3) {
+        found.push({ name: p.name, hex: p.hex });
+      }
+    });
+    if (found.length === 0) {
+      found.push({ name: colorwayStr || "Original", hex: "#27272A" }, { name: "Detail", hex: "#E4E4E7" });
+    } else if (found.length === 1) {
+      found.push({ name: "Contrast", hex: found[0].hex === "#F5F5F4" ? "#18181B" : "#F4F4F5" });
+    }
+    return found;
+  }
+
+  // Fotos secundarias de hover en calzado con vistas multi-ángulo disponibles
+  let defaultHover = item.imageHover || "";
+  if (!defaultHover && item.id === 20) defaultHover = "Fotos/visor-02-front.jpg";
+  if (!defaultHover && item.id === 8) defaultHover = "Fotos/drop-banner-jordan.jpg";
+
   return {
     ...item,
     active: item.active !== false,
+    category: finalCategory,
     subCategory: item.subCategory || (!isMainCategory ? item.category : "Edición Verificada"),
-    category: isMainCategory ? item.category : "Calzado",
+    fit:
+      item.fit ||
+      (finalCategory === "Calzado"
+        ? "True to Size"
+        : finalCategory === "Ropa"
+        ? "Regular"
+        : "Ajuste Universal"),
+    imageHover: defaultHover,
+    colors: Array.isArray(item.colors) && item.colors.length > 0 ? item.colors : inferColorSwatches(item.colorway),
+    isNewDrop: Boolean(item.isNewDrop || [8, 20, 23, 26, 27, 28, 29].includes(Number(item.id))),
     annotations: item.specs.map((pair, idx) => ({
       ...anchors[idx],
       title: pair[0],
@@ -936,3 +1057,13 @@ window.CATALOG_PRODUCTS = [
     }))
   };
 });
+
+/* Guía de Medidas Inteligente para Ropa (Ancho de Pecho x Largo Total en cm) */
+window.GARMENT_SIZE_GUIDE = {
+  XS: { chest: "52 cm", length: "66 cm", fitNote: "1.60–1.68 m" },
+  S: { chest: "55 cm", length: "69 cm", fitNote: "1.65–1.73 m" },
+  M: { chest: "58 cm", length: "72 cm", fitNote: "1.70–1.78 m" },
+  L: { chest: "61 cm", length: "75 cm", fitNote: "1.76–1.84 m" },
+  XL: { chest: "64 cm", length: "77 cm", fitNote: "1.82–1.90 m" },
+  XXL: { chest: "67 cm", length: "80 cm", fitNote: "+1.88 m" }
+};

@@ -3,22 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel Admin No-Code — VÉRTICE SaaS | Smachina</title>
+  <title>VÉRTICE Admin Studio — Editor No-Code Marca Blanca | Smachina</title>
   <meta
     name="description"
-    content="Panel de administración visual sin código para personalizar tu tienda de zapatos, ropa y accesorios."
+    content="Editor visual No-Code de 6 módulos para personalizar identidad, layout, multimedia, widgets, animaciones y catálogo de zapatos, ropa y accesorios."
   />
 
   <link
     rel="icon"
     type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111111'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='51' r='3.5' fill='%23FF4500'/%3E%3C/svg%3E"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230F1115'/%3E%3Cpath d='M14 16L32 50L50 16' fill='none' stroke='%23FFFFFF' stroke-width='5.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='32' cy='51' r='4' fill='%23FF4500'/%3E%3C/svg%3E"
   />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
-    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@700&family=Space+Grotesk:wght@600;700&family=Syne:wght@700;800&display=swap"
     rel="stylesheet"
   />
 
@@ -39,175 +39,210 @@
 
   <style>
     :root {
-      --admin-accent: #FF4500;
+      --admin-primary: #FF4500;
+      --admin-secondary: #2563EB;
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
     }
-    /* Switch estilo iOS / Shopify */
     .toggle-checkbox:checked + .toggle-track {
-      background-color: var(--admin-accent);
+      background-color: var(--admin-primary);
     }
     .toggle-checkbox:checked + .toggle-track .toggle-thumb {
       transform: translateX(18px);
     }
-    .admin-tab-btn.is-active {
-      background-color: #111111;
+    .studio-tab-btn.is-active {
+      background-color: #0F1115;
       color: #FFFFFF;
+      box-shadow: 0 4px 12px rgba(15, 17, 21, 0.14);
     }
-    .admin-tab-btn.is-active .tab-icon {
-      color: var(--admin-accent);
+    .studio-tab-btn.is-active .tab-icon {
+      color: var(--admin-primary);
     }
-    .swatch-btn.is-selected {
-      box-shadow: 0 0 0 2px #FFFFFF, 0 0 0 4px #111111;
-      transform: scale(1.08);
+    .choice-card.is-selected {
+      border-color: var(--admin-primary) !important;
+      background-color: rgba(255, 69, 0, 0.04);
+      box-shadow: 0 0 0 1px var(--admin-primary);
+    }
+    /* Mini Playground de Animaciones en Tab 5 */
+    .pg-card {
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .pg-card .pg-img-hover {
+      opacity: 0;
+      transition: opacity 0.38s ease, transform 0.5s ease;
+    }
+    .pg-card:hover .pg-img-hover {
+      opacity: 1;
+    }
+    .pg-card[data-hover="zoom-clean"]:hover {
+      transform: translateY(-5px);
+    }
+    .pg-card[data-hover="zoom-clean"]:hover img {
+      transform: scale(1.07);
+    }
+    .pg-card[data-hover="border-glow"]:hover {
+      border-color: var(--admin-primary);
+      box-shadow: 0 0 0 2px var(--admin-primary), 0 14px 30px -6px rgba(255, 69, 0, 0.35);
+    }
+    .pg-btn {
+      position: relative;
+      overflow: hidden;
+      isolation: isolate;
+      transition: all 0.28s ease;
+    }
+    .pg-btn::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));
+      transform: scaleX(0);
+      transform-origin: right;
+      transition: transform 0.35s ease;
+    }
+    .pg-btn[data-btn="fill-sweep"]:hover::before {
+      transform: scaleX(1);
+      transform-origin: left;
+    }
+    .pg-btn[data-btn="scale-clean"]:hover {
+      transform: scale(1.05);
+    }
+    .pg-btn[data-btn="neon-glow"]:hover {
+      box-shadow: 0 0 0 1px var(--admin-secondary), 0 8px 24px rgba(37, 99, 235, 0.45);
+      transform: translateY(-2px);
     }
   </style>
 </head>
-<body class="bg-[#F8F9FA] text-[#111111] min-h-screen flex flex-col lg:flex-row">
+<body class="bg-[#F4F5F7] text-[#0F1115] min-h-screen flex flex-col lg:flex-row">
 
   <!-- ======================================================================
-       BARRA LATERAL (SIDEBAR ESTILO LINEAR / SHOPIFY)
+       SIDEBAR STUDIO (6 PESTAÑAS ESTILO FRAMER / SHOPIFY)
        ====================================================================== -->
-  <aside class="w-full lg:w-68 xl:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen z-40">
+  <aside class="w-full lg:w-72 bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col justify-between shrink-0 lg:sticky lg:top-0 lg:h-screen z-40">
     <div>
-      <!-- Logo & Header -->
       <div class="h-16 px-5 border-b border-slate-200 flex items-center justify-between">
-        <a href="landing.html" class="flex items-center gap-2.5 group">
-          <div class="w-8 h-8 rounded-xl bg-[#111111] flex items-center justify-center shadow-xs">
-            <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-              <path d="M7 9L18 28L29 9" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx="18" cy="29" r="2.3" fill="var(--admin-accent)" />
+        <a href="landing.html" class="flex items-center gap-2.5">
+          <div
+            class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-xs"
+            style="background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none">
+              <path d="M8 10L18 27L28 10" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
             </svg>
           </div>
           <div>
-            <span class="font-bold text-sm tracking-tight text-[#111111] block leading-none">VÉRTICE Admin</span>
-            <span class="text-[11px] text-slate-400 font-medium">SaaS by Smachina</span>
+            <span class="font-bold text-sm tracking-tight text-[#0F1115] block leading-none">VÉRTICE Studio</span>
+            <span class="text-[11px] text-slate-400 font-medium">No-Code Builder • Smachina</span>
           </div>
         </a>
 
         <a
           href="index.html"
           target="_blank"
-          title="Abrir tienda en nueva pestaña"
-          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 text-xs font-medium text-slate-600 hover:text-[#111111] transition-colors"
+          class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-300 text-xs font-semibold text-slate-600 hover:text-[#0F1115] transition-colors"
         >
           <span>Tienda</span>
           <i data-lucide="external-link" class="w-3 h-3"></i>
         </a>
       </div>
 
-      <!-- Navegación de las 3 Pestañas -->
       <div class="p-3.5">
-        <span class="px-2.5 text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-2">
-          Configuración
+        <span class="px-2.5 text-[10px] font-bold uppercase tracking-widest text-slate-400 block mb-2">
+          Módulos del Editor (6)
         </span>
-        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0" aria-label="Pestañas del panel">
-          <button
-            type="button"
-            data-admin-tab="brand"
-            class="admin-tab-btn is-active flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left"
-          >
+        <nav class="flex lg:flex-col gap-1.5 overflow-x-auto pb-1 lg:pb-0" aria-label="Navegación Studio">
+          <button type="button" data-studio-tab="identity" class="studio-tab-btn is-active flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left">
             <i data-lucide="palette" class="tab-icon w-4 h-4 shrink-0"></i>
-            <span>Identidad y Marca</span>
+            <span>1. Identidad &amp; Temas</span>
           </button>
 
-          <button
-            type="button"
-            data-admin-tab="products"
-            class="admin-tab-btn flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left"
-          >
+          <button type="button" data-studio-tab="layout" class="studio-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left">
+            <i data-lucide="layout-template" class="tab-icon w-4 h-4 shrink-0"></i>
+            <span>2. Estructura y Layout</span>
+          </button>
+
+          <button type="button" data-studio-tab="media" class="studio-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left">
+            <i data-lucide="film" class="tab-icon w-4 h-4 shrink-0"></i>
+            <span>3. Multimedia (Fotos/Videos)</span>
+          </button>
+
+          <button type="button" data-studio-tab="widgets" class="studio-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left">
+            <i data-lucide="sparkles" class="tab-icon w-4 h-4 shrink-0"></i>
+            <span>4. Elementos &amp; Widgets</span>
+          </button>
+
+          <button type="button" data-studio-tab="animations" class="studio-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left">
+            <i data-lucide="wand-2" class="tab-icon w-4 h-4 shrink-0"></i>
+            <span>5. Animaciones &amp; Hovers</span>
+          </button>
+
+          <button type="button" data-studio-tab="catalog" class="studio-tab-btn flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left">
             <span class="flex items-center gap-2.5">
-              <i data-lucide="package" class="tab-icon w-4 h-4 shrink-0"></i>
-              <span>Gestor de Productos</span>
+              <i data-lucide="shopping-bag" class="tab-icon w-4 h-4 shrink-0"></i>
+              <span>6. Catálogo Inteligente</span>
             </span>
-            <span id="sidebar-products-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-semibold">
-              0
-            </span>
-          </button>
-
-          <button
-            type="button"
-            data-admin-tab="guide"
-            class="admin-tab-btn flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-100 transition-all shrink-0 text-left"
-          >
-            <i data-lucide="book-open-check" class="tab-icon w-4 h-4 shrink-0"></i>
-            <span>Guía Rápida (3 min)</span>
+            <span id="sidebar-products-badge" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[10px] font-bold">30</span>
           </button>
         </nav>
       </div>
     </div>
 
-    <!-- Pie de Sidebar -->
-    <div class="hidden lg:block p-4 border-t border-slate-200 space-y-3 bg-slate-50/60">
-      <div class="rounded-xl bg-white border border-slate-200 p-3 text-xs">
-        <div class="flex items-center justify-between mb-1">
-          <span class="font-semibold text-slate-700">Estado Demo</span>
-          <span id="storage-status-dot" class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600">
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Activo
-          </span>
-        </div>
-        <p class="text-[11px] text-slate-500 leading-relaxed">
-          Tus cambios se guardan en el navegador (<code class="text-[10px] bg-slate-100 px-1 rounded">VERTICE_SAAS_CONFIG</code>) o puedes exportar <code class="text-[10px] bg-slate-100 px-1 rounded">config.js</code>.
-        </p>
-      </div>
-
+    <div class="hidden lg:block p-4 border-t border-slate-200 bg-slate-50/70 space-y-2.5">
       <div class="flex items-center justify-between text-xs">
-        <a href="landing.html" class="text-slate-500 hover:text-[#111111] font-medium flex items-center gap-1">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Landing SaaS
-        </a>
-        <button
-          id="reset-defaults-btn"
-          type="button"
-          class="text-slate-400 hover:text-rose-600 font-medium transition-colors"
-        >
-          Restaurar demo
-        </button>
+        <span class="font-semibold text-slate-600">Sincronización Live</span>
+        <span class="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-600">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> localStorage
+        </span>
       </div>
+      <p class="text-[11px] text-slate-500 leading-relaxed">
+        Personaliza cada detalle y presiona <strong>Guardar y Ver Tienda</strong> o descarga tu <code class="bg-white px-1 rounded border">config.js</code>.
+      </p>
     </div>
   </aside>
 
   <!-- ======================================================================
-       CONTENIDO PRINCIPAL DEL ADMIN
+       PANEL CENTRAL + HEADER FIJO CON LOS 3 BOTONES REQUERIDOS
        ====================================================================== -->
   <div class="flex-1 flex flex-col min-w-0">
-    <!-- Topbar Sticky con Botones de Acción Principales -->
-    <header class="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 px-4 sm:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 id="topbar-tab-title" class="text-base sm:text-lg font-bold text-[#111111] tracking-tight">
-          Identidad y Marca
+        <h1 id="topbar-tab-title" class="text-base sm:text-lg font-extrabold text-[#0F1115] tracking-tight">
+          1. Identidad &amp; Temas
         </h1>
         <p id="topbar-tab-subtitle" class="text-xs text-slate-500 hidden sm:block">
-          Personaliza nombre, logo, color activo, WhatsApp y módulos de tu tienda.
+          Configura marca, moneda, paleta dual, presets de tema y tipografía editorial.
         </p>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 sm:gap-2.5">
+      <!-- Botones Fijos del Header -->
+      <div class="flex flex-wrap items-center gap-2">
         <button
-          id="export-config-btn"
+          id="reset-defaults-btn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 text-[#111111] border border-slate-200 hover:border-slate-300 text-xs font-semibold shadow-2xs transition-all"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-rose-50 text-slate-600 hover:text-rose-600 border border-slate-200 hover:border-rose-200 text-xs font-semibold transition-colors"
         >
-          <i data-lucide="download" class="w-3.5 h-3.5 text-slate-600"></i>
-          <span>Exportar <code class="font-mono text-[11px]">config.js</code></span>
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>Restaurar por Defecto</span>
         </button>
 
         <button
-          id="save-only-btn"
+          id="export-config-btn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-[#111111] text-xs font-semibold transition-colors"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white hover:bg-slate-50 text-[#0F1115] border border-slate-200 hover:border-slate-300 text-xs font-semibold shadow-2xs transition-all"
         >
-          <i data-lucide="check" class="w-3.5 h-3.5"></i>
-          <span>Guardar</span>
+          <i data-lucide="download" class="w-3.5 h-3.5"></i>
+          <span>Exportar <code class="font-mono text-[11px]">config.js</code></span>
         </button>
 
         <button
           id="save-and-view-btn"
           type="button"
-          style="background-color: var(--admin-accent);"
-          class="inline-flex items-center gap-2 px-4 sm:px-5 py-2 rounded-full text-white text-xs font-semibold shadow-sm hover:opacity-92 transition-all"
+          style="background: linear-gradient(135deg, var(--admin-primary), var(--admin-secondary));"
+          class="inline-flex items-center gap-2 px-5 py-2 rounded-full text-white text-xs font-bold shadow-md hover:opacity-92 transition-opacity"
         >
           <span>Guardar y Ver Tienda</span>
           <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
@@ -215,411 +250,254 @@
       </div>
     </header>
 
-    <!-- Área de Pestañas -->
     <main class="p-4 sm:p-8 max-w-7xl w-full mx-auto flex-1">
 
       <!-- ==================================================================
-           PESTAÑA 1: IDENTIDAD Y MARCA + VISTA PREVIA RÁPIDA EN VIVO
+           PESTAÑA 1: IDENTIDAD & TEMAS (2 COLORES + PRESETS + TIPOGRAFÍA)
            ================================================================== -->
-      <section id="tab-panel-brand" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
-        <!-- Formulario Izquierdo (7 cols) -->
+      <section id="studio-panel-identity" class="grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
         <div class="xl:col-span-7 space-y-6">
-          <!-- Tarjeta 1: Datos de la Marca -->
-          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
-            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-              <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
-                <i data-lucide="store" class="w-4 h-4 text-slate-700"></i>
-              </div>
-              <div>
-                <h2 class="text-sm font-bold text-[#111111]">Datos de la Tienda y Contacto</h2>
-                <p class="text-xs text-slate-500">Se actualizan automáticamente en toda la tienda y en los pedidos.</p>
-              </div>
-            </div>
+          <!-- Datos de Marca y Moneda -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+            <h2 class="text-sm font-bold text-[#0F1115] pb-2.5 border-b border-slate-100 flex items-center gap-2">
+              <i data-lucide="store" class="w-4 h-4 text-slate-500"></i>
+              <span>Identidad Comercial, WhatsApp y Moneda</span>
+            </h2>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label for="inp-brand-name" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Nombre de la tienda <span class="text-rose-500">*</span>
-                </label>
-                <input
-                  id="inp-brand-name"
-                  type="text"
-                  placeholder="Ej: KICKS LAB"
-                  class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-                />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre de tienda *</label>
+                <input id="inp-brand-name" type="text" placeholder="VÉRTICE" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-slate-900 focus:outline-none" />
               </div>
-
               <div>
-                <label for="inp-brand-subtitle" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Palabra destacada (Hero)
-                </label>
-                <input
-                  id="inp-brand-subtitle"
-                  type="text"
-                  placeholder="Ej: STUDIO / MODA / STORE"
-                  class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-                />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Palabra de acento</label>
+                <input id="inp-brand-subtitle" type="text" placeholder="STUDIO" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Moneda</label>
+                <select id="inp-currency-select" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-semibold focus:bg-white focus:border-slate-900 focus:outline-none">
+                  <option value="USD|$">$ USD (Dólares)</option>
+                  <option value="EUR|€">€ EUR (Euros)</option>
+                  <option value="VES|Bs.">Bs. (Bolívares)</option>
+                </select>
               </div>
             </div>
 
             <div>
-              <label for="inp-brand-tagline" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Eslogan superior
-              </label>
-              <input
-                id="inp-brand-tagline"
-                type="text"
-                placeholder="Ej: CALZADO, ROPA Y ACCESORIOS • NUEVA TEMPORADA"
-                class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-              />
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Eslogan superior</label>
+              <input id="inp-brand-tagline" type="text" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:border-slate-900 focus:outline-none" />
             </div>
 
             <div>
-              <label for="inp-hero-desc" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Texto descriptivo del Hero
-              </label>
-              <textarea
-                id="inp-hero-desc"
-                rows="2"
-                placeholder="Breve bienvenida o propuesta de valor de tu tienda..."
-                class="w-full p-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-              ></textarea>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción del Hero</label>
+              <textarea id="inp-hero-desc" rows="2" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-slate-900 focus:outline-none"></textarea>
             </div>
 
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
               <div>
-                <label for="inp-whatsapp" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Número de WhatsApp (con código de país) <span class="text-rose-500">*</span>
-                </label>
-                <div class="relative">
-                  <i data-lucide="phone" class="w-4 h-4 text-emerald-600 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                  <input
-                    id="inp-whatsapp"
-                    type="text"
-                    placeholder="584120000000"
-                    class="w-full h-10 pl-10 pr-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] font-mono text-sm text-[#111111] focus:outline-none transition-colors"
-                  />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp (sin +) *</label>
+                <input id="inp-whatsapp" type="text" placeholder="584120000000" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs focus:bg-white focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Instagram</label>
+                <input id="inp-instagram" type="text" placeholder="@tutienda" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-slate-900 focus:outline-none" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Ubicación</label>
+                <input id="inp-location" type="text" placeholder="Caracas, Venezuela" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:border-slate-900 focus:outline-none" />
+              </div>
+            </div>
+
+            <!-- Logo y Favicon -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-slate-100">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Logo (URL o Subida Local)</label>
+                <div class="flex gap-1.5">
+                  <input id="inp-logo-url" type="text" placeholder="Vacío = Monograma dinámico" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none" />
+                  <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer shrink-0">
+                    Subir
+                    <input id="inp-logo-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                  <button id="clear-logo-btn" type="button" class="h-9 px-2.5 rounded-lg border border-slate-200 text-xs text-slate-500 hover:text-rose-600">✕</button>
                 </div>
-                <span class="text-[11px] text-slate-400 mt-1 block">Sin signo "+" ni espacios. Ej: 584121234567</span>
               </div>
 
               <div>
-                <label for="inp-location" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Ciudad / Ubicación
-                </label>
-                <input
-                  id="inp-location"
-                  type="text"
-                  placeholder="Caracas, Venezuela"
-                  class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-                />
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Favicon (URL o Subida Local)</label>
+                <div class="flex gap-1.5">
+                  <input id="inp-favicon-url" type="text" placeholder="Vacío = Icono SVG automático" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs focus:outline-none" />
+                  <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer shrink-0">
+                    Subir
+                    <input id="inp-favicon-file" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
               </div>
             </div>
+          </div>
 
+          <!-- Paleta Dual + Presets de Tema en 1 Clic -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
+            <h2 class="text-sm font-bold text-[#0F1115] pb-2.5 border-b border-slate-100 flex items-center gap-2">
+              <i data-lucide="paintbrush" class="w-4 h-4 text-slate-500"></i>
+              <span>Paleta Dual de Marca &amp; Presets de Tema</span>
+            </h2>
+
+            <!-- 2 Colores de Marca -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="inp-instagram" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Usuario de Instagram
-                </label>
-                <input
-                  id="inp-instagram"
-                  type="text"
-                  placeholder="@tutienda"
-                  class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-                />
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label class="text-xs font-bold text-slate-700 block">Color Primario (CTAs, Precios, Pines)</label>
+                <div class="flex items-center gap-2.5">
+                  <input id="inp-primary-picker" type="color" value="#FF4500" class="w-9 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  <input id="inp-primary-hex" type="text" value="#FF4500" maxlength="7" class="w-24 h-9 px-2.5 rounded-lg bg-white border border-slate-200 font-mono text-xs font-bold uppercase" />
+                  <div class="flex gap-1 ml-auto">
+                    <button type="button" data-quick-primary="#FF4500" class="w-5 h-5 rounded-full bg-[#FF4500] ring-1 ring-black/15" title="Naranja"></button>
+                    <button type="button" data-quick-primary="#111111" class="w-5 h-5 rounded-full bg-[#111111] ring-1 ring-black/15" title="Negro"></button>
+                    <button type="button" data-quick-primary="#E11D48" class="w-5 h-5 rounded-full bg-[#E11D48] ring-1 ring-black/15" title="Carmesí"></button>
+                    <button type="button" data-quick-primary="#10B981" class="w-5 h-5 rounded-full bg-[#10B981] ring-1 ring-black/15" title="Esmeralda"></button>
+                  </div>
+                </div>
               </div>
 
-              <div>
-                <label for="inp-schedule" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                  Horario de atención
-                </label>
-                <input
-                  id="inp-schedule"
-                  type="text"
-                  placeholder="Lun–Sáb • 9:00 AM – 7:00 PM"
-                  class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm text-[#111111] focus:outline-none transition-colors"
-                />
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <label class="text-xs font-bold text-slate-700 block">Color Secundario (Degradados, Fit, Badges)</label>
+                <div class="flex items-center gap-2.5">
+                  <input id="inp-secondary-picker" type="color" value="#2563EB" class="w-9 h-9 rounded cursor-pointer border-0 bg-transparent" />
+                  <input id="inp-secondary-hex" type="text" value="#2563EB" maxlength="7" class="w-24 h-9 px-2.5 rounded-lg bg-white border border-slate-200 font-mono text-xs font-bold uppercase" />
+                  <div class="flex gap-1 ml-auto">
+                    <button type="button" data-quick-secondary="#2563EB" class="w-5 h-5 rounded-full bg-[#2563EB] ring-1 ring-black/15" title="Azul Eléctrico"></button>
+                    <button type="button" data-quick-secondary="#7C3AED" class="w-5 h-5 rounded-full bg-[#7C3AED] ring-1 ring-black/15" title="Violeta"></button>
+                    <button type="button" data-quick-secondary="#F59E0B" class="w-5 h-5 rounded-full bg-[#F59E0B] ring-1 ring-black/15" title="Ámbar"></button>
+                    <button type="button" data-quick-secondary="#0F172A" class="w-5 h-5 rounded-full bg-[#0F172A] ring-1 ring-black/15" title="Pizarra"></button>
+                  </div>
+                </div>
               </div>
             </div>
 
-            <!-- Logo URL o Subida Local Base64 -->
-            <div class="pt-2 border-t border-slate-100">
-              <label for="inp-logo-url" class="block text-xs font-semibold text-slate-700 mb-1.5">
-                Logo de la tienda (URL o imagen local)
-              </label>
-              <div class="flex flex-col sm:flex-row gap-2.5">
-                <input
-                  id="inp-logo-url"
-                  type="text"
-                  placeholder="https://.../mi-logo.png (opcional, vacío usa monograma)"
-                  class="flex-1 h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-xs text-[#111111] focus:outline-none transition-colors"
-                />
-                <label class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#111111] cursor-pointer shrink-0 transition-colors">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                  <span>Subir imagen</span>
-                  <input id="inp-logo-file" type="file" accept="image/*" class="hidden" />
-                </label>
-                <button
-                  id="clear-logo-btn"
-                  type="button"
-                  class="h-10 px-3 rounded-xl border border-slate-200 hover:border-rose-300 hover:text-rose-600 text-xs font-medium text-slate-500 transition-colors"
-                >
-                  Quitar
+            <!-- Presets de Tema en 1 Clic -->
+            <div>
+              <label class="text-xs font-bold text-slate-700 block mb-2">Presets de Tema en 1 Clic:</label>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <button type="button" data-theme-preset="gallery" class="choice-card p-3 rounded-xl border border-slate-200 text-left transition-all">
+                  <span class="block w-full h-6 rounded-md bg-[#F6F7F9] border border-slate-200 mb-2"></span>
+                  <span class="text-xs font-bold block">Blanco Galería</span>
+                  <span class="text-[10px] text-slate-500">Limpio &amp; luminoso</span>
+                </button>
+
+                <button type="button" data-theme-preset="architectural" class="choice-card p-3 rounded-xl border border-slate-200 text-left transition-all">
+                  <span class="block w-full h-6 rounded-md bg-[#E6E6E3] border border-stone-300 mb-2"></span>
+                  <span class="text-xs font-bold block">Gris Arquitectónico</span>
+                  <span class="text-[10px] text-slate-500">Industrial Vértice</span>
+                </button>
+
+                <button type="button" data-theme-preset="obsidian" class="choice-card p-3 rounded-xl border border-slate-200 text-left transition-all">
+                  <span class="block w-full h-6 rounded-md bg-[#0D0E12] border border-slate-700 mb-2"></span>
+                  <span class="text-xs font-bold block">Dark Obsidiana</span>
+                  <span class="text-[10px] text-slate-500">Alto contraste</span>
+                </button>
+
+                <button type="button" data-theme-preset="cream" class="choice-card p-3 rounded-xl border border-slate-200 text-left transition-all">
+                  <span class="block w-full h-6 rounded-md bg-[#F4EFE6] border border-amber-200 mb-2"></span>
+                  <span class="text-xs font-bold block">Crema Editorial</span>
+                  <span class="text-[10px] text-slate-500">Cálido boutique</span>
                 </button>
               </div>
             </div>
-          </div>
 
-          <!-- Tarjeta 2: Selector Visual de Color Activo -->
-          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-5">
-            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-              <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
-                <i data-lucide="paintbrush" class="w-4 h-4 text-slate-700"></i>
+            <!-- Color Pickers Libres de Fondo y Tarjetas -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pt-2 border-t border-slate-100">
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-semibold text-slate-700">Fondo Principal</span>
+                <div class="flex items-center gap-2">
+                  <input id="inp-bg-main-picker" type="color" value="#F6F7F9" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                  <span id="lbl-bg-main-hex" class="font-mono text-xs text-slate-600">#F6F7F9</span>
+                </div>
               </div>
-              <div>
-                <h2 class="text-sm font-bold text-[#111111]">Color Activo de tu Marca</h2>
-                <p class="text-xs text-slate-500">Destaca en botones, precios, tallas seleccionadas y badges sobre el fondo neutro.</p>
-              </div>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3">
-              <!-- Paleta Rápida Solicitada -->
-              <button
-                type="button"
-                data-color-preset="#FF4500"
-                class="swatch-btn flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold transition-all"
-              >
-                <span class="w-4 h-4 rounded-full bg-[#FF4500]"></span>
-                <span>Naranja</span>
-              </button>
-
-              <button
-                type="button"
-                data-color-preset="#111111"
-                class="swatch-btn flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold transition-all"
-              >
-                <span class="w-4 h-4 rounded-full bg-[#111111]"></span>
-                <span>Negro</span>
-              </button>
-
-              <button
-                type="button"
-                data-color-preset="#2563EB"
-                class="swatch-btn flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold transition-all"
-              >
-                <span class="w-4 h-4 rounded-full bg-[#2563EB]"></span>
-                <span>Azul Eléctrico</span>
-              </button>
-
-              <button
-                type="button"
-                data-color-preset="#10B981"
-                class="swatch-btn flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold transition-all"
-              >
-                <span class="w-4 h-4 rounded-full bg-[#10B981]"></span>
-                <span>Verde Esmeralda</span>
-              </button>
-
-              <button
-                type="button"
-                data-color-preset="#EF4444"
-                class="swatch-btn flex items-center gap-2 px-3.5 py-2 rounded-full border border-slate-200 bg-white text-xs font-semibold transition-all"
-              >
-                <span class="w-4 h-4 rounded-full bg-[#EF4444]"></span>
-                <span>Rojo</span>
-              </button>
-            </div>
-
-            <!-- Color Picker Libre -->
-            <div class="pt-2 flex flex-wrap items-center gap-3">
-              <label for="inp-accent-picker" class="text-xs font-semibold text-slate-600">
-                O elige cualquier color personalizado:
-              </label>
-              <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8F9FA] border border-slate-200">
-                <input
-                  id="inp-accent-picker"
-                  type="color"
-                  value="#FF4500"
-                  class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent p-0"
-                />
-                <input
-                  id="inp-accent-hex"
-                  type="text"
-                  value="#FF4500"
-                  maxlength="7"
-                  class="w-20 bg-transparent font-mono text-xs font-semibold uppercase text-[#111111] focus:outline-none"
-                />
+              <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+                <span class="text-xs font-semibold text-slate-700">Fondo de Tarjetas</span>
+                <div class="flex items-center gap-2">
+                  <input id="inp-bg-card-picker" type="color" value="#FFFFFF" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+                  <span id="lbl-bg-card-hex" class="font-mono text-xs text-slate-600">#FFFFFF</span>
+                </div>
               </div>
             </div>
           </div>
 
-          <!-- Tarjeta 3: Switches de Módulos -->
-          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
-            <div class="flex items-center gap-2.5 pb-3 border-b border-slate-100">
-              <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center">
-                <i data-lucide="toggle-right" class="w-4 h-4 text-slate-700"></i>
-              </div>
-              <div>
-                <h2 class="text-sm font-bold text-[#111111]">Módulos de la Tienda</h2>
-                <p class="text-xs text-slate-500">Enciende o apaga secciones especiales con un clic.</p>
-              </div>
-            </div>
-
-            <div class="divide-y divide-slate-100">
-              <!-- Switch 1: Visor Especializado -->
-              <label class="py-3.5 flex items-center justify-between gap-4 cursor-pointer">
-                <div>
-                  <span class="text-sm font-semibold text-[#111111] block">Visor Especializado Multi-Ángulo</span>
-                  <span class="text-xs text-slate-500">Escenario interactivo de 4 ángulos con hotspots de producto.</span>
-                </div>
-                <span class="relative inline-block w-11 h-6 shrink-0">
-                  <input id="sw-specialized-viewer" type="checkbox" class="toggle-checkbox sr-only" checked />
-                  <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 transition-colors duration-200 p-0.5">
-                    <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200"></span>
-                  </span>
-                </span>
-              </label>
-
-              <!-- Switch 2: Drop de la Semana -->
-              <label class="py-3.5 flex items-center justify-between gap-4 cursor-pointer">
-                <div>
-                  <span class="text-sm font-semibold text-[#111111] block">Drop de la Semana</span>
-                  <span class="text-xs text-slate-500">Bloque oscuro de alto impacto con cuenta regresiva para lanzamientos.</span>
-                </div>
-                <span class="relative inline-block w-11 h-6 shrink-0">
-                  <input id="sw-weekly-drop" type="checkbox" class="toggle-checkbox sr-only" checked />
-                  <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 transition-colors duration-200 p-0.5">
-                    <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200"></span>
-                  </span>
-                </span>
-              </label>
-
-              <!-- Switch 3: Overlay Técnico -->
-              <label class="py-3.5 flex items-center justify-between gap-4 cursor-pointer">
-                <div>
-                  <span class="text-sm font-semibold text-[#111111] block">Overlay Técnico (Blueprint)</span>
-                  <span class="text-xs text-slate-500">Capas técnicas y especificaciones sobre las fotos del modal de producto.</span>
-                </div>
-                <span class="relative inline-block w-11 h-6 shrink-0">
-                  <input id="sw-blueprint-overlay" type="checkbox" class="toggle-checkbox sr-only" checked />
-                  <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 transition-colors duration-200 p-0.5">
-                    <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200"></span>
-                  </span>
-                </span>
-              </label>
-
-              <!-- Switch 4: Sección Experiencia / Lookbook -->
-              <label class="pt-3.5 flex items-center justify-between gap-4 cursor-pointer">
-                <div>
-                  <span class="text-sm font-semibold text-[#111111] block">Sección Lookbook y Envíos</span>
-                  <span class="text-xs text-slate-500">Mosaico visual con galería de estilo de vida y garantías de entrega.</span>
-                </div>
-                <span class="relative inline-block w-11 h-6 shrink-0">
-                  <input id="sw-vault-section" type="checkbox" class="toggle-checkbox sr-only" checked />
-                  <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 transition-colors duration-200 p-0.5">
-                    <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200"></span>
-                  </span>
-                </span>
-              </label>
+          <!-- Selector de Tipografía -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-3">
+            <h2 class="text-sm font-bold text-[#0F1115] pb-2 border-b border-slate-100">Tipografía de la Tienda</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button type="button" data-font-preset="apple" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-base font-bold block" style="font-family: 'Inter', sans-serif;">Moderna Apple (Inter)</span>
+                <span class="text-[11px] text-slate-500">Minimalista, universal y ultra legible</span>
+              </button>
+              <button type="button" data-font-preset="streetwear" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-base font-bold block" style="font-family: 'Space Grotesk', sans-serif;">Streetwear Editorial</span>
+                <span class="text-[11px] text-slate-500">Space Grotesk + Inter • Carácter técnico</span>
+              </button>
+              <button type="button" data-font-preset="luxury" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-base font-bold block" style="font-family: 'Playfair Display', serif;">Lujo Clásico</span>
+                <span class="text-[11px] text-slate-500">Playfair Display + Inter • Alta moda</span>
+              </button>
+              <button type="button" data-font-preset="urban" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-base font-extrabold block" style="font-family: 'Syne', sans-serif;">Urbana Bold</span>
+                <span class="text-[11px] text-slate-500">Syne + Inter • Impacto vanguardista</span>
+              </button>
             </div>
           </div>
         </div>
 
-        <!-- Columna Derecha (5 cols): Vista Previa Rápida en Tiempo Real -->
-        <div class="xl:col-span-5 xl:sticky xl:top-24 space-y-4">
-          <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs">
-            <div class="flex items-center justify-between mb-4">
-              <div class="flex items-center gap-2">
-                <span class="w-2 h-2 rounded-full animate-pulse" style="background-color: var(--admin-accent);"></span>
-                <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Vista Previa en Vivo</span>
-              </div>
-              <span id="preview-hex-badge" class="px-2.5 py-0.5 rounded-full bg-slate-100 font-mono text-[11px] font-semibold text-slate-700">
-                #FF4500
-              </span>
+        <!-- Vista Previa en Vivo (Derecha Sticky) -->
+        <div class="xl:col-span-5 xl:sticky xl:top-24">
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-xs space-y-3">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Vista Previa Instantánea</span>
+              <span id="prev-preset-label" class="px-2.5 py-0.5 rounded-full bg-slate-100 font-mono text-[11px] font-semibold text-slate-600">Studio Live</span>
             </div>
 
-            <!-- Mini Mockup de la Tienda -->
-            <div class="rounded-2xl bg-[#F8F9FA] border border-slate-200 p-4 space-y-4 overflow-hidden">
+            <div id="live-preview-stage" class="rounded-2xl border p-4 space-y-4 transition-colors duration-300">
               <!-- Mini Navbar -->
-              <div class="rounded-full bg-white border border-slate-200 px-3.5 py-2 flex items-center justify-between shadow-2xs">
-                <div class="flex items-center gap-2 min-w-0">
-                  <img id="prev-logo-img" src="" alt="Logo preview" class="hidden h-6 w-auto max-w-[80px] object-contain rounded" />
-                  <div
-                    id="prev-logo-monogram"
-                    class="w-6 h-6 rounded-md flex items-center justify-center text-white font-bold text-xs shrink-0"
-                    style="background-color: var(--admin-accent);"
-                  >
-                    V
-                  </div>
-                  <span id="prev-brand-name" class="font-bold text-xs text-[#111111] truncate">VÉRTICE</span>
+              <div id="prev-navbar-box" class="px-3.5 py-2 border flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                  <img id="prev-logo-img" src="" alt="Logo" class="hidden h-6 w-auto max-w-[80px] object-contain rounded" />
+                  <div id="prev-logo-badge" class="w-6 h-6 rounded-md text-white font-bold text-xs flex items-center justify-center">V</div>
+                  <span id="prev-brand-name" class="font-bold text-xs">VÉRTICE</span>
                 </div>
-                <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-medium text-slate-500">Bolsa</span>
-                  <span
-                    class="w-4 h-4 rounded-full text-white text-[9px] font-bold flex items-center justify-center"
-                    style="background-color: var(--admin-accent);"
-                  >
-                    2
-                  </span>
-                </div>
+                <span id="prev-bag-pill" class="px-2 py-0.5 rounded-full text-white text-[10px] font-bold">Bolsa • 2</span>
               </div>
 
               <!-- Mini Hero -->
-              <div class="px-1 py-2 space-y-2">
-                <span id="prev-tagline" class="inline-block px-2.5 py-0.5 rounded-full bg-white border border-slate-200 text-[10px] font-semibold text-slate-700">
-                  CALZADO, ROPA Y ACCESORIOS
-                </span>
-                <div class="text-2xl font-extrabold tracking-tight leading-none text-[#111111]">
+              <div class="space-y-1.5 px-1">
+                <span id="prev-tagline" class="inline-block text-[10px] font-mono uppercase opacity-75">NUEVA COLECCIÓN</span>
+                <div id="prev-hero-heading" class="text-2xl font-extrabold leading-none tracking-tight">
                   <span id="prev-hero-name">VÉRTICE</span>
-                  <span id="prev-hero-sub" style="color: var(--admin-accent);">STUDIO.</span>
+                  <span id="prev-hero-sub">STUDIO.</span>
                 </div>
-                <p id="prev-hero-desc" class="text-xs text-slate-500 line-clamp-2">
-                  Piezas seleccionadas de calzado, indumentaria y accesorios.
-                </p>
+                <p id="prev-hero-desc" class="text-xs opacity-75 line-clamp-2"></p>
               </div>
 
-              <!-- Mini Tarjeta de Producto -->
-              <div class="rounded-xl bg-white border border-slate-200 p-3 shadow-2xs space-y-2.5">
-                <div class="flex items-center justify-between text-[10px] font-semibold text-slate-500">
-                  <span>Calzado • Ropa • Accesorios</span>
-                  <span
-                    class="px-2 py-0.5 rounded-full text-white font-mono text-[9px]"
-                    style="background-color: var(--admin-accent);"
-                  >
-                    #001
-                  </span>
+              <!-- Mini Tarjeta -->
+              <div id="prev-card-box" class="border p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between text-[10px] font-semibold">
+                  <span>Ropa • Streetwear</span>
+                  <span id="prev-fit-pill" class="px-2 py-0.5 rounded-full text-[10px] font-bold">Oversize</span>
                 </div>
-                <div class="flex items-center justify-between gap-3">
+                <div class="flex items-center justify-between">
                   <div>
-                    <div class="text-sm font-bold text-[#111111]">Producto Ejemplo</div>
+                    <div class="font-bold text-sm">Hoodie Heavyweight</div>
                     <div class="flex items-center gap-1 mt-1">
-                      <span
-                        class="px-2 py-0.5 rounded-md text-white text-[10px] font-bold"
-                        style="background-color: var(--admin-accent);"
-                      >
-                        42
-                      </span>
-                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">M</span>
-                      <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-600 text-[10px] font-semibold">Única</span>
+                      <span class="w-3 h-3 rounded-full bg-zinc-800 inline-block border border-black/20"></span>
+                      <span class="w-3 h-3 rounded-full bg-stone-200 inline-block border border-black/20"></span>
+                      <span class="w-3 h-3 rounded-full bg-blue-600 inline-block border border-black/20"></span>
                     </div>
                   </div>
                   <div class="text-right">
-                    <span class="text-lg font-extrabold" style="color: var(--admin-accent);">$135</span>
-                    <span class="block text-[9px] font-mono text-slate-400">USD</span>
+                    <span id="prev-price" class="text-lg font-extrabold">$78</span>
+                    <span id="prev-currency" class="block text-[9px] font-mono opacity-70">USD</span>
                   </div>
                 </div>
-                <div
-                  class="w-full py-2 rounded-full text-center text-white text-xs font-semibold"
-                  style="background-color: var(--admin-accent);"
-                >
+                <div id="prev-cta-btn" class="w-full py-2 text-center text-white text-xs font-bold">
                   Elegir Talla →
                 </div>
-              </div>
-
-              <!-- Estado de Módulos y WhatsApp -->
-              <div class="pt-2 border-t border-slate-200/80 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div id="prev-modules-pills" class="flex flex-wrap gap-1.5"></div>
-                <span id="prev-wa-display" class="font-mono text-slate-500">WA: 584120000000</span>
               </div>
             </div>
           </div>
@@ -627,116 +505,554 @@
       </section>
 
       <!-- ==================================================================
-           PESTAÑA 2: GESTOR DE PRODUCTOS (ZAPATOS, ROPA Y ACCESORIOS)
+           PESTAÑA 2: ESTRUCTURA Y LAYOUT (NAVBAR, RADIUS, COLUMNAS Y ORDEN)
            ================================================================== -->
-      <section id="tab-panel-products" class="hidden space-y-6">
-        <!-- Bloque de Conexión con Google Sheets CSV -->
-        <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-4">
+      <section id="studio-panel-layout" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-7 space-y-6">
+          <!-- Estilo de Navbar -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3">
+            <h2 class="text-sm font-bold">Estilo de Barra de Navegación (Navbar)</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button type="button" data-navbar-choice="capsule" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-xs font-bold block">Cápsula Flotante</span>
+                <span class="text-[11px] text-slate-500">Curveada con blur</span>
+              </button>
+              <button type="button" data-navbar-choice="full" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-xs font-bold block">Clásica Full-Width</span>
+                <span class="text-[11px] text-slate-500">Ancho completo fijo</span>
+              </button>
+              <button type="button" data-navbar-choice="minimal" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                <span class="text-xs font-bold block">Minimal Transparente</span>
+                <span class="text-[11px] text-slate-500">Editorial limpia</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Forma de Esquinas (Border Radius) -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-bold">Forma de Esquinas (Border Radius)</h2>
+              <span id="lbl-radius-val" class="px-2.5 py-0.5 rounded-full bg-slate-100 font-mono text-xs font-bold">16px</span>
+            </div>
+            <div class="grid grid-cols-3 gap-2.5">
+              <button type="button" data-radius-preset="0" class="choice-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+                Recto Brutalista (0px)
+              </button>
+              <button type="button" data-radius-preset="12" class="choice-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+                Moderno (12px)
+              </button>
+              <button type="button" data-radius-preset="24" class="choice-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+                Suave (24px)
+              </button>
+            </div>
+            <input id="inp-radius-slider" type="range" min="0" max="28" step="2" value="16" class="w-full accent-[#0F1115]" />
+          </div>
+
+          <!-- Columnas y Estilo de Tarjeta -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+            <div>
+              <h2 class="text-sm font-bold mb-2.5">Columnas del Catálogo en Desktop</h2>
+              <div class="grid grid-cols-2 gap-3">
+                <button type="button" data-cols-choice="3" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                  <span class="text-xs font-bold block">3 Columnas (Editorial)</span>
+                  <span class="text-[11px] text-slate-500">Fotos grandes para ropa y looks</span>
+                </button>
+                <button type="button" data-cols-choice="4" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                  <span class="text-xs font-bold block">4 Columnas (Catálogo Denso)</span>
+                  <span class="text-[11px] text-slate-500">Más productos visibles a la vez</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+              <h2 class="text-sm font-bold mb-2.5">Estilo de Tarjeta de Producto</h2>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <button type="button" data-cardstyle-choice="editorial" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                  <span class="text-xs font-bold block">Editorial Limpia</span>
+                  <span class="text-[11px] text-slate-500">Borde fino minimalista</span>
+                </button>
+                <button type="button" data-cardstyle-choice="blueprint" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                  <span class="text-xs font-bold block">Blueprint Técnico</span>
+                  <span class="text-[11px] text-slate-500">Con cruces (+) y SKU</span>
+                </button>
+                <button type="button" data-cardstyle-choice="floating" class="choice-card p-3.5 rounded-xl border border-slate-200 text-left">
+                  <span class="text-xs font-bold block">Flotante con Sombra</span>
+                  <span class="text-[11px] text-slate-500">Sin borde, relieve suave</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Gestor de Secciones (Activar/Desactivar y Ordenar ↑ / ↓) -->
+        <div class="lg:col-span-5 rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F1115]">Gestor y Orden de Secciones</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Activa o apaga módulos y usa las flechas <strong>↑ / ↓</strong> para decidir el orden exacto en la tienda.
+            </p>
+          </div>
+
+          <!-- Barra de Anuncios Fija Arriba -->
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div>
+              <span class="text-xs font-bold block">Barra de Anuncios Superior (Ticker)</span>
+              <span class="text-[11px] text-slate-500">Siempre ubicada al tope de la tienda</span>
+            </div>
+            <label class="relative inline-block w-11 h-6 cursor-pointer">
+              <input id="sw-sec-ticker" type="checkbox" class="toggle-checkbox sr-only" checked />
+              <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5 transition-colors">
+                <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span>
+              </span>
+            </label>
+          </div>
+
+          <!-- Lista Reordenable -->
+          <div id="sections-order-list" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 3: MULTIMEDIA (FOTOS Y VIDEOS + PINES DE OUTFIT)
+           ================================================================== -->
+      <section id="studio-panel-media" class="hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Hero & Drop Multimedia -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+            <h2 class="text-sm font-bold pb-2 border-b border-slate-100">Portada Hero &amp; Drop Semanal</h2>
+
+            <div class="space-y-2">
+              <label class="text-xs font-bold text-slate-700 block">Formato del Hero Principal</label>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button type="button" data-hero-type="video" class="px-3.5 py-1.5 rounded-lg">Video Loop</button>
+                <button type="button" data-hero-type="image" class="px-3.5 py-1.5 rounded-lg">Imagen Fija</button>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">URL / Ruta Video Hero (.mp4)</label>
+              <input id="inp-media-hero-video" type="text" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Imagen Hero / Poster (URL o Subir)</label>
+              <div class="flex gap-2">
+                <input id="inp-media-hero-image" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                  Subir <input data-upload-target="inp-media-hero-image" type="file" accept="image/*" class="hidden media-file-uploader" />
+                </label>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+              <label class="text-xs font-bold text-slate-700 block">Formato del Drop de la Semana</label>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 text-xs font-semibold">
+                <button type="button" data-drop-type="video" class="px-3.5 py-1.5 rounded-lg">Video</button>
+                <button type="button" data-drop-type="image" class="px-3.5 py-1.5 rounded-lg">Imagen</button>
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Video del Drop (.mp4)</label>
+                <input id="inp-media-drop-video" type="text" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+              </div>
+              <div>
+                <label class="text-xs font-semibold text-slate-600 block mb-1">Imagen / Poster del Drop</label>
+                <div class="flex gap-2">
+                  <input id="inp-media-drop-poster" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                  <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                    Subir <input data-upload-target="inp-media-drop-poster" type="file" accept="image/*" class="hidden media-file-uploader" />
+                  </label>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Fotos del Bento Grid -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+            <h2 class="text-sm font-bold pb-2 border-b border-slate-100">Fotos del Bento Grid de Categorías</h2>
+
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Bloque 1: Calzado &amp; Sneakers</label>
+              <div class="flex gap-2">
+                <input id="inp-bento-calzado" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                  Subir <input data-upload-target="inp-bento-calzado" type="file" accept="image/*" class="hidden media-file-uploader" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Bloque 2: Ropa / Streetwear</label>
+              <div class="flex gap-2">
+                <input id="inp-bento-ropa" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                  Subir <input data-upload-target="inp-bento-ropa" type="file" accept="image/*" class="hidden media-file-uploader" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Bloque 3: Accesorios</label>
+              <div class="flex gap-2">
+                <input id="inp-bento-accesorios" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                  Subir <input data-upload-target="inp-bento-accesorios" type="file" accept="image/*" class="hidden media-file-uploader" />
+                </label>
+              </div>
+            </div>
+
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Bloque 4: Nuevos Drops</label>
+              <div class="flex gap-2">
+                <input id="inp-bento-drops" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                  Subir <input data-upload-target="inp-bento-drops" type="file" accept="image/*" class="hidden media-file-uploader" />
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Visor 4 Vistas + Completa el Outfit -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-3.5">
+            <h2 class="text-sm font-bold pb-2 border-b border-slate-100">4 Ángulos del Visor Especializado</h2>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">01 — Vista Perfil</label>
+              <input id="inp-visor-0" type="text" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">02 — Vista Frontal</label>
+              <input id="inp-visor-1" type="text" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">03 — Vista Talón / Posterior</label>
+              <input id="inp-visor-2" type="text" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+            </div>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">04 — Vista Cenital / Detalle</label>
+              <input id="inp-visor-3" type="text" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
+            <h2 class="text-sm font-bold pb-2 border-b border-slate-100">Bloque "Completa el Outfit" (Shop the Look)</h2>
+            <div>
+              <label class="text-xs font-semibold text-slate-600 block mb-1">Foto Editorial Principal del Outfit</label>
+              <div class="flex gap-2">
+                <input id="inp-outfit-image" type="text" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+                <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer">
+                  Subir <input data-upload-target="inp-outfit-image" type="file" accept="image/*" class="hidden media-file-uploader" />
+                </label>
+              </div>
+            </div>
+
+            <div class="space-y-2">
+              <span class="text-xs font-bold text-slate-700 block">Pines Interactivos (+) vinculados a Productos:</span>
+              <div id="admin-outfit-pins-editor" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 4: ELEMENTOS GRÁFICOS & WIDGETS
+           ================================================================== -->
+      <section id="studio-panel-widgets" class="hidden grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Ticker + Marquee -->
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">Barra de Anuncios Superior (Ticker)</h3>
+                <p class="text-xs text-slate-500">Cinta informativa animada al tope de la página.</p>
+              </div>
+              <label class="relative inline-block w-11 h-6 cursor-pointer">
+                <input id="sw-widget-ticker" type="checkbox" class="toggle-checkbox sr-only" checked />
+                <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5"><span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
+              </label>
+            </div>
+            <input id="inp-widget-ticker-text" type="text" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">Cinta Marquee Infinita</h3>
+                <p class="text-xs text-slate-500">Banda oscura con marcas o categorías separadas por "•".</p>
+              </div>
+              <label class="relative inline-block w-11 h-6 cursor-pointer">
+                <input id="sw-widget-marquee" type="checkbox" class="toggle-checkbox sr-only" checked />
+                <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5"><span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
+              </label>
+            </div>
+            <textarea id="inp-widget-marquee-text" rows="2" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"></textarea>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">Fondo con Retícula Arquitectónica</h3>
+                <p class="text-xs text-slate-500">Cuadrícula técnica sutil en el Hero y el Catálogo.</p>
+              </div>
+              <label class="relative inline-block w-11 h-6 cursor-pointer">
+                <input id="sw-widget-grid" type="checkbox" class="toggle-checkbox sr-only" checked />
+                <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5"><span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
+              </label>
+            </div>
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-slate-500">Opacidad:</span>
+              <input id="inp-widget-grid-opacity" type="range" min="0.01" max="0.14" step="0.01" value="0.04" class="flex-1 accent-[#0F1115]" />
+              <span id="lbl-grid-opacity" class="font-mono text-xs font-semibold">4%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sello Giratorio + WhatsApp Flotante + Overlay Técnico -->
+        <div class="rounded-2xl bg-white border border-slate-200 p-6 space-y-5">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">Sello Circular Giratorio SVG</h3>
+                <p class="text-xs text-slate-500">Estampa editorial animada de autenticidad.</p>
+              </div>
+              <label class="relative inline-block w-11 h-6 cursor-pointer">
+                <input id="sw-widget-seal" type="checkbox" class="toggle-checkbox sr-only" checked />
+                <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5"><span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <input id="inp-widget-seal-text" type="text" class="sm:col-span-2 h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
+              <select id="inp-widget-seal-place" class="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                <option value="both">Hero y Visor</option>
+                <option value="hero">Solo en Hero</option>
+                <option value="visor">Solo en Visor</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-sm font-bold">Botón Flotante de WhatsApp</h3>
+                <p class="text-xs text-slate-500">Acceso rápido de atención al cliente en esquina.</p>
+              </div>
+              <label class="relative inline-block w-11 h-6 cursor-pointer">
+                <input id="sw-widget-wa" type="checkbox" class="toggle-checkbox sr-only" checked />
+                <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5"><span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
+              </label>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+              <select id="inp-widget-wa-pos" class="h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+                <option value="right">Esquina Derecha</option>
+                <option value="left">Esquina Izquierda</option>
+              </select>
+              <input id="inp-widget-wa-msg" type="text" placeholder="Mensaje de bienvenida..." class="sm:col-span-2 h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs" />
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">Overlay Técnico en Ficha de Producto</h3>
+              <p class="text-xs text-slate-500">Muestra vectores y tabla técnica sobre la foto en Quick-View.</p>
+            </div>
+            <label class="relative inline-block w-11 h-6 cursor-pointer">
+              <input id="sw-blueprint-overlay" type="checkbox" class="toggle-checkbox sr-only" checked />
+              <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 p-0.5"><span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
+            </label>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 5: ANIMACIONES, HOVERS Y PRELOADER (CON MINI-PREVIEW VIVO)
+           ================================================================== -->
+      <section id="studio-panel-animations" class="hidden grid grid-cols-1 xl:grid-cols-12 gap-6 items-start">
+        <div class="xl:col-span-7 space-y-5">
+          <!-- Hover de Tarjetas -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold">Efecto Hover en Tarjetas de Producto</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" data-anim-hover="tilt-3d" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                tilt-3d <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Perspectiva 3D + Swap</span>
+              </button>
+              <button type="button" data-anim-hover="zoom-clean" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                zoom-clean <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Zoom editorial limpio</span>
+              </button>
+              <button type="button" data-anim-hover="border-glow" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                border-glow <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Resplandor de marca</span>
+              </button>
+              <button type="button" data-anim-hover="image-swap" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                image-swap <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Front / Back directo</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Estilo de Botones (CTAs) -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-3">
+            <h3 class="text-sm font-bold">Animación de Botones (CTAs)</h3>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+              <button type="button" data-anim-btn="fill-sweep" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                fill-sweep <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Barrido degradado</span>
+              </button>
+              <button type="button" data-anim-btn="magnetic" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                magnetic <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Atracción al puntero</span>
+              </button>
+              <button type="button" data-anim-btn="neon-glow" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                neon-glow <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Brillo dual intenso</span>
+              </button>
+              <button type="button" data-anim-btn="scale-clean" class="choice-card p-3 rounded-xl border border-slate-200 text-left text-xs font-bold">
+                scale-clean <span class="block font-normal text-[10px] text-slate-500 mt-0.5">Escala suave iOS</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Scroll Reveal, Preloader y Cursor -->
+          <div class="rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+            <div>
+              <h3 class="text-sm font-bold mb-2">Aparición al Hacer Scroll (Scroll Reveal)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-anim-reveal="slide-up" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">slide-up</button>
+                <button type="button" data-anim-reveal="fade-smooth" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">fade-smooth</button>
+                <button type="button" data-anim-reveal="zoom-in" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">zoom-in</button>
+                <button type="button" data-anim-reveal="none" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">none</button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <h3 class="text-sm font-bold mb-2">Módulo de Carga Inicial (Preloader)</h3>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                <button type="button" data-anim-preloader="split-curtain" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">split-curtain</button>
+                <button type="button" data-anim-preloader="minimal-bar" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">minimal-bar</button>
+                <button type="button" data-anim-preloader="logo-pulse" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">logo-pulse</button>
+                <button type="button" data-anim-preloader="disabled" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">disabled</button>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <h3 class="text-sm font-bold mb-2">Cursor Personalizado (Desktop)</h3>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" data-anim-cursor="magnetic-ring" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">magnetic-ring</button>
+                <button type="button" data-anim-cursor="minimal-dot" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">minimal-dot</button>
+                <button type="button" data-anim-cursor="native" class="choice-card p-2.5 rounded-xl border border-slate-200 text-xs font-bold">native</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Mini-Preview Interactivo de Animaciones -->
+        <div class="xl:col-span-5 xl:sticky xl:top-24 rounded-2xl bg-white border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Laboratorio Interactivo</span>
+            <span class="text-[11px] font-medium text-slate-500">Pasa el mouse encima ↓</span>
+          </div>
+
+          <div class="rounded-2xl bg-slate-50 border border-slate-200 p-5 flex flex-col items-center space-y-4">
+            <div id="pg-demo-card" data-hover="tilt-3d" class="pg-card w-full max-w-[260px] rounded-2xl bg-white border border-slate-200 shadow-xs">
+              <div class="relative aspect-square bg-slate-100 overflow-hidden">
+                <img src="Fotos/lookbook-urban.jpg" alt="Front" class="w-full h-full object-cover transition-transform duration-500" />
+                <img src="Fotos/hero-streetwear.jpg" alt="Back" class="pg-img-hover absolute inset-0 w-full h-full object-cover" />
+                <span class="absolute top-2.5 left-2.5 px-2 py-0.5 rounded-full bg-black/70 text-white font-mono text-[9px]">HOVER 2ª FOTO</span>
+              </div>
+              <div class="p-3.5 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm">Hoodie Oversize</span>
+                  <span class="font-extrabold text-sm" style="color: var(--admin-primary);">$78</span>
+                </div>
+                <button
+                  id="pg-demo-btn"
+                  type="button"
+                  data-btn="fill-sweep"
+                  style="background-color: var(--admin-primary);"
+                  class="pg-btn w-full py-2 rounded-full text-white text-xs font-bold"
+                >
+                  Probar Botón CTA →
+                </button>
+              </div>
+            </div>
+
+            <div id="pg-status-summary" class="w-full text-center font-mono text-[11px] text-slate-500 bg-white px-3 py-2 rounded-xl border border-slate-200">
+              Hover: tilt-3d • CTA: fill-sweep
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           PESTAÑA 6: CATÁLOGO INTELIGENTE + GOOGLE SHEETS CSV
+           ================================================================== -->
+      <section id="studio-panel-catalog" class="hidden space-y-6">
+        <!-- Conector Google Sheets -->
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 sm:p-6 space-y-4">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-slate-100">
             <div class="flex items-center gap-2.5">
               <div class="w-9 h-9 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center">
                 <i data-lucide="sheet" class="w-4 h-4 text-emerald-700"></i>
               </div>
               <div>
-                <h2 class="text-sm font-bold text-[#111111]">Conexión con Google Sheets (CSV en Tiempo Real)</h2>
-                <p class="text-xs text-slate-500">
-                  Pega el enlace CSV publicado de tu hoja de cálculo o gestiona tus productos directamente en la tabla inferior.
-                </p>
+                <h2 class="text-sm font-bold">Google Sheets CSV en Tiempo Real + Respaldo Local</h2>
+                <p class="text-xs text-slate-500">Conecta tu hoja publicada o gestiona calzado, ropa y accesorios visualmente abajo.</p>
               </div>
             </div>
 
-            <!-- Selector de Fuente Principal -->
-            <div class="inline-flex items-center rounded-full bg-[#F8F9FA] p-1 border border-slate-200 text-xs font-semibold self-start sm:self-auto">
-              <button
-                type="button"
-                data-catalog-source="local"
-                class="cat-source-btn px-3 py-1.5 rounded-full bg-[#111111] text-white transition-colors"
-              >
-                Tabla Local
-              </button>
-              <button
-                type="button"
-                data-catalog-source="sheets"
-                class="cat-source-btn px-3 py-1.5 rounded-full text-slate-600 hover:text-[#111111] transition-colors"
-              >
-                Google Sheets Live
-              </button>
+            <div class="inline-flex rounded-full bg-slate-100 p-1 border border-slate-200 text-xs font-semibold">
+              <button type="button" data-catalog-source="local" class="px-3.5 py-1.5 rounded-full">Tabla Visual</button>
+              <button type="button" data-catalog-source="sheets" class="px-3.5 py-1.5 rounded-full">Google Sheets Live</button>
             </div>
           </div>
 
           <div class="flex flex-col md:flex-row gap-2.5">
-            <input
-              id="inp-sheet-csv-url"
-              type="url"
-              placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv"
-              class="flex-1 h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-xs font-mono text-[#111111] focus:outline-none"
-            />
+            <input id="inp-sheet-csv-url" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv" class="flex-1 h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 font-mono text-xs focus:bg-white focus:outline-none" />
             <div class="flex flex-wrap gap-2">
-              <button
-                id="load-sample-sheet-btn"
-                type="button"
-                class="h-10 px-3.5 rounded-xl border border-slate-200 hover:border-slate-300 bg-white text-xs font-semibold text-slate-600 hover:text-[#111111] transition-colors"
-              >
-                Usar URL de ejemplo
+              <button id="load-sample-sheet-btn" type="button" class="h-10 px-3.5 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600">
+                URL de ejemplo
               </button>
-              <button
-                id="test-sheet-btn"
-                type="button"
-                class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#111111] hover:bg-slate-800 text-white text-xs font-semibold transition-colors"
-              >
+              <button id="test-sheet-btn" type="button" class="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#0F1115] hover:bg-slate-800 text-white text-xs font-semibold">
                 <i data-lucide="wifi" class="w-3.5 h-3.5"></i>
                 <span>Probar conexión</span>
               </button>
             </div>
           </div>
 
-          <!-- Resultado del Test de Conexión -->
           <div id="sheet-test-feedback" class="hidden rounded-xl p-3.5 text-xs border"></div>
         </div>
 
-        <!-- Barra de Herramientas y Tabla Limpia de Productos -->
-        <div class="rounded-2xl bg-white border border-slate-200 shadow-2xs overflow-hidden">
+        <!-- Tabla de Productos -->
+        <div class="rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-2xs">
           <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-3.5">
             <div class="flex flex-wrap items-center gap-2">
               <div class="relative w-full sm:w-64">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input
-                  id="admin-product-search"
-                  type="search"
-                  placeholder="Buscar producto, marca o SKU..."
-                  class="w-full h-9 pl-9 pr-3 rounded-full bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-xs focus:outline-none"
-                />
+                <input id="admin-product-search" type="search" placeholder="Buscar zapato, hoodie, SKU..." class="w-full h-9 pl-9 pr-3 rounded-full bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none" />
               </div>
 
               <div class="flex items-center gap-1" id="admin-cat-pills">
-                <button type="button" data-admin-cat="Todas" class="px-3 py-1.5 rounded-full bg-[#111111] text-white text-xs font-semibold">Todas</button>
-                <button type="button" data-admin-cat="Calzado" class="px-3 py-1.5 rounded-full bg-[#F8F9FA] text-slate-600 hover:text-[#111111] border border-slate-200 text-xs font-semibold">Calzado</button>
-                <button type="button" data-admin-cat="Ropa" class="px-3 py-1.5 rounded-full bg-[#F8F9FA] text-slate-600 hover:text-[#111111] border border-slate-200 text-xs font-semibold">Ropa</button>
-                <button type="button" data-admin-cat="Accesorios" class="px-3 py-1.5 rounded-full bg-[#F8F9FA] text-slate-600 hover:text-[#111111] border border-slate-200 text-xs font-semibold">Accesorios</button>
+                <button type="button" data-admin-cat="Todas" class="px-3 py-1.5 rounded-full bg-[#0F1115] text-white text-xs font-semibold">Todas</button>
+                <button type="button" data-admin-cat="Calzado" class="px-3 py-1.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold">Calzado</button>
+                <button type="button" data-admin-cat="Ropa" class="px-3 py-1.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold">Ropa</button>
+                <button type="button" data-admin-cat="Accesorios" class="px-3 py-1.5 rounded-full bg-slate-50 text-slate-600 border border-slate-200 text-xs font-semibold">Accesorios</button>
               </div>
             </div>
 
             <button
               id="open-new-product-btn"
               type="button"
-              style="background-color: var(--admin-accent);"
-              class="inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-full text-white text-xs font-semibold shadow-xs hover:opacity-92 transition-opacity shrink-0"
+              style="background-color: var(--admin-primary);"
+              class="inline-flex items-center justify-center gap-1.5 h-10 px-5 rounded-full text-white text-xs font-bold shadow-xs hover:opacity-92 shrink-0"
             >
               <i data-lucide="plus" class="w-4 h-4"></i>
-              <span>Agregar Producto</span>
+              <span>Nuevo Producto</span>
             </button>
           </div>
 
-          <!-- Tabla Responsiva -->
           <div class="overflow-x-auto">
             <table class="w-full text-left border-collapse">
               <thead>
-                <tr class="border-b border-slate-200 bg-[#F8F9FA] text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                  <th class="py-3 px-4">Producto</th>
-                  <th class="py-3 px-4">Categoría / Marca</th>
-                  <th class="py-3 px-4">Tallas Disponibles</th>
+                <tr class="border-b border-slate-200 bg-slate-50 text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <th class="py-3 px-4">Producto &amp; Vistas</th>
+                  <th class="py-3 px-4">Tipo &amp; Fit</th>
+                  <th class="py-3 px-4">Colores &amp; Tallas</th>
                   <th class="py-3 px-4">Precio</th>
-                  <th class="py-3 px-4 text-center">Visible (TRUE/FALSE)</th>
+                  <th class="py-3 px-4 text-center">Estado</th>
                   <th class="py-3 px-4 text-right">Acciones</th>
                 </tr>
               </thead>
@@ -745,304 +1061,138 @@
           </div>
         </div>
       </section>
-
-      <!-- ==================================================================
-           PESTAÑA 3: GUÍA RÁPIDA / TUTORIAL INTEGRADO (3 MINUTOS)
-           ================================================================== -->
-      <section id="tab-panel-guide" class="hidden space-y-6">
-        <div class="rounded-3xl bg-white border border-slate-200 p-6 sm:p-8 shadow-2xs">
-          <span class="text-xs font-bold uppercase tracking-widest block mb-1.5" style="color: var(--admin-accent);">
-            Tutorial Integrado • Cero Código
-          </span>
-          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#111111] mb-2">
-            Configura tu tienda de moda en 3 minutos
-          </h2>
-          <p class="text-sm text-slate-600 max-w-2xl">
-            Sigue estos tres pasos sencillos para dejar tu catálogo de zapatos, ropa y accesorios listo para vender por WhatsApp.
-          </p>
-
-          <!-- 3 Tarjetas Paso a Paso -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-5 mt-8">
-            <!-- Guía 1 -->
-            <div class="rounded-2xl bg-[#F8F9FA] border border-slate-200 p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-bold text-sm text-[#111111]">
-                  1
-                </span>
-                <span class="text-[11px] font-semibold text-slate-400">1 MINUTO</span>
-              </div>
-              <h3 class="text-base font-bold text-[#111111]">Personaliza colores y marca</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                En la pestaña <strong>Identidad y Marca</strong> escribe el nombre de tu tienda, sube tu logo desde tu computadora (o pega un enlace) y haz clic en tu <strong>Color Activo</strong> favorito. Toda la tienda se adaptará automáticamente.
-              </p>
-            </div>
-
-            <!-- Guía 2 -->
-            <div class="rounded-2xl bg-[#F8F9FA] border border-slate-200 p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-bold text-sm text-[#111111]">
-                  2
-                </span>
-                <span class="text-[11px] font-semibold text-slate-400">1 MINUTO</span>
-              </div>
-              <h3 class="text-base font-bold text-[#111111]">Sube tus productos y tallas</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                En <strong>Gestor de Productos</strong> pulsa <em>"Agregar Producto"</em>. Elige si es <strong>Calzado</strong> (38–44), <strong>Ropa</strong> (S, M, L, XL) o <strong>Accesorios</strong> (Talla Única). Con el interruptor <strong>TRUE / FALSE</strong> ocultas productos agotados sin borrarlos.
-              </p>
-            </div>
-
-            <!-- Guía 3 -->
-            <div class="rounded-2xl bg-[#F8F9FA] border border-slate-200 p-5 space-y-3">
-              <div class="flex items-center justify-between">
-                <span class="w-9 h-9 rounded-xl bg-white border border-slate-200 flex items-center justify-center font-bold text-sm text-[#111111]">
-                  3
-                </span>
-                <span class="text-[11px] font-semibold text-slate-400">1 MINUTO</span>
-              </div>
-              <h3 class="text-base font-bold text-[#111111]">Conecta tu WhatsApp y publica</h3>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Coloca tu número con código de país (ej. <code class="bg-white px-1.5 py-0.5 rounded border border-slate-200">584121234567</code>, sin el signo <code class="bg-white px-1 rounded">+</code>). Pulsa <strong>"Guardar y Ver Tienda"</strong> para probarlo al instante, o <strong>"Exportar config.js"</strong> para subirlo a Vercel.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- Acordeón de Preguntas Frecuentes -->
-        <div class="rounded-2xl bg-white border border-slate-200 divide-y divide-slate-200 overflow-hidden shadow-2xs">
-          <details class="group p-5" open>
-            <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-[#111111]">
-              <span>¿Cómo conecto una hoja de Google Sheets en tiempo real?</span>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-            </summary>
-            <div class="mt-3 text-xs text-slate-600 leading-relaxed space-y-2">
-              <p>1. Crea una hoja en Google Sheets con las columnas: <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">id, name, brand, category, price, sizes, image, colorway, sku, active</code>.</p>
-              <p>2. En Google Sheets ve a <strong>Archivo → Compartir → Publicar en la web</strong>, selecciona formato <strong>Valores separados por comas (.csv)</strong> y copia el enlace.</p>
-              <p>3. Pégalo en la pestaña <em>Gestor de Productos</em>, haz clic en <strong>"Probar conexión"</strong> y selecciona el modo <strong>Google Sheets Live</strong>.</p>
-            </div>
-          </details>
-
-          <details class="group p-5">
-            <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-[#111111]">
-              <span>¿Cómo publico los cambios permanentes en internet (Vercel)?</span>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-            </summary>
-            <div class="mt-3 text-xs text-slate-600 leading-relaxed space-y-2">
-              <p>Cuando termines de personalizar tu marca y tus productos aquí en el panel, haz clic arriba en <strong>"Exportar config.js"</strong>.</p>
-              <p>Reemplaza el archivo <code class="bg-slate-100 px-1.5 py-0.5 rounded font-mono">config.js</code> en la carpeta de tu proyecto y súbelo a Vercel o GitHub: todos tus visitantes verán exactamente tu tienda personalizada.</p>
-            </div>
-          </details>
-
-          <details class="group p-5">
-            <summary class="flex items-center justify-between cursor-pointer list-none font-bold text-sm text-[#111111]">
-              <span>¿Puedo mezclar zapatos, camisas y gorras en el mismo catálogo?</span>
-              <i data-lucide="chevron-down" class="w-4 h-4 text-slate-400 group-open:rotate-180 transition-transform"></i>
-            </summary>
-            <div class="mt-3 text-xs text-slate-600 leading-relaxed">
-              ¡Sí! La tienda detecta automáticamente las categorías <strong>Calzado</strong>, <strong>Ropa</strong> y <strong>Accesorios</strong> y adapta las tallas del filtro y de la ficha de producto (38–44, S–XL o Talla Única) sin que tengas que configurar nada extra.
-            </div>
-          </details>
-        </div>
-      </section>
     </main>
   </div>
 
   <!-- ======================================================================
-       MODAL PARA AGREGAR / EDITAR PRODUCTO (CERO CÓDIGO)
+       MODAL INTELIGENTE DE PRODUCTO (ADAPTA CAMPOS A CALZADO / ROPA / ACCESORIO)
        ====================================================================== -->
-  <div
-    id="product-modal"
-    class="hidden fixed inset-0 z-50 bg-slate-950/55 backdrop-blur-xs items-center justify-center p-3 sm:p-6 overflow-y-auto"
-    role="dialog"
-    aria-modal="true"
-  >
-    <div class="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-[#F8F9FA]">
-        <h3 id="product-modal-title" class="text-base font-bold text-[#111111]">
-          Agregar Producto
-        </h3>
-        <button
-          id="close-product-modal-btn"
-          type="button"
-          class="w-8 h-8 rounded-full border border-slate-200 bg-white hover:bg-slate-100 flex items-center justify-center text-slate-600"
-        >
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true">
+    <div class="w-full max-w-2xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="product-modal-title" class="text-base font-extrabold text-[#0F1115]">Nuevo Producto</h3>
+        <button id="close-product-modal-btn" type="button" class="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form id="product-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="product-form" class="p-6 space-y-4 max-h-[84vh] overflow-y-auto">
         <input id="prod-id" type="hidden" />
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div>
-            <label for="prod-name" class="block text-xs font-semibold text-slate-700 mb-1">
-              Nombre del producto <span class="text-rose-500">*</span>
-            </label>
-            <input
-              id="prod-name"
-              type="text"
-              required
-              placeholder="Ej: Hoodie Boxy Essential"
-              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm focus:outline-none"
-            />
+        <!-- Selector Inteligente de Tipo de Producto -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">1. Tipo de Producto (Adapta tallas y fit automáticamente)</label>
+          <div class="grid grid-cols-3 gap-2.5" id="prod-type-cards">
+            <button type="button" data-prod-type="Calzado" class="choice-card is-selected p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+              👟 Calzado (38–44)
+            </button>
+            <button type="button" data-prod-type="Ropa" class="choice-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+              🧥 Ropa (XS–XXL)
+            </button>
+            <button type="button" data-prod-type="Accesorios" class="choice-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+              🧢 Accesorio
+            </button>
           </div>
+          <input id="prod-category" type="hidden" value="Calzado" />
+        </div>
 
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <div class="sm:col-span-2">
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Nombre del producto *</label>
+            <input id="prod-name" type="text" required placeholder="Ej: Hoodie Oversize Heavyweight" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none" />
+          </div>
           <div>
-            <label for="prod-brand" class="block text-xs font-semibold text-slate-700 mb-1">
-              Marca <span class="text-rose-500">*</span>
-            </label>
-            <input
-              id="prod-brand"
-              type="text"
-              required
-              placeholder="Ej: Nike / Essentials"
-              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm focus:outline-none"
-            />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Marca *</label>
+            <input id="prod-brand" type="text" required placeholder="Nike / Vértice" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none" />
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <div>
-            <label for="prod-category" class="block text-xs font-semibold text-slate-700 mb-1">
-              Categoría <span class="text-rose-500">*</span>
-            </label>
-            <select
-              id="prod-category"
-              class="w-full h-10 px-3 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm font-medium focus:outline-none"
-            >
-              <option value="Calzado">Calzado</option>
-              <option value="Ropa">Ropa</option>
-              <option value="Accesorios">Accesorios</option>
-            </select>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Precio *</label>
+            <input id="prod-price" type="number" min="0" step="0.01" required placeholder="78" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:bg-white focus:outline-none" />
           </div>
-
           <div>
-            <label for="prod-price" class="block text-xs font-semibold text-slate-700 mb-1">
-              Precio (USD) <span class="text-rose-500">*</span>
-            </label>
-            <input
-              id="prod-price"
-              type="number"
-              min="0"
-              step="0.01"
-              required
-              placeholder="65"
-              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm font-semibold focus:outline-none"
-            />
+            <label id="lbl-prod-fit" class="block text-xs font-semibold text-slate-700 mb-1">Corte / Fit</label>
+            <select id="prod-fit" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:bg-white focus:outline-none"></select>
           </div>
-
           <div>
-            <label for="prod-colorway" class="block text-xs font-semibold text-slate-700 mb-1">
-              Color / Variante
-            </label>
-            <input
-              id="prod-colorway"
-              type="text"
-              placeholder="Ej: Negro Mate"
-              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-sm focus:outline-none"
-            />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Colorway / Variante</label>
+            <input id="prod-colorway" type="text" placeholder="Washed Charcoal" class="w-full h-10 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none" />
           </div>
         </div>
 
-        <!-- Selector Visual Rápido de Tallas según Categoría -->
-        <div class="rounded-2xl bg-[#F8F9FA] border border-slate-200 p-4 space-y-2.5">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <label for="prod-sizes" class="text-xs font-bold text-slate-700">
-              Tallas disponibles <span class="text-rose-500">*</span>
-            </label>
-            <div class="flex flex-wrap gap-1.5 text-[11px]">
-              <button type="button" data-size-preset="38, 39, 40, 41, 42, 43, 44" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-[#111111] font-medium">
-                Preset Calzado (38–44)
-              </button>
-              <button type="button" data-size-preset="S, M, L, XL" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-[#111111] font-medium">
-                Preset Ropa (S–XL)
-              </button>
-              <button type="button" data-size-preset="Talla Única" class="px-2 py-0.5 rounded-md bg-white border border-slate-200 hover:border-[#111111] font-medium">
-                Talla Única
-              </button>
+        <!-- Tallas Inteligentes con Chips Clicables -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Tallas Disponibles *</label>
+            <span id="prod-sizes-helper" class="text-[11px] text-slate-500">Toca para activar/desactivar tallas</span>
+          </div>
+          <div id="prod-size-chips" class="flex flex-wrap gap-1.5"></div>
+          <input id="prod-sizes" type="text" required class="w-full h-9 px-3 rounded-lg bg-white border border-slate-200 font-mono text-xs focus:outline-none" />
+        </div>
+
+        <!-- Swatches de Color Visuales -->
+        <div class="rounded-2xl bg-slate-50 border border-slate-200 p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-slate-700">Bolitas de Color (Color Swatches)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="new-swatch-name" type="text" placeholder="Nombre color" class="w-28 h-7 px-2 rounded bg-white border border-slate-200 text-[11px]" />
+              <input id="new-swatch-hex" type="color" value="#111111" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
+              <button id="add-swatch-btn" type="button" class="h-7 px-2.5 rounded bg-[#0F1115] text-white text-[11px] font-semibold">+ Añadir</button>
             </div>
           </div>
-          <input
-            id="prod-sizes"
-            type="text"
-            required
-            placeholder="38, 39, 40, 41, 42, 43, 44"
-            class="w-full h-10 px-3.5 rounded-xl bg-white border border-slate-200 focus:border-[#111111] font-mono text-xs focus:outline-none"
-          />
-          <span class="text-[11px] text-slate-500 block">Separadas por coma. Ej: <code class="font-mono">39, 40, 42</code> o <code class="font-mono">S, M, L, XL</code> o <code class="font-mono">Talla Única</code></span>
+          <div id="prod-swatches-list" class="flex flex-wrap gap-2"></div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-end">
-          <div class="sm:col-span-8">
-            <label for="prod-image" class="block text-xs font-semibold text-slate-700 mb-1">
-              Imagen del producto (URL, ruta local o subir foto)
-            </label>
-            <input
-              id="prod-image"
-              type="text"
-              placeholder="Fotos/shoe-01.jpg o https://..."
-              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-xs focus:outline-none"
-            />
+        <!-- Foto Principal + Foto Secundaria Hover (Front / Back) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-700">Foto Principal (Frontal)</label>
+            <div class="flex gap-1.5">
+              <input id="prod-image" type="text" placeholder="Fotos/shoe-01.jpg" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+              <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer shrink-0">
+                Subir <input id="prod-image-file" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
           </div>
-          <div class="sm:col-span-4">
-            <label class="w-full h-10 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-semibold text-[#111111] flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
-              <i data-lucide="image-plus" class="w-3.5 h-3.5"></i>
-              <span>Subir foto</span>
-              <input id="prod-image-file" type="file" accept="image/*" class="hidden" />
-            </label>
+
+          <div class="space-y-1">
+            <label class="block text-xs font-semibold text-slate-700">2ª Foto Hover (Espalda / En Modelo)</label>
+            <div class="flex gap-1.5">
+              <input id="prod-image-hover" type="text" placeholder="Opcional para efecto swap" class="flex-1 h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 text-xs font-mono" />
+              <label class="h-9 px-3 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-semibold flex items-center cursor-pointer shrink-0">
+                Subir <input id="prod-image-hover-file" type="file" accept="image/*" class="hidden" />
+              </label>
+            </div>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-center">
           <div>
-            <label for="prod-sku" class="block text-xs font-semibold text-slate-700 mb-1">
-              Código / SKU (opcional)
-            </label>
-            <input
-              id="prod-sku"
-              type="text"
-              placeholder="Ej: SKU-101"
-              class="w-full h-10 px-3.5 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] font-mono text-xs focus:outline-none"
-            />
+            <label class="block text-xs font-semibold text-slate-700 mb-1">SKU</label>
+            <input id="prod-sku" type="text" placeholder="SKU-001" class="w-full h-9 px-3 rounded-lg bg-slate-50 border border-slate-200 font-mono text-xs" />
           </div>
-
-          <div class="flex items-end pb-1">
-            <label class="flex items-center gap-2.5 cursor-pointer">
-              <span class="relative inline-block w-11 h-6 shrink-0">
-                <input id="prod-active" type="checkbox" class="toggle-checkbox sr-only" checked />
-                <span class="toggle-track block w-11 h-6 rounded-full bg-slate-200 transition-colors duration-200 p-0.5">
-                  <span class="toggle-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform duration-200"></span>
-                </span>
-              </span>
-              <span class="text-xs font-semibold text-slate-700">Producto Activo (<code class="font-mono">TRUE</code>)</span>
-            </label>
-          </div>
+          <label class="flex items-center gap-2 cursor-pointer pt-4">
+            <input id="prod-new-drop" type="checkbox" class="w-4 h-4 accent-[#FF4500]" />
+            <span class="text-xs font-semibold text-slate-700">Destacar en Nuevos Drops</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer pt-4">
+            <input id="prod-active" type="checkbox" checked class="w-4 h-4 accent-emerald-600" />
+            <span class="text-xs font-semibold text-slate-700">Producto Activo (TRUE)</span>
+          </label>
         </div>
 
         <div>
-          <label for="prod-desc" class="block text-xs font-semibold text-slate-700 mb-1">
-            Descripción breve
-          </label>
-          <textarea
-            id="prod-desc"
-            rows="2"
-            placeholder="Materiales, corte o detalles destacados del producto..."
-            class="w-full p-3 rounded-xl bg-[#F8F9FA] border border-slate-200 focus:bg-white focus:border-[#111111] text-xs focus:outline-none"
-          ></textarea>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Descripción</label>
+          <textarea id="prod-desc" rows="2" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none"></textarea>
         </div>
 
         <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2.5">
-          <button
-            id="cancel-product-modal-btn"
-            type="button"
-            class="px-4 py-2.5 rounded-full border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-600"
-          >
+          <button id="cancel-product-modal-btn" type="button" class="px-4 py-2.5 rounded-full border border-slate-200 text-xs font-semibold text-slate-600">
             Cancelar
           </button>
-          <button
-            type="submit"
-            style="background-color: var(--admin-accent);"
-            class="px-6 py-2.5 rounded-full text-white text-xs font-semibold shadow-xs hover:opacity-92 transition-opacity"
-          >
+          <button type="submit" style="background-color: var(--admin-primary);" class="px-6 py-2.5 rounded-full text-white text-xs font-bold shadow-xs">
             Guardar Producto
           </button>
         </div>
@@ -1050,18 +1200,12 @@
     </div>
   </div>
 
-  <!-- Toast de Notificación Admin -->
-  <div
-    id="admin-toast"
-    role="status"
-    aria-live="polite"
-    class="fixed bottom-5 right-5 z-50 rounded-full bg-[#111111] text-white px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-2 transition-all duration-300 text-xs font-semibold flex items-center gap-2"
-  >
-    <span class="w-2 h-2 rounded-full" style="background-color: var(--admin-accent);"></span>
-    <span id="admin-toast-msg">Cambios guardados.</span>
+  <!-- Toast Admin -->
+  <div id="admin-toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 rounded-full bg-[#0F1115] text-white px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-2 transition-all duration-300 text-xs font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full" style="background-color: var(--admin-primary);"></span>
+    <span id="admin-toast-msg">Guardado.</span>
   </div>
 
-  <!-- Scripts de Respaldo y Motor del Admin -->
   <script src="config.js"></script>
   <script src="data.js"></script>
   <script src="admin.js"></script>
