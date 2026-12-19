@@ -1,7 +1,7 @@
 /* ==========================================================================
-   VÉRTICE — EDITOR VISUAL EN VIVO PARA DUEÑOS DE TIENDA (admin.js)
-   Lenguaje 100% humano • Vista Previa en Tiempo Real (postMessage sin recarga)
-   Soporte para tipografía propia (.ttf/.otf/.woff2), Google Fonts y Google Sheets
+   VÉRTICE — EDITOR VISUAL MOBILE-FIRST EN VIVO PARA DUEÑOS DE TIENDA (admin.js)
+   Interruptor Móvil [Editar Tienda | Vista Previa] • Barra Inferior Fija
+   Animaciones con Prueba al Tocar (Tap) • Tipografía Propia • Google Sheets
    ========================================================================== */
 
 (function () {
@@ -74,6 +74,8 @@
     Accesorios: ["Talla Única", "S/M", "L/XL"]
   };
 
+  const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
   function deepClone(obj) {
     return JSON.parse(JSON.stringify(obj));
   }
@@ -116,7 +118,15 @@
     let category = String(item.category || "Calzado").trim();
     const low = category.toLowerCase();
     if (
-      ["terrace & low-profile", "court & high-top", "techwear & y2k", "skate & chunky", "zapatos", "zapato", "sneakers"].includes(low)
+      [
+        "terrace & low-profile",
+        "court & high-top",
+        "techwear & y2k",
+        "skate & chunky",
+        "zapatos",
+        "zapato",
+        "sneakers"
+      ].includes(low)
     ) {
       category = "Calzado";
     } else if (low === "ropa" || low === "streetwear") {
@@ -421,6 +431,7 @@
 
   const editor = {
     activeTab: "marca",
+    mobileView: "edit",
     prodSearch: "",
     prodCatFilter: "Todas",
     modalColors: [],
@@ -559,12 +570,16 @@
   }
 
   /* ========================================================================
-     NAVEGACIÓN ENTRE LAS 5 SECCIONES Y BOTONES DE COMPUTADORA / TELÉFONO
+     NAVEGACIÓN DE 5 SECCIONES + INTERRUPTOR MÓVIL [EDITAR TIENDA | VISTA PREVIA]
      ======================================================================== */
   function switchTab(tabKey) {
     editor.activeTab = tabKey;
     document.querySelectorAll("[data-editor-tab]").forEach((btn) => {
-      btn.classList.toggle("is-active", btn.dataset.editorTab === tabKey);
+      const isAct = btn.dataset.editorTab === tabKey;
+      btn.classList.toggle("is-active", isAct);
+      if (isAct && typeof btn.scrollIntoView === "function") {
+        btn.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+      }
     });
     ["marca", "diseno", "fotos", "efectos", "productos"].forEach((key) => {
       const panel = document.getElementById(`panel-${key}`);
@@ -574,12 +589,34 @@
     if (tabKey === "productos") scrollPreviewTo("catalog");
   }
 
+  function switchMobileAdminView(viewMode) {
+    const mode = viewMode === "preview" ? "preview" : "edit";
+    editor.mobileView = mode;
+    document.body.setAttribute("data-mobile-admin-view", mode);
+
+    document.querySelectorAll("[data-mobile-view-switch]").forEach((btn) => {
+      const isAct = btn.dataset.mobileViewSwitch === mode;
+      btn.classList.toggle("is-active", isAct);
+      btn.setAttribute("aria-selected", isAct ? "true" : "false");
+    });
+
+    if (mode === "preview") {
+      pushLivePreview();
+    }
+  }
+
   function initPreviewToolbar() {
     const shell = document.getElementById("preview-shell");
     const btnDesk = document.getElementById("btn-view-desktop");
     const btnMob = document.getElementById("btn-view-mobile");
     const btnRefresh = document.getElementById("btn-refresh-preview");
     const frame = document.getElementById("live-store-iframe");
+
+    document.querySelectorAll("[data-mobile-view-switch]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        switchMobileAdminView(btn.dataset.mobileViewSwitch);
+      });
+    });
 
     if (btnDesk && btnMob && shell) {
       btnDesk.addEventListener("click", () => {
@@ -739,14 +776,14 @@
         const isOn = enabled[secId] !== false;
         return `
           <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-2 min-w-0">
-              <div class="flex flex-col gap-0.5 shrink-0">
-                <button type="button" data-move-sec="${secId}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30" title="Subir">↑</button>
-                <button type="button" data-move-sec="${secId}" data-dir="1" ${idx === order.length - 1 ? "disabled" : ""} class="w-6 h-5 rounded bg-white border border-slate-200 text-[10px] font-bold hover:border-slate-900 disabled:opacity-30" title="Bajar">↓</button>
+            <div class="flex items-center gap-2.5 min-w-0">
+              <div class="flex flex-col gap-1 shrink-0">
+                <button type="button" data-move-sec="${secId}" data-dir="-1" ${idx === 0 ? "disabled" : ""} class="w-8 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:border-slate-900 active:bg-slate-100 disabled:opacity-30" title="Subir">↑</button>
+                <button type="button" data-move-sec="${secId}" data-dir="1" ${idx === order.length - 1 ? "disabled" : ""} class="w-8 h-7 rounded-lg bg-white border border-slate-200 text-xs font-bold hover:border-slate-900 active:bg-slate-100 disabled:opacity-30" title="Bajar">↓</button>
               </div>
               <div class="min-w-0">
                 <span class="text-xs font-bold block truncate ${isOn ? "text-[#0F1115]" : "text-slate-400 line-through"}">${info.title}</span>
-                <span class="text-[10.5px] text-slate-500 block truncate">${info.desc}</span>
+                <span class="text-[11px] text-slate-500 block truncate">${info.desc}</span>
               </div>
             </div>
             <label class="relative inline-block w-11 h-6 cursor-pointer shrink-0">
@@ -925,11 +962,11 @@
 
     document.querySelectorAll("[data-hero-mode]").forEach((btn) => {
       const on = btn.dataset.heroMode === m.heroType;
-      btn.className = `px-2.5 py-1 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+      btn.className = `px-3 py-1.5 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
     });
     document.querySelectorAll("[data-drop-mode]").forEach((btn) => {
       const on = btn.dataset.dropMode === m.dropType;
-      btn.className = `px-2.5 py-1 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+      btn.className = `px-3 py-1.5 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
     });
   }
 
@@ -948,10 +985,12 @@
           )
           .join("");
         return `
-          <div class="flex items-center gap-2 text-xs">
-            <span class="w-5 h-5 rounded-full bg-[#0F1115] text-white font-bold text-[10px] flex items-center justify-center shrink-0">+</span>
-            <span class="w-24 font-bold text-slate-700 truncate">${pin.label}</span>
-            <select data-simple-pin="${i}" class="flex-1 h-8 px-2 rounded-lg bg-white border border-slate-200 text-xs">${opts}</select>
+          <div class="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-2 text-xs">
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="w-5 h-5 rounded-full bg-[#0F1115] text-white font-bold text-[10px] flex items-center justify-center shrink-0">+</span>
+              <span class="sm:w-24 font-bold text-slate-700 truncate">${pin.label}</span>
+            </div>
+            <select data-simple-pin="${i}" class="w-full sm:flex-1 h-10 sm:h-9 px-2.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs">${opts}</select>
           </div>
         `;
       })
@@ -1071,8 +1110,19 @@
   }
 
   /* ========================================================================
-     SECCIÓN 4: EFECTOS, ANIMACIONES CON MINI-PREVIEW Y ELEMENTOS DECORATIVOS
+     SECCIÓN 4: EFECTOS Y ANIMACIONES CON PRUEBA AL TOCAR (CLICK / TAP)
      ======================================================================== */
+  function playTapDemoClass(el, className, durationMs) {
+    if (!el) return;
+    el.classList.remove(className);
+    void el.offsetWidth;
+    el.classList.add(className);
+    clearTimeout(el._tapTimer);
+    el._tapTimer = setTimeout(() => {
+      el.classList.remove(className);
+    }, durationMs);
+  }
+
   function hydrateAndBindSection4() {
     const a = editor.config.animations;
     const w = editor.config.widgets;
@@ -1092,19 +1142,20 @@
 
     syncSection4UI();
 
-    // 1. Mini-tarjetas de prueba al pasar el mouse por un producto
+    // 1. Mini-tarjetas de prueba de producto: animación al tocar (tap) + selección en vivo
     document.querySelectorAll("[data-card-effect]").forEach((card) => {
       card.addEventListener("click", () => {
         a.cardHover = card.dataset.cardEffect;
         syncSection4UI();
+        playTapDemoClass(card, "is-tap-playing", 1050);
         notifyLiveChange();
         scrollPreviewTo("catalog");
       });
     });
 
-    // Efecto 3D interactivo real en la mini-tarjeta de prueba "Inclinación 3D"
+    // Efecto 3D con mouse solo cuando hay puntero fino
     const demo3d = document.querySelector(".demo-hover-card--3d");
-    if (demo3d) {
+    if (demo3d && IS_FINE_POINTER) {
       demo3d.addEventListener("mousemove", (e) => {
         const r = demo3d.getBoundingClientRect();
         const nx = ((e.clientX - r.left) / r.width) * 2 - 1;
@@ -1116,17 +1167,18 @@
       });
     }
 
-    // 2. Mini botones de prueba de compra
+    // 2. Mini botones de prueba de compra: animación al tocar (tap) + selección en vivo
     document.querySelectorAll("[data-btn-effect-wrap]").forEach((wrap) => {
       wrap.addEventListener("click", () => {
         a.buttonStyle = wrap.dataset.btnEffectWrap;
         syncSection4UI();
+        playTapDemoClass(wrap, "is-tap-playing", 850);
         notifyLiveChange();
       });
     });
 
     const magBtn = document.getElementById("demo-magnetic-btn");
-    if (magBtn) {
+    if (magBtn && IS_FINE_POINTER) {
       magBtn.addEventListener("mousemove", (e) => {
         const r = magBtn.getBoundingClientRect();
         const rx = e.clientX - (r.left + r.width / 2);
@@ -1138,38 +1190,35 @@
       });
     }
 
-    // 3. Tarjetas de Pantalla de Bienvenida + Botón ▶ Probar animación
+    // 3. Tarjetas de Pantalla de Bienvenida: tocar la tarjeta o el botón reproduce la animación
+    function triggerLoaderDemo(card, mode) {
+      a.preloader = mode;
+      syncSection4UI();
+      notifyLiveChange();
+
+      const stage = card ? card.querySelector(".mini-loader-stage") : null;
+      if (stage) {
+        playTapDemoClass(stage, "is-playing", 1400);
+      }
+
+      const frame = document.getElementById("live-store-iframe");
+      if (frame && frame.contentWindow && mode !== "disabled") {
+        frame.contentWindow.postMessage({ type: "VERTICE_PLAY_PRELOADER", mode }, "*");
+      }
+    }
+
     document.querySelectorAll("[data-loader-choice]").forEach((card) => {
       card.addEventListener("click", (e) => {
         if (e.target.closest("[data-play-loader]")) return;
-        a.preloader = card.dataset.loaderChoice;
-        syncSection4UI();
-        notifyLiveChange();
+        triggerLoaderDemo(card, card.dataset.loaderChoice);
       });
     });
 
     document.querySelectorAll("[data-play-loader]").forEach((btn) => {
       btn.addEventListener("click", (e) => {
         e.stopPropagation();
-        const mode = btn.dataset.playLoader;
-        a.preloader = mode;
-        syncSection4UI();
-        notifyLiveChange();
-
-        // Reproducir mini-animación dentro de la tarjeta
-        const stage = btn.closest("[data-loader-choice]").querySelector(".mini-loader-stage");
-        if (stage) {
-          stage.classList.remove("is-playing");
-          void stage.offsetWidth;
-          stage.classList.add("is-playing");
-          setTimeout(() => stage.classList.remove("is-playing"), 1400);
-        }
-
-        // Reproducir también en grande dentro de la vista previa derecha
-        const frame = document.getElementById("live-store-iframe");
-        if (frame && frame.contentWindow && mode !== "disabled") {
-          frame.contentWindow.postMessage({ type: "VERTICE_PLAY_PRELOADER", mode }, "*");
-        }
+        const card = btn.closest("[data-loader-choice]");
+        triggerLoaderDemo(card, btn.dataset.playLoader);
       });
     });
 
@@ -1336,10 +1385,13 @@
         const isVisible = p.active !== false;
         const dots = (p.colors || [])
           .slice(0, 4)
-          .map((c) => `<span class="inline-block w-3 h-3 rounded-full border border-black/20" style="background:${c.hex};"></span>`)
+          .map(
+            (c) =>
+              `<span class="inline-block w-3 h-3 rounded-full border border-black/20" style="background:${c.hex};"></span>`
+          )
           .join("");
         return `
-          <div class="p-3 rounded-2xl border border-slate-200 bg-white flex items-center justify-between gap-3 ${isVisible ? "" : "opacity-55 bg-slate-50"}">
+          <div class="p-3 rounded-2xl border border-slate-200 bg-white flex flex-col min-[430px]:flex-row min-[430px]:items-center justify-between gap-2.5 ${isVisible ? "" : "opacity-55 bg-slate-50"}">
             <div class="flex items-center gap-3 min-w-0">
               <img src="${p.image}" alt="${p.name}" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" onerror="this.src='Fotos/shoe-01.jpg'" />
               <div class="min-w-0">
@@ -1353,11 +1405,11 @@
               </div>
             </div>
 
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center justify-end gap-1.5 shrink-0 pt-2 min-[430px]:pt-0 border-t min-[430px]:border-t-0 border-slate-100">
               <button
                 type="button"
                 data-toggle-vis="${p.id}"
-                class="px-2.5 py-1 rounded-full text-[10.5px] font-bold border ${
+                class="min-h-[34px] px-2.5 py-1 rounded-full text-[11px] font-bold border ${
                   isVisible
                     ? "bg-emerald-50 text-emerald-700 border-emerald-200"
                     : "bg-slate-100 text-slate-500 border-slate-200"
@@ -1365,8 +1417,8 @@
               >
                 ${isVisible ? "Visible" : "Oculto"}
               </button>
-              <button type="button" data-edit-item="${p.id}" class="px-2.5 py-1 rounded-lg border border-slate-200 hover:border-slate-900 text-xs font-semibold">Editar</button>
-              <button type="button" data-del-item="${p.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600" title="Eliminar">✕</button>
+              <button type="button" data-edit-item="${p.id}" class="min-h-[34px] px-3 py-1 rounded-lg border border-slate-200 hover:border-slate-900 text-xs font-semibold">Editar</button>
+              <button type="button" data-del-item="${p.id}" class="w-8 h-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-600" title="Eliminar">✕</button>
             </div>
           </div>
         `;
@@ -1409,7 +1461,7 @@
     const src = editor.config.catalog.source || "local";
     document.querySelectorAll("[data-source-switch]").forEach((btn) => {
       const on = btn.dataset.sourceSwitch === src;
-      btn.className = `px-2.5 py-1 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
+      btn.className = `px-3 py-1.5 rounded-md ${on ? "bg-[#0F1115] text-white" : "text-slate-600"}`;
     });
   }
 
@@ -1449,7 +1501,7 @@
     wrap.innerHTML = list
       .map((sz) => {
         const on = activeSet.includes(sz);
-        return `<button type="button" data-sz-chip="${sz}" class="px-2.5 py-1 rounded-lg border text-xs font-bold ${on ? "bg-[#0F1115] text-white border-[#0F1115]" : "bg-white text-slate-600 border-slate-200"}">${sz}</button>`;
+        return `<button type="button" data-sz-chip="${sz}" class="min-h-[38px] min-w-[40px] px-3 py-1.5 rounded-lg border text-xs font-bold ${on ? "bg-[#0F1115] text-white border-[#0F1115]" : "bg-white text-slate-600 border-slate-200"}">${sz}</button>`;
       })
       .join("");
 
@@ -1475,7 +1527,7 @@
         <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-slate-200 text-xs font-semibold">
           <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background:${c.hex};"></span>
           <span>${c.name}</span>
-          <button type="button" data-rm-col="${i}" class="text-slate-400 hover:text-rose-600">✕</button>
+          <button type="button" data-rm-col="${i}" class="w-5 h-5 flex items-center justify-center text-slate-400 hover:text-rose-600">✕</button>
         </span>
       `
       )
@@ -1496,7 +1548,8 @@
 
     document.getElementById("prod-id").value = existing ? existing.id : "";
     document.getElementById("prod-name").value = existing ? existing.name : "";
-    document.getElementById("prod-brand").value = existing ? existing.brand : editor.config.brand.name || "Mi Marca";
+    document.getElementById("prod-brand").value =
+      existing ? existing.brand : editor.config.brand.name || "Mi Marca";
     document.getElementById("prod-price").value = existing ? existing.price : "";
     document.getElementById("prod-colorway").value = existing ? existing.colorway : "";
     document.getElementById("prod-sizes").value = existing
@@ -1512,7 +1565,8 @@
       ? "Visible para tus clientes"
       : "Oculto temporalmente";
 
-    document.getElementById("modal-thumb-1").src = document.getElementById("prod-image").value || "Fotos/shoe-01.jpg";
+    document.getElementById("modal-thumb-1").src =
+      document.getElementById("prod-image").value || "Fotos/shoe-01.jpg";
     const hImg = document.getElementById("prod-image-hover").value;
     const t2 = document.getElementById("modal-thumb-2");
     t2.src = hImg || "Fotos/hero-streetwear.jpg";
@@ -1549,8 +1603,8 @@
         document.querySelectorAll("[data-prod-subtab]").forEach((b) => {
           const on = b === btn;
           b.className = on
-            ? "prod-subtab-btn py-2 rounded-lg bg-white text-[#0F1115] shadow-2xs text-xs font-bold"
-            : "prod-subtab-btn py-2 rounded-lg text-slate-600 text-xs font-bold";
+            ? "prod-subtab-btn min-h-[38px] py-2 rounded-lg bg-white text-[#0F1115] shadow-2xs text-xs font-bold"
+            : "prod-subtab-btn min-h-[38px] py-2 rounded-lg text-slate-600 text-xs font-bold";
         });
         document.getElementById("subpanel-lista").classList.toggle("hidden", key !== "lista");
         document.getElementById("subpanel-sheets").classList.toggle("hidden", key !== "sheets");
@@ -1572,8 +1626,8 @@
         document.querySelectorAll("[data-prod-cat]").forEach((b) => {
           b.className =
             b === btn
-              ? "px-3 py-1 rounded-full bg-[#0F1115] text-white text-xs font-bold"
-              : "px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold";
+              ? "min-h-[34px] px-3.5 py-1.5 rounded-full bg-[#0F1115] text-white text-xs font-bold shrink-0"
+              : "min-h-[34px] px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0";
         });
         renderProductsList();
       });
@@ -1745,8 +1799,8 @@
         box.innerHTML = `
           <div><strong>¡Conexión exitosa!</strong> Encontramos <strong>${activeCount}</strong> productos listos para mostrar.</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="btn-use-sheets-live" class="px-3 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">Usar esta hoja ahora</button>
-            <button type="button" id="btn-copy-sheets-list" class="px-3 py-1.5 rounded-lg bg-white border border-emerald-300 font-bold">Traer a mi lista manual</button>
+            <button type="button" id="btn-use-sheets-live" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-emerald-700 text-white font-bold">Usar esta hoja ahora</button>
+            <button type="button" id="btn-copy-sheets-list" class="min-h-[38px] px-3.5 py-1.5 rounded-lg bg-white border border-emerald-300 font-bold">Traer a mi lista manual</button>
           </div>
         `;
 
@@ -1776,7 +1830,7 @@
   }
 
   /* ========================================================================
-     ACCIONES FINALES DE LA BARRA SUPERIOR
+     ACCIONES DE GUARDADO, APERTURA Y DESCARGA (ESCRITORIO + BARRA MÓVIL FIJA)
      ======================================================================== */
   function downloadConfigFile() {
     syncDerivedFields();
@@ -1800,30 +1854,40 @@
     showToast("¡Archivo config.js descargado!");
   }
 
-  function bindTopActions() {
+  function resetToOriginalDesign() {
+    if (window.confirm("¿Seguro que deseas volver al diseño y catálogo original?")) {
+      localStorage.removeItem(SAAS_STORAGE_KEY);
+      window.location.reload();
+    }
+  }
+
+  function bindTopAndBottomActions() {
     document.querySelectorAll("[data-editor-tab]").forEach((btn) => {
       btn.addEventListener("click", () => switchTab(btn.dataset.editorTab));
     });
 
-    document.getElementById("btn-save-changes").addEventListener("click", () => {
-      saveConfigNow(true);
-    });
+    const onClick = (id, fn) => {
+      const el = document.getElementById(id);
+      if (el) el.addEventListener("click", fn);
+    };
 
-    document.getElementById("btn-open-fullscreen").addEventListener("click", () => {
-      saveConfigNow(false);
-    });
-
-    document.getElementById("btn-download-config").addEventListener("click", () => {
+    // Botones Escritorio
+    onClick("btn-save-changes", () => saveConfigNow(true));
+    onClick("btn-open-fullscreen", () => saveConfigNow(false));
+    onClick("btn-download-config", () => {
       saveConfigNow(false);
       downloadConfigFile();
     });
+    onClick("btn-reset-original", resetToOriginalDesign);
 
-    document.getElementById("btn-reset-original").addEventListener("click", () => {
-      if (window.confirm("¿Seguro que deseas volver al diseño y catálogo original?")) {
-        localStorage.removeItem(SAAS_STORAGE_KEY);
-        window.location.reload();
-      }
+    // Botones Fijos Móvil (< 1024px)
+    onClick("btn-save-changes-mobile", () => saveConfigNow(true));
+    onClick("btn-open-fullscreen-mobile", () => saveConfigNow(false));
+    onClick("btn-download-config-mobile", () => {
+      saveConfigNow(false);
+      downloadConfigFile();
     });
+    onClick("btn-reset-original-mobile", resetToOriginalDesign);
   }
 
   document.addEventListener("DOMContentLoaded", () => {
@@ -1836,6 +1900,6 @@
     hydrateAndBindSection3();
     hydrateAndBindSection4();
     hydrateAndBindSection5();
-    bindTopActions();
+    bindTopAndBottomActions();
   });
 })();

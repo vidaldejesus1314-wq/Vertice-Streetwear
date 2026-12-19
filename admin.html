@@ -6,7 +6,7 @@
   <title>Editor de Tu Tienda — VÉRTICE | Smachina</title>
   <meta
     name="description"
-    content="Personaliza los colores, letras, fotos, efectos y productos de tu tienda viendo cada cambio al instante."
+    content="Personaliza los colores, letras, fotos, efectos y productos de tu tienda viendo cada cambio al instante desde tu teléfono o computadora."
   />
 
   <link
@@ -41,10 +41,29 @@
       --panel-primary: #FF4500;
       --panel-secondary: #2563EB;
     }
+    html,
+    body {
+      max-width: 100%;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: transparent;
+    }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
+
+    /* Scroll horizontal suave sin barra visible */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+    }
+
     /* Interruptor suave Encendido / Apagado */
     .sw-input:checked + .sw-track {
       background-color: var(--panel-primary);
@@ -66,31 +85,78 @@
       box-shadow: 0 0 0 1.5px var(--panel-primary);
     }
 
-    /* Mini-tarjetas interactivas de prueba de efectos (Sección 4) */
+    /* Vista dividida en Desktop (>=1024px) y Conmutador de 2 Vistas en Móvil (<1024px) */
+    @media (max-width: 1023px) {
+      body[data-mobile-admin-view="edit"] #admin-preview-pane {
+        display: none !important;
+      }
+      body[data-mobile-admin-view="preview"] #admin-controls-pane {
+        display: none !important;
+      }
+      body[data-mobile-admin-view="preview"] #admin-preview-pane {
+        display: flex !important;
+      }
+    }
+
+    .mobile-view-btn.is-active {
+      background-color: #0F1115;
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px rgba(15, 17, 21, 0.16);
+    }
+
+    /* Mini-tarjetas interactivas de prueba de efectos (Hover en PC + Tap en Móvil) */
     .demo-hover-card {
       transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s ease, border-color 0.25s ease;
     }
-    .demo-hover-card--zoom:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.18);
-    }
-    .demo-hover-card--zoom:hover img {
-      transform: scale(1.09);
-    }
-    .demo-hover-card--glow:hover {
-      transform: translateY(-3px);
-      border-color: var(--panel-primary);
-      box-shadow: 0 0 0 2px var(--panel-primary), 0 12px 28px -6px rgba(255, 69, 0, 0.38);
+    @media (hover: hover) {
+      .demo-hover-card--zoom:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.18);
+      }
+      .demo-hover-card--zoom:hover img {
+        transform: scale(1.09);
+      }
+      .demo-hover-card--glow:hover {
+        transform: translateY(-3px);
+        border-color: var(--panel-primary);
+        box-shadow: 0 0 0 2px var(--panel-primary), 0 12px 28px -6px rgba(255, 69, 0, 0.38);
+      }
+      .demo-hover-card--swap:hover .swap-img-2 {
+        opacity: 1;
+      }
     }
     .demo-hover-card--swap .swap-img-2 {
       opacity: 0;
       transition: opacity 0.35s ease;
     }
-    .demo-hover-card--swap:hover .swap-img-2 {
-      opacity: 1;
+
+    /* Animaciones al tocar (Tap / Click) para probar efectos en teléfono */
+    @keyframes tapTilt3D {
+      0% { transform: perspective(500px) rotateX(0deg) rotateY(0deg); }
+      30% { transform: perspective(500px) rotateX(8deg) rotateY(-10deg) translateY(-2px); }
+      65% { transform: perspective(500px) rotateX(-7deg) rotateY(10deg) translateY(-2px); }
+      100% { transform: perspective(500px) rotateX(0deg) rotateY(0deg); }
+    }
+    .demo-hover-card--3d.is-tap-playing {
+      animation: tapTilt3D 0.85s ease-in-out;
+    }
+    .demo-hover-card--zoom.is-tap-playing {
+      transform: translateY(-3px);
+      box-shadow: 0 14px 26px -12px rgba(0, 0, 0, 0.2);
+    }
+    .demo-hover-card--zoom.is-tap-playing img {
+      transform: scale(1.11);
+    }
+    .demo-hover-card--glow.is-tap-playing {
+      transform: translateY(-3px);
+      border-color: var(--panel-primary) !important;
+      box-shadow: 0 0 0 2.5px var(--panel-primary), 0 14px 28px -6px rgba(255, 69, 0, 0.45) !important;
+    }
+    .demo-hover-card--swap.is-tap-playing .swap-img-2 {
+      opacity: 1 !important;
     }
 
-    /* Mini botones de prueba de compra */
+    /* Mini botones de prueba de compra (Hover + Tap) */
     .demo-buy-btn {
       position: relative;
       overflow: hidden;
@@ -105,15 +171,35 @@
       background: linear-gradient(135deg, var(--panel-primary), var(--panel-secondary));
       transform: scaleX(0);
       transform-origin: right;
-      transition: transform 0.35s ease;
+      transition: transform 0.38s ease;
     }
-    .demo-buy-btn--sweep:hover::before {
+    @media (hover: hover) {
+      .demo-buy-btn--sweep:hover::before {
+        transform: scaleX(1);
+        transform-origin: left;
+      }
+      .demo-buy-btn--glow:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 0 0 2px var(--panel-secondary), 0 10px 24px -4px rgba(37, 99, 235, 0.45);
+      }
+    }
+    .is-tap-playing .demo-buy-btn--sweep::before {
       transform: scaleX(1);
       transform-origin: left;
     }
-    .demo-buy-btn--glow:hover {
+    @keyframes tapMagneticBounce {
+      0% { transform: translate(0, 0); }
+      25% { transform: translate(7px, -3px); }
+      55% { transform: translate(-6px, 2px); }
+      80% { transform: translate(3px, -1px); }
+      100% { transform: translate(0, 0); }
+    }
+    .is-tap-playing #demo-magnetic-btn {
+      animation: tapMagneticBounce 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .is-tap-playing .demo-buy-btn--glow {
       transform: translateY(-2px);
-      box-shadow: 0 0 0 2px var(--panel-secondary), 0 10px 24px -4px rgba(37, 99, 235, 0.45);
+      box-shadow: 0 0 0 2.5px var(--panel-secondary), 0 12px 26px -4px rgba(37, 99, 235, 0.52);
     }
 
     /* Mini animaciones de Pantalla de Bienvenida */
@@ -143,52 +229,108 @@
       animation: miniPulse 0.65s ease-in-out 2;
     }
 
-    /* Marco del teléfono en la vista previa */
+    /* Marco del teléfono en la vista previa (solo en escritorio >=1024px) */
     .preview-shell {
       transition: width 0.35s cubic-bezier(0.16, 1, 0.3, 1), border-radius 0.35s ease, box-shadow 0.35s ease;
     }
-    .preview-shell.is-mobile {
-      width: 390px !important;
-      max-width: 100%;
-      border-radius: 36px;
-      border: 10px solid #18181B;
-      box-shadow: 0 28px 65px -20px rgba(0, 0, 0, 0.38);
+    @media (min-width: 1024px) {
+      .preview-shell.is-mobile {
+        width: 390px !important;
+        max-width: 100%;
+        border-radius: 36px;
+        border: 10px solid #18181B;
+        box-shadow: 0 28px 65px -20px rgba(0, 0, 0, 0.38);
+      }
+    }
+
+    .mobile-bottom-safe {
+      padding-bottom: max(0.65rem, env(safe-area-inset-bottom));
     }
   </style>
 </head>
-<body class="bg-[#F2F4F7] text-[#0F1115] min-h-screen flex flex-col lg:h-screen lg:overflow-hidden">
+<body data-mobile-admin-view="edit" class="bg-[#F2F4F7] text-[#0F1115] h-[100dvh] flex flex-col overflow-hidden">
 
   <!-- ======================================================================
-       BARRA SUPERIOR SIEMPRE VISIBLE (3 ACCIONES CLARAS + VOLVER AL ORIGINAL)
+       BARRA SUPERIOR FIJA + INTERRUPTOR MÓVIL DE 2 VISTAS (< 1024px)
        ====================================================================== -->
-  <header class="h-auto lg:h-16 bg-white border-b border-slate-200 px-4 sm:px-6 py-3 lg:py-0 flex flex-wrap items-center justify-between gap-3 shrink-0 z-40">
-    <div class="flex items-center gap-3">
-      <a href="landing.html" class="flex items-center gap-2.5 group" title="Volver al inicio">
-        <div
-          class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-xs"
-          style="background: linear-gradient(135deg, var(--panel-primary), var(--panel-secondary));"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none">
-            <path d="M8 10L18 27L28 10" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
-          </svg>
-        </div>
-        <div>
-          <span class="font-extrabold text-sm text-[#0F1115] block leading-none">Editor de Tu Tienda</span>
-          <span class="text-[11px] text-slate-500">VÉRTICE • Un sistema de Smachina</span>
-        </div>
-      </a>
+  <header class="bg-white border-b border-slate-200 px-3.5 sm:px-6 pt-2.5 pb-2.5 lg:py-0 lg:h-16 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5 shrink-0 z-40">
+    <div class="flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <a href="landing.html" class="flex items-center gap-2.5 group min-w-0" title="Volver al inicio">
+          <div
+            class="w-8 h-8 rounded-xl flex items-center justify-center text-white shadow-xs shrink-0"
+            style="background: linear-gradient(135deg, var(--panel-primary), var(--panel-secondary));"
+          >
+            <svg class="w-4 h-4" viewBox="0 0 36 36" fill="none">
+              <path d="M8 10L18 27L28 10" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </div>
+          <div class="min-w-0">
+            <span class="font-extrabold text-sm text-[#0F1115] block leading-tight truncate">Editor de Tu Tienda</span>
+            <span class="text-[11px] text-slate-500 block truncate">VÉRTICE • Smachina</span>
+          </div>
+        </a>
 
-      <!-- Confirmación Verde de Guardado -->
-      <span
-        id="saved-green-badge"
-        class="hidden items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-bold"
-      >
-        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
-        <span>¡Listo! Tu tienda se actualizó</span>
-      </span>
+        <!-- Confirmación Verde de Guardado -->
+        <span
+          id="saved-green-badge"
+          class="hidden items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[11px] font-bold shrink-0"
+        >
+          <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+          <span class="hidden sm:inline">¡Listo! Tu tienda se actualizó</span>
+          <span class="sm:hidden">¡Guardado!</span>
+        </span>
+      </div>
+
+      <!-- Acciones secundarias compactas en móvil (< 1024px) -->
+      <div class="flex lg:hidden items-center gap-1.5 shrink-0">
+        <button
+          id="btn-download-config-mobile"
+          type="button"
+          title="Descargar config.js"
+          aria-label="Descargar archivo de configuración"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center"
+        >
+          <i data-lucide="download" class="w-4 h-4"></i>
+        </button>
+        <button
+          id="btn-reset-original-mobile"
+          type="button"
+          title="Volver al diseño original"
+          aria-label="Volver al diseño original"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center"
+        >
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+        </button>
+      </div>
     </div>
 
-    <div class="flex flex-wrap items-center gap-2">
+    <!-- Interruptor Superior Fijo de 2 Vistas en Móvil / Tablet (< 1024px) -->
+    <div class="lg:hidden grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-slate-100 border border-slate-200/90" role="tablist" aria-label="Cambiar entre edición y vista previa">
+      <button
+        id="btn-mobile-view-edit"
+        type="button"
+        data-mobile-view-switch="edit"
+        role="tab"
+        aria-selected="true"
+        class="mobile-view-btn is-active min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold text-slate-700 flex items-center justify-center gap-1.5 transition-all"
+      >
+        <span>✏️ Editar Tienda</span>
+      </button>
+      <button
+        id="btn-mobile-view-preview"
+        type="button"
+        data-mobile-view-switch="preview"
+        role="tab"
+        aria-selected="false"
+        class="mobile-view-btn min-h-[42px] px-3 py-2 rounded-xl text-xs font-extrabold text-slate-600 flex items-center justify-center gap-1.5 transition-all"
+      >
+        <span>👁️ Vista Previa</span>
+      </button>
+    </div>
+
+    <!-- Acciones completas en Escritorio (>= 1024px) -->
+    <div class="hidden lg:flex flex-wrap items-center gap-2">
       <!-- 1. Guardar Cambios -->
       <button
         id="btn-save-changes"
@@ -234,36 +376,36 @@
   </header>
 
   <!-- ======================================================================
-       DISEÑO DE PANTALLA DIVIDIDA (40% CONTROLES | 60% VISTA PREVIA EN VIVO)
+       CONTENEDOR PRINCIPAL (CONMUTABLE EN <1024px | DIVIDIDO 40/60 EN >=1024px)
        ====================================================================== -->
-  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden">
+  <div class="flex-1 flex flex-col lg:flex-row min-h-0 overflow-hidden pb-[66px] lg:pb-0">
 
     <!-- ====================================================================
-         COLUMNA IZQUIERDA (40%): CONTROLES 100% EN ESPAÑOL HUMANO
+         COLUMNA IZQUIERDA: CONTROLES 100% EN ESPAÑOL HUMANO (100% ANCHO EN MÓVIL)
          ==================================================================== -->
-    <aside class="w-full lg:w-[42%] xl:w-[40%] bg-white border-b lg:border-b-0 lg:border-r border-slate-200 flex flex-col min-h-0">
-      <!-- Menú de 5 Secciones Simples -->
-      <nav class="p-3 border-b border-slate-200 bg-slate-50/80 flex gap-1.5 overflow-x-auto shrink-0" aria-label="Secciones del editor">
-        <button type="button" data-editor-tab="marca" class="section-pill is-active px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
+    <aside id="admin-controls-pane" class="w-full lg:w-[42%] xl:w-[40%] bg-white lg:border-r border-slate-200 flex-1 lg:flex-initial flex flex-col min-h-0">
+      <!-- Barra de 5 Secciones Horizontal Deslizable -->
+      <nav class="px-3 py-2.5 border-b border-slate-200 bg-slate-50/90 flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar shrink-0" aria-label="Secciones del editor">
+        <button type="button" data-editor-tab="marca" class="section-pill is-active min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
           1. Mi Marca y Colores
         </button>
-        <button type="button" data-editor-tab="diseno" class="section-pill px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
+        <button type="button" data-editor-tab="diseno" class="section-pill min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
           2. Letras y Diseño
         </button>
-        <button type="button" data-editor-tab="fotos" class="section-pill px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
+        <button type="button" data-editor-tab="fotos" class="section-pill min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
           3. Fotos y Videos
         </button>
-        <button type="button" data-editor-tab="efectos" class="section-pill px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
+        <button type="button" data-editor-tab="efectos" class="section-pill min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0">
           4. Efectos y Animaciones
         </button>
-        <button type="button" data-editor-tab="productos" class="section-pill px-3 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0 flex items-center gap-1.5">
+        <button type="button" data-editor-tab="productos" class="section-pill min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-slate-600 hover:bg-slate-200/70 transition-all shrink-0 flex items-center gap-1.5">
           <span>5. Mis Productos</span>
           <span id="badge-products-total" class="px-1.5 py-0.5 rounded-full bg-slate-200 text-slate-700 text-[10px] font-bold">30</span>
         </button>
       </nav>
 
       <!-- Contenido Desplazable de Controles -->
-      <div class="flex-1 overflow-y-auto p-4 sm:p-5 space-y-6">
+      <div class="flex-1 overflow-y-auto p-4 sm:p-5 pb-10 space-y-6">
 
         <!-- ================================================================
              SECCIÓN 1: MI MARCA Y COLORES
@@ -279,37 +421,37 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Nombre de tu tienda</label>
-                <input id="inp-brand-name" type="text" placeholder="Ej: Kicks Caracas" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-sm focus:outline-none" />
+                <input id="inp-brand-name" type="text" placeholder="Ej: Kicks Caracas" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-sm focus:outline-none" />
                 <span class="text-[11px] text-slate-400">Nombre principal que verán tus clientes.</span>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Segunda palabra destacada</label>
-                <input id="inp-brand-subtitle" type="text" placeholder="Ej: STUDIO / MODA" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-sm focus:outline-none" />
+                <input id="inp-brand-subtitle" type="text" placeholder="Ej: STUDIO / MODA" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-sm focus:outline-none" />
                 <span class="text-[11px] text-slate-400">Aparece en grande con el color de tu marca.</span>
               </div>
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Frase corta de portada</label>
-              <input id="inp-brand-tagline" type="text" placeholder="Ej: Zapatos, ropa y accesorios con envío gratis" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-xs focus:outline-none" />
+              <input id="inp-brand-tagline" type="text" placeholder="Ej: Zapatos, ropa y accesorios con envío gratis" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-xs focus:outline-none" />
               <span class="text-[11px] text-slate-400">Pequeña frase arriba del título principal.</span>
             </div>
 
             <div>
               <label class="block text-xs font-bold text-slate-700 mb-1">Mensaje de bienvenida de la portada</label>
-              <textarea id="inp-hero-desc" rows="2" class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-xs focus:outline-none"></textarea>
+              <textarea id="inp-hero-desc" rows="2" class="w-full p-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-xs focus:outline-none"></textarea>
               <span class="text-[11px] text-slate-400">Explica en 1 o 2 líneas qué vendes y cómo entregas.</span>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Número de WhatsApp</label>
-                <input id="inp-whatsapp" type="text" placeholder="584120000000" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-sm focus:outline-none" />
+                <input id="inp-whatsapp" type="tel" inputmode="numeric" placeholder="584120000000" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-sm focus:outline-none" />
                 <span class="text-[11px] text-slate-400">Con código de país, sin el signo "+" ni espacios.</span>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Moneda de tus precios</label>
-                <select id="inp-currency-select" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-sm font-semibold focus:outline-none">
+                <select id="inp-currency-select" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-sm font-semibold focus:outline-none">
                   <option value="USD|$">$ USD (Dólares)</option>
                   <option value="EUR|€">€ EUR (Euros)</option>
                   <option value="VES|Bs.">Bs (Bolívares)</option>
@@ -321,12 +463,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Tu Instagram</label>
-                <input id="inp-instagram" type="text" placeholder="@tutienda" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-xs focus:outline-none" />
+                <input id="inp-instagram" type="text" placeholder="@tutienda" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-xs focus:outline-none" />
                 <span class="text-[11px] text-slate-400">Enlace directo al pie de la tienda.</span>
               </div>
               <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1">Ciudad o Ubicación</label>
-                <input id="inp-location" type="text" placeholder="Caracas, Venezuela" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-xs focus:outline-none" />
+                <input id="inp-location" type="text" placeholder="Caracas, Venezuela" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:border-slate-900 text-base sm:text-xs focus:outline-none" />
                 <span class="text-[11px] text-slate-400">Dónde te encuentras o hacia dónde envías.</span>
               </div>
             </div>
@@ -386,7 +528,7 @@
 
           <hr class="border-slate-200" />
 
-          <!-- Tus 2 Colores de Marca + Fondo y Tarjetas -->
+          <!-- Tus 2 Colores de Marca + Fondo y Tarjetas (selectores grandes cómodos para el dedo) -->
           <div class="space-y-3.5">
             <div>
               <h2 class="text-sm font-extrabold text-[#0F1115]">Tus 2 Colores de Marca</h2>
@@ -394,50 +536,50 @@
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <span class="text-xs font-bold text-[#0F1115] block">Color Principal (Botones y Precios)</span>
-                <div class="flex items-center gap-2.5">
-                  <input id="inp-primary-picker" type="color" value="#FF4500" class="w-11 h-11 rounded-xl cursor-pointer border border-slate-200 bg-white p-0.5" />
-                  <div class="flex flex-wrap gap-1.5">
-                    <button type="button" data-quick-primary="#FF4500" class="w-6 h-6 rounded-full bg-[#FF4500] ring-1 ring-black/15" title="Naranja"></button>
-                    <button type="button" data-quick-primary="#111111" class="w-6 h-6 rounded-full bg-[#111111] ring-1 ring-black/15" title="Negro"></button>
-                    <button type="button" data-quick-primary="#2563EB" class="w-6 h-6 rounded-full bg-[#2563EB] ring-1 ring-black/15" title="Azul"></button>
-                    <button type="button" data-quick-primary="#10B981" class="w-6 h-6 rounded-full bg-[#10B981] ring-1 ring-black/15" title="Verde"></button>
-                    <button type="button" data-quick-primary="#E11D48" class="w-6 h-6 rounded-full bg-[#E11D48] ring-1 ring-black/15" title="Rojo"></button>
+                <div class="flex items-center gap-3">
+                  <input id="inp-primary-picker" type="color" value="#FF4500" class="w-12 h-12 rounded-xl cursor-pointer border border-slate-200 bg-white p-0.5 shrink-0" />
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" data-quick-primary="#FF4500" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#FF4500] ring-1 ring-black/15 active:scale-95" title="Naranja"></button>
+                    <button type="button" data-quick-primary="#111111" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#111111] ring-1 ring-black/15 active:scale-95" title="Negro"></button>
+                    <button type="button" data-quick-primary="#2563EB" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#2563EB] ring-1 ring-black/15 active:scale-95" title="Azul"></button>
+                    <button type="button" data-quick-primary="#10B981" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#10B981] ring-1 ring-black/15 active:scale-95" title="Verde"></button>
+                    <button type="button" data-quick-primary="#E11D48" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#E11D48] ring-1 ring-black/15 active:scale-95" title="Rojo"></button>
                   </div>
                 </div>
               </div>
 
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
                 <span class="text-xs font-bold text-[#0F1115] block">Color Secundario (Detalles y Etiquetas)</span>
-                <div class="flex items-center gap-2.5">
-                  <input id="inp-secondary-picker" type="color" value="#2563EB" class="w-11 h-11 rounded-xl cursor-pointer border border-slate-200 bg-white p-0.5" />
-                  <div class="flex flex-wrap gap-1.5">
-                    <button type="button" data-quick-secondary="#2563EB" class="w-6 h-6 rounded-full bg-[#2563EB] ring-1 ring-black/15" title="Azul"></button>
-                    <button type="button" data-quick-secondary="#7C3AED" class="w-6 h-6 rounded-full bg-[#7C3AED] ring-1 ring-black/15" title="Morado"></button>
-                    <button type="button" data-quick-secondary="#F59E0B" class="w-6 h-6 rounded-full bg-[#F59E0B] ring-1 ring-black/15" title="Dorado"></button>
-                    <button type="button" data-quick-secondary="#0F172A" class="w-6 h-6 rounded-full bg-[#0F172A] ring-1 ring-black/15" title="Oscuro"></button>
-                    <button type="button" data-quick-secondary="#EC4899" class="w-6 h-6 rounded-full bg-[#EC4899] ring-1 ring-black/15" title="Rosa"></button>
+                <div class="flex items-center gap-3">
+                  <input id="inp-secondary-picker" type="color" value="#2563EB" class="w-12 h-12 rounded-xl cursor-pointer border border-slate-200 bg-white p-0.5 shrink-0" />
+                  <div class="flex flex-wrap gap-2">
+                    <button type="button" data-quick-secondary="#2563EB" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#2563EB] ring-1 ring-black/15 active:scale-95" title="Azul"></button>
+                    <button type="button" data-quick-secondary="#7C3AED" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#7C3AED] ring-1 ring-black/15 active:scale-95" title="Morado"></button>
+                    <button type="button" data-quick-secondary="#F59E0B" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#F59E0B] ring-1 ring-black/15 active:scale-95" title="Dorado"></button>
+                    <button type="button" data-quick-secondary="#0F172A" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#0F172A] ring-1 ring-black/15 active:scale-95" title="Oscuro"></button>
+                    <button type="button" data-quick-secondary="#EC4899" class="w-8 h-8 sm:w-7 sm:h-7 rounded-full bg-[#EC4899] ring-1 ring-black/15 active:scale-95" title="Rosa"></button>
                   </div>
                 </div>
               </div>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
-              <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between cursor-pointer">
+            <div class="grid grid-cols-1 min-[400px]:grid-cols-2 gap-3">
+              <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 cursor-pointer">
                 <div>
                   <span class="text-xs font-bold block">Color del Fondo</span>
                   <span class="text-[10px] text-slate-500">Fondo de la página</span>
                 </div>
-                <input id="inp-bg-main-picker" type="color" value="#F6F7F9" class="w-8 h-8 rounded-lg cursor-pointer border border-slate-200 bg-white p-0.5" />
+                <input id="inp-bg-main-picker" type="color" value="#F6F7F9" class="w-10 h-10 rounded-lg cursor-pointer border border-slate-200 bg-white p-0.5 shrink-0" />
               </label>
 
-              <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between cursor-pointer">
+              <label class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2 cursor-pointer">
                 <div>
                   <span class="text-xs font-bold block">Color de las Tarjetas</span>
                   <span class="text-[10px] text-slate-500">Cajas de productos</span>
                 </div>
-                <input id="inp-bg-card-picker" type="color" value="#FFFFFF" class="w-8 h-8 rounded-lg cursor-pointer border border-slate-200 bg-white p-0.5" />
+                <input id="inp-bg-card-picker" type="color" value="#FFFFFF" class="w-10 h-10 rounded-lg cursor-pointer border border-slate-200 bg-white p-0.5 shrink-0" />
               </label>
             </div>
           </div>
@@ -484,27 +626,27 @@
               </div>
 
               <div class="flex flex-wrap items-center gap-2">
-                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#0F1115] hover:bg-slate-800 text-white text-xs font-bold cursor-pointer transition-colors">
-                  <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                <label class="min-h-[42px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#0F1115] hover:bg-slate-800 text-white text-xs font-bold cursor-pointer transition-colors">
+                  <i data-lucide="upload" class="w-4 h-4 shrink-0"></i>
                   <span>Subir mi propia letra (.ttf, .otf, .woff2)</span>
                   <input id="inp-custom-font-file" type="file" accept=".ttf,.otf,.woff2,.woff" class="hidden" />
                 </label>
                 <span id="lbl-custom-font-status" class="text-[11px] font-semibold text-emerald-700 hidden"></span>
               </div>
 
-              <div class="flex gap-2">
+              <div class="flex flex-col sm:flex-row gap-2">
                 <input
                   id="inp-google-font-name"
                   type="text"
                   placeholder="O escribe una letra de Google Fonts (Ej: Montserrat, Poppins)"
-                  class="flex-1 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs focus:border-slate-900 focus:outline-none"
+                  class="flex-1 h-11 sm:h-10 px-3.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs focus:border-slate-900 focus:outline-none"
                 />
                 <button
                   id="btn-apply-google-font"
                   type="button"
-                  class="h-9 px-3.5 rounded-xl bg-white border border-slate-300 hover:border-slate-900 text-xs font-bold text-[#0F1115]"
+                  class="h-11 sm:h-10 px-4 rounded-xl bg-white border border-slate-300 hover:border-slate-900 text-xs font-bold text-[#0F1115]"
                 >
-                  Aplicar
+                  Aplicar Letra
                 </button>
               </div>
             </div>
@@ -518,18 +660,18 @@
               <h2 class="text-sm font-extrabold text-[#0F1115]">Forma de las Esquinas</h2>
               <p class="text-xs text-slate-500">Define si las tarjetas y botones de compra serán rectos o redondeados.</p>
             </div>
-            <div class="grid grid-cols-3 gap-2.5">
+            <div class="grid grid-cols-3 gap-2">
               <button type="button" data-radius-choice="0" class="option-card p-3 rounded-xl border border-slate-200 bg-white text-center">
                 <span class="mx-auto block w-10 h-6 border-2 border-slate-800 mb-1.5 rounded-none"></span>
-                <span class="text-xs font-bold block">Cuadradas</span>
+                <span class="text-[11px] sm:text-xs font-bold block">Cuadradas</span>
               </button>
               <button type="button" data-radius-choice="12" class="option-card p-3 rounded-xl border border-slate-200 bg-white text-center">
                 <span class="mx-auto block w-10 h-6 border-2 border-slate-800 mb-1.5 rounded-md"></span>
-                <span class="text-xs font-bold block">Semi-redondeadas</span>
+                <span class="text-[11px] sm:text-xs font-bold block">Semi-curvas</span>
               </button>
               <button type="button" data-radius-choice="24" class="option-card p-3 rounded-xl border border-slate-200 bg-white text-center">
                 <span class="mx-auto block w-10 h-6 border-2 border-slate-800 mb-1.5 rounded-full"></span>
-                <span class="text-xs font-bold block">Muy redondeadas</span>
+                <span class="text-[11px] sm:text-xs font-bold block">Redondeadas</span>
               </button>
             </div>
           </div>
@@ -540,7 +682,7 @@
               <h2 class="text-sm font-extrabold text-[#0F1115]">Estilo de la Barra de Menú Superior</h2>
               <p class="text-xs text-slate-500">Elige cómo se presenta el menú donde están tu logo y la bolsa de compras.</p>
             </div>
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-3">
               <button type="button" data-menu-choice="capsule" class="option-card p-3.5 rounded-2xl border border-slate-200 bg-white text-left">
                 <div class="h-7 rounded-full bg-slate-100 border border-slate-300 px-2.5 flex items-center justify-between mb-2">
                   <span class="w-8 h-2 rounded-full bg-slate-800"></span>
@@ -565,9 +707,9 @@
           <div class="space-y-2.5">
             <div>
               <h2 class="text-sm font-extrabold text-[#0F1115]">Tamaño de las Fotos en el Catálogo</h2>
-              <p class="text-xs text-slate-500">Elige cuántos productos se muestran por fila cuando te visitan desde una computadora.</p>
+              <p class="text-xs text-slate-500">En teléfono siempre se ven 2 por fila estilo app. Elige cuántos mostrar en computadora:</p>
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 min-[420px]:grid-cols-2 gap-2.5">
               <button type="button" data-cols-choice="3" class="option-card p-3 rounded-xl border border-slate-200 bg-white text-left">
                 <span class="text-xs font-bold block">3 por fila (Fotos grandes)</span>
                 <span class="text-[11px] text-slate-500">Ideal para destacar prendas</span>
@@ -588,7 +730,7 @@
               <p class="text-xs text-slate-500">Enciende o apaga las partes de tu tienda y usa las flechas ↑ / ↓ para cambiar su orden.</p>
             </div>
 
-            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
               <div>
                 <span class="text-xs font-bold block">Franja de Anuncios en Movimiento</span>
                 <span class="text-[11px] text-slate-500">Mensaje en la parte más alta de la tienda</span>
@@ -604,16 +746,16 @@
         </section>
 
         <!-- ================================================================
-             SECCIÓN 3: FOTOS Y VIDEOS (PON TUS PROPIAS COSAS)
+             SECCIÓN 3: FOTOS Y VIDEOS
              ================================================================ -->
         <section id="panel-fotos" class="hidden space-y-5">
           <div>
             <h2 class="text-sm font-extrabold text-[#0F1115]">Tus Fotos y Videos</h2>
-            <p class="text-xs text-slate-500">Sube archivos desde tu computadora o teléfono, o pega un enlace. Todo aparece al instante a la derecha.</p>
+            <p class="text-xs text-slate-500">Sube archivos desde tu teléfono o computadora, o pega un enlace. Todo se actualiza al instante.</p>
           </div>
 
           <!-- Caja 1: Logo -->
-          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
             <div class="flex items-center gap-3">
               <div class="w-14 h-14 rounded-xl bg-white border border-slate-200 flex items-center justify-center overflow-hidden shrink-0">
                 <img id="thumb-logo" src="" alt="Logo" class="hidden max-w-full max-h-full object-contain p-1" />
@@ -625,11 +767,11 @@
               </div>
             </div>
             <div class="flex flex-wrap gap-2">
-              <label class="px-3 py-1.5 rounded-lg bg-[#0F1115] text-white text-xs font-bold cursor-pointer">
+              <label class="min-h-[40px] inline-flex items-center px-3.5 py-2 rounded-xl bg-[#0F1115] text-white text-xs font-bold cursor-pointer">
                 Subir imagen <input data-media-upload="logo" type="file" accept="image/*" class="hidden" />
               </label>
-              <button id="btn-remove-logo" type="button" class="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-rose-600">Quitar logo</button>
-              <input id="inp-media-logo" type="text" placeholder="O pega un enlace de imagen..." class="flex-1 min-w-[160px] h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+              <button id="btn-remove-logo" type="button" class="min-h-[40px] px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold text-slate-600 hover:text-rose-600">Quitar logo</button>
+              <input id="inp-media-logo" type="text" placeholder="O pega un enlace de imagen..." class="w-full sm:flex-1 h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
             </div>
           </div>
 
@@ -640,22 +782,22 @@
                 <span class="text-xs font-bold block">Portada Principal</span>
                 <span class="text-[11px] text-slate-500">La primera imagen o video grande que ven al entrar.</span>
               </div>
-              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-[11px] font-bold">
-                <button type="button" data-hero-mode="video" class="px-2.5 py-1 rounded-md">Video</button>
-                <button type="button" data-hero-mode="image" class="px-2.5 py-1 rounded-md">Foto</button>
+              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-[11px] font-bold shrink-0">
+                <button type="button" data-hero-mode="video" class="px-3 py-1.5 rounded-md">Video</button>
+                <button type="button" data-hero-mode="image" class="px-3 py-1.5 rounded-md">Foto</button>
               </div>
             </div>
 
-            <div class="flex items-center gap-3">
-              <img id="thumb-hero" src="Fotos/hero-streetwear.jpg" alt="Portada" class="w-20 h-14 rounded-xl object-cover border border-slate-200 shrink-0" />
-              <div class="flex-1 space-y-1.5">
-                <div class="flex gap-1.5">
-                  <label class="px-3 py-1.5 rounded-lg bg-[#0F1115] text-white text-xs font-bold cursor-pointer shrink-0">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <img id="thumb-hero" src="Fotos/hero-streetwear.jpg" alt="Portada" class="w-full sm:w-20 h-28 sm:h-14 rounded-xl object-cover border border-slate-200 shrink-0" />
+              <div class="flex-1 space-y-2">
+                <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+                  <label class="min-h-[38px] inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#0F1115] text-white text-xs font-bold cursor-pointer shrink-0">
                     Subir foto <input data-media-upload="heroImage" type="file" accept="image/*" class="hidden" />
                   </label>
-                  <input id="inp-media-hero-img" type="text" placeholder="Enlace de foto de portada" class="flex-1 h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+                  <input id="inp-media-hero-img" type="text" placeholder="Enlace de foto de portada" class="flex-1 min-w-[160px] h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
                 </div>
-                <input id="inp-media-hero-vid" type="text" placeholder="Enlace de video (.mp4)" class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+                <input id="inp-media-hero-vid" type="text" placeholder="Enlace de video (.mp4)" class="w-full h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
               </div>
             </div>
           </div>
@@ -667,22 +809,22 @@
                 <span class="text-xs font-bold block">Lanzamiento de la Semana</span>
                 <span class="text-[11px] text-slate-500">Bloque oscuro especial para destacar tu producto estrella.</span>
               </div>
-              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-[11px] font-bold">
-                <button type="button" data-drop-mode="video" class="px-2.5 py-1 rounded-md">Video</button>
-                <button type="button" data-drop-mode="image" class="px-2.5 py-1 rounded-md">Foto</button>
+              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-[11px] font-bold shrink-0">
+                <button type="button" data-drop-mode="video" class="px-3 py-1.5 rounded-md">Video</button>
+                <button type="button" data-drop-mode="image" class="px-3 py-1.5 rounded-md">Foto</button>
               </div>
             </div>
 
-            <div class="flex items-center gap-3">
-              <img id="thumb-drop" src="Fotos/drop-banner-jordan.jpg" alt="Lanzamiento" class="w-20 h-14 rounded-xl object-cover border border-slate-200 shrink-0" />
-              <div class="flex-1 space-y-1.5">
-                <div class="flex gap-1.5">
-                  <label class="px-3 py-1.5 rounded-lg bg-[#0F1115] text-white text-xs font-bold cursor-pointer shrink-0">
+            <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+              <img id="thumb-drop" src="Fotos/drop-banner-jordan.jpg" alt="Lanzamiento" class="w-full sm:w-20 h-28 sm:h-14 rounded-xl object-cover border border-slate-200 shrink-0" />
+              <div class="flex-1 space-y-2">
+                <div class="flex flex-wrap sm:flex-nowrap gap-1.5">
+                  <label class="min-h-[38px] inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#0F1115] text-white text-xs font-bold cursor-pointer shrink-0">
                     Subir foto <input data-media-upload="dropPoster" type="file" accept="image/*" class="hidden" />
                   </label>
-                  <input id="inp-media-drop-img" type="text" placeholder="Enlace de foto" class="flex-1 h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+                  <input id="inp-media-drop-img" type="text" placeholder="Enlace de foto" class="flex-1 min-w-[160px] h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
                 </div>
-                <input id="inp-media-drop-vid" type="text" placeholder="Enlace de video (.mp4)" class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+                <input id="inp-media-drop-vid" type="text" placeholder="Enlace de video (.mp4)" class="w-full h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
               </div>
             </div>
           </div>
@@ -697,13 +839,13 @@
             <!-- Zapatos -->
             <div class="flex items-center gap-2.5">
               <img id="thumb-cat-calzado" src="Fotos/shoe-20.jpg" alt="Zapatos" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
-              <div class="flex-1">
+              <div class="flex-1 min-w-0">
                 <span class="text-[11px] font-bold block mb-1">Foto de Zapatos</span>
                 <div class="flex gap-1.5">
-                  <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer shrink-0">
+                  <label class="min-h-[36px] inline-flex items-center px-3 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer shrink-0">
                     Subir <input data-media-upload="bentoCalzado" type="file" accept="image/*" class="hidden" />
                   </label>
-                  <input id="inp-bento-calzado" type="text" class="flex-1 h-7 px-2 rounded-lg bg-white border border-slate-200 text-xs" />
+                  <input id="inp-bento-calzado" type="text" class="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
                 </div>
               </div>
             </div>
@@ -711,13 +853,13 @@
             <!-- Ropa -->
             <div class="flex items-center gap-2.5">
               <img id="thumb-cat-ropa" src="Fotos/lookbook-urban.jpg" alt="Ropa" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
-              <div class="flex-1">
+              <div class="flex-1 min-w-0">
                 <span class="text-[11px] font-bold block mb-1">Foto de Ropa</span>
                 <div class="flex gap-1.5">
-                  <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer shrink-0">
+                  <label class="min-h-[36px] inline-flex items-center px-3 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer shrink-0">
                     Subir <input data-media-upload="bentoRopa" type="file" accept="image/*" class="hidden" />
                   </label>
-                  <input id="inp-bento-ropa" type="text" class="flex-1 h-7 px-2 rounded-lg bg-white border border-slate-200 text-xs" />
+                  <input id="inp-bento-ropa" type="text" class="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
                 </div>
               </div>
             </div>
@@ -725,13 +867,13 @@
             <!-- Accesorios -->
             <div class="flex items-center gap-2.5">
               <img id="thumb-cat-accesorios" src="Fotos/packaging-delivery.jpg" alt="Accesorios" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
-              <div class="flex-1">
+              <div class="flex-1 min-w-0">
                 <span class="text-[11px] font-bold block mb-1">Foto de Accesorios</span>
                 <div class="flex gap-1.5">
-                  <label class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer shrink-0">
+                  <label class="min-h-[36px] inline-flex items-center px-3 py-1 rounded-lg bg-white border border-slate-300 text-[11px] font-bold cursor-pointer shrink-0">
                     Subir <input data-media-upload="bentoAccesorios" type="file" accept="image/*" class="hidden" />
                   </label>
-                  <input id="inp-bento-accesorios" type="text" class="flex-1 h-7 px-2 rounded-lg bg-white border border-slate-200 text-xs" />
+                  <input id="inp-bento-accesorios" type="text" class="flex-1 min-w-0 h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
                 </div>
               </div>
             </div>
@@ -746,10 +888,10 @@
             <div class="flex items-center gap-3">
               <img id="thumb-outfit" src="Fotos/hero-streetwear.jpg" alt="Outfit" class="w-16 h-16 rounded-xl object-cover border border-slate-200 shrink-0" />
               <div class="flex-1 flex flex-wrap gap-1.5">
-                <label class="px-3 py-1.5 rounded-lg bg-[#0F1115] text-white text-xs font-bold cursor-pointer">
+                <label class="min-h-[38px] inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#0F1115] text-white text-xs font-bold cursor-pointer">
                   Subir foto <input data-media-upload="outfitImage" type="file" accept="image/*" class="hidden" />
                 </label>
-                <input id="inp-media-outfit" type="text" placeholder="O pega un enlace..." class="flex-1 min-w-[140px] h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+                <input id="inp-media-outfit" type="text" placeholder="O pega un enlace..." class="flex-1 min-w-[140px] h-10 sm:h-9 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
               </div>
             </div>
             <div id="outfit-pins-simple-list" class="space-y-2 pt-1"></div>
@@ -757,82 +899,94 @@
         </section>
 
         <!-- ================================================================
-             SECCIÓN 4: EFECTOS Y ANIMACIONES (TARJETAS DE PRUEBA INTERACTIVAS)
+             SECCIÓN 4: EFECTOS Y ANIMACIONES (PRUEBA CON UN TOQUE / TAP)
              ================================================================ -->
         <section id="panel-efectos" class="hidden space-y-6">
-          <!-- 1. Efecto al pasar el mouse por un producto (4 mini-tarjetas reales) -->
+          <!-- 1. Efecto en tarjetas de producto (1 o 2 columnas limpias + prueba al tocar) -->
           <div class="space-y-2.5">
             <div>
-              <h2 class="text-sm font-extrabold text-[#0F1115]">Efecto al pasar el mouse por un producto</h2>
-              <p class="text-xs text-slate-500">Pasa el mouse sobre cada ejemplo para sentir cómo reacciona y toca tu favorito.</p>
+              <h2 class="text-sm font-extrabold text-[#0F1115]">Efecto en las Tarjetas de Producto</h2>
+              <p class="text-xs text-slate-500">Toca cualquier tarjeta para probar la animación en vivo y elegir tu favorita.</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 min-[390px]:grid-cols-2 gap-3">
               <!-- Opción 1: Inclinación 3D -->
-              <button type="button" data-card-effect="tilt-3d" class="option-card demo-hover-card demo-hover-card--3d p-2.5 rounded-2xl border border-slate-200 bg-white text-left">
+              <button type="button" data-card-effect="tilt-3d" class="option-card demo-hover-card demo-hover-card--3d p-3 rounded-2xl border border-slate-200 bg-white text-left">
                 <div class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2">
                   <img src="Fotos/shoe-20.jpg" alt="Inclinación 3D" class="w-full h-full object-cover" />
                 </div>
-                <span class="text-xs font-bold block">Inclinación 3D</span>
-                <span class="text-[10.5px] text-slate-500">Se mueve suavemente con tu mouse</span>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold block">Inclinación 3D</span>
+                  <span class="text-[10px] font-bold text-[#FF4500]">▶ Tocar</span>
+                </div>
+                <span class="text-[10.5px] text-slate-500 block">Movimiento interactivo suave</span>
               </button>
 
               <!-- Opción 2: Zoom Suave -->
-              <button type="button" data-card-effect="zoom-clean" class="option-card demo-hover-card demo-hover-card--zoom p-2.5 rounded-2xl border border-slate-200 bg-white text-left">
+              <button type="button" data-card-effect="zoom-clean" class="option-card demo-hover-card demo-hover-card--zoom p-3 rounded-2xl border border-slate-200 bg-white text-left">
                 <div class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2">
                   <img src="Fotos/shoe-08.jpg" alt="Zoom Suave" class="w-full h-full object-cover transition-transform duration-500" />
                 </div>
-                <span class="text-xs font-bold block">Zoom Suave</span>
-                <span class="text-[10.5px] text-slate-500">Acerca la foto con elegancia</span>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold block">Zoom Suave</span>
+                  <span class="text-[10px] font-bold text-[#FF4500]">▶ Tocar</span>
+                </div>
+                <span class="text-[10.5px] text-slate-500 block">Acerca la foto con elegancia</span>
               </button>
 
               <!-- Opción 3: Borde Iluminado -->
-              <button type="button" data-card-effect="border-glow" class="option-card demo-hover-card demo-hover-card--glow p-2.5 rounded-2xl border border-slate-200 bg-white text-left">
+              <button type="button" data-card-effect="border-glow" class="option-card demo-hover-card demo-hover-card--glow p-3 rounded-2xl border border-slate-200 bg-white text-left">
                 <div class="aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2">
                   <img src="Fotos/shoe-23.jpeg" alt="Borde Iluminado" class="w-full h-full object-cover" />
                 </div>
-                <span class="text-xs font-bold block">Borde Iluminado</span>
-                <span class="text-[10.5px] text-slate-500">Resalta con tu color de marca</span>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold block">Borde Iluminado</span>
+                  <span class="text-[10px] font-bold text-[#FF4500]">▶ Tocar</span>
+                </div>
+                <span class="text-[10.5px] text-slate-500 block">Resalta con tu color de marca</span>
               </button>
 
               <!-- Opción 4: Mostrar Segunda Foto -->
-              <button type="button" data-card-effect="image-swap" class="option-card demo-hover-card demo-hover-card--swap p-2.5 rounded-2xl border border-slate-200 bg-white text-left">
+              <button type="button" data-card-effect="image-swap" class="option-card demo-hover-card demo-hover-card--swap p-3 rounded-2xl border border-slate-200 bg-white text-left">
                 <div class="relative aspect-[4/3] rounded-xl overflow-hidden bg-slate-100 mb-2">
                   <img src="Fotos/lookbook-urban.jpg" alt="Foto 1" class="w-full h-full object-cover" />
                   <img src="Fotos/hero-streetwear.jpg" alt="Foto 2" class="swap-img-2 absolute inset-0 w-full h-full object-cover" />
                 </div>
-                <span class="text-xs font-bold block">Mostrar Segunda Foto</span>
-                <span class="text-[10.5px] text-slate-500">Cambia a la espalda o en modelo</span>
+                <div class="flex items-center justify-between gap-1">
+                  <span class="text-xs font-bold block">Segunda Foto</span>
+                  <span class="text-[10px] font-bold text-[#FF4500]">▶ Tocar</span>
+                </div>
+                <span class="text-[10.5px] text-slate-500 block">Cambia a la espalda o en modelo</span>
               </button>
             </div>
           </div>
 
           <hr class="border-slate-200" />
 
-          <!-- 2. Efecto de los Botones de Compra (3 botones reales de prueba) -->
+          <!-- 2. Efecto de los Botones de Compra (apilados en 1 col móvil + prueba al tocar) -->
           <div class="space-y-2.5">
             <div>
               <h2 class="text-sm font-extrabold text-[#0F1115]">Efecto de los Botones de Compra</h2>
-              <p class="text-xs text-slate-500">Prueba pasando el mouse sobre cada botón y elige el que más te guste.</p>
+              <p class="text-xs text-slate-500">Toca cada botón para ver cómo anima y selecciona el que prefieras.</p>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-              <div data-btn-effect-wrap="fill-sweep" class="option-card p-3 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
-                <button type="button" style="background-color: var(--panel-primary);" class="demo-buy-btn demo-buy-btn--sweep w-full py-2 rounded-full text-white text-xs font-bold">
+              <div data-btn-effect-wrap="fill-sweep" class="option-card p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
+                <button type="button" style="background-color: var(--panel-primary);" class="demo-buy-btn demo-buy-btn--sweep w-full min-h-[42px] py-2.5 rounded-full text-white text-xs font-bold">
                   Comprar →
                 </button>
                 <span class="text-xs font-bold block text-center">Relleno Deslizante</span>
               </div>
 
-              <div data-btn-effect-wrap="magnetic" class="option-card p-3 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
-                <button type="button" id="demo-magnetic-btn" style="background-color: var(--panel-primary);" class="demo-buy-btn w-full py-2 rounded-full text-white text-xs font-bold">
+              <div data-btn-effect-wrap="magnetic" class="option-card p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
+                <button type="button" id="demo-magnetic-btn" style="background-color: var(--panel-primary);" class="demo-buy-btn w-full min-h-[42px] py-2.5 rounded-full text-white text-xs font-bold">
                   Comprar →
                 </button>
                 <span class="text-xs font-bold block text-center">Efecto Imán</span>
               </div>
 
-              <div data-btn-effect-wrap="neon-glow" class="option-card p-3 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
-                <button type="button" style="background-color: var(--panel-primary);" class="demo-buy-btn demo-buy-btn--glow w-full py-2 rounded-full text-white text-xs font-bold">
+              <div data-btn-effect-wrap="neon-glow" class="option-card p-3.5 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
+                <button type="button" style="background-color: var(--panel-primary);" class="demo-buy-btn demo-buy-btn--glow w-full min-h-[42px] py-2.5 rounded-full text-white text-xs font-bold">
                   Comprar →
                 </button>
                 <span class="text-xs font-bold block text-center">Brillo Suave</span>
@@ -842,14 +996,14 @@
 
           <hr class="border-slate-200" />
 
-          <!-- 3. Pantalla de Bienvenida al Cargar (4 tarjetas con ▶ Probar animación) -->
+          <!-- 3. Pantalla de Bienvenida al Cargar (1 o 2 cols + prueba al tocar) -->
           <div class="space-y-2.5">
             <div>
               <h2 class="text-sm font-extrabold text-[#0F1115]">Pantalla de Bienvenida al Cargar</h2>
-              <p class="text-xs text-slate-500">Elige la animación corta que aparece al entrar a tu tienda. Toca "▶ Probar animación" para verla.</p>
+              <p class="text-xs text-slate-500">Toca cualquier tarjeta o "▶ Probar animación" para ver cómo abre tu tienda.</p>
             </div>
 
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-1 min-[390px]:grid-cols-2 gap-2.5">
               <!-- Cortina que se abre -->
               <div data-loader-choice="split-curtain" class="option-card p-3 rounded-2xl border border-slate-200 bg-white space-y-2 cursor-pointer">
                 <div class="mini-loader-stage relative h-14 rounded-xl bg-slate-100 overflow-hidden border border-slate-200 flex items-center justify-center">
@@ -858,7 +1012,7 @@
                   <div class="mini-curtain-bot absolute bottom-0 inset-x-0 h-1/2 bg-[#0F1115]"></div>
                 </div>
                 <span class="text-xs font-bold block">Cortina que se abre</span>
-                <button type="button" data-play-loader="split-curtain" class="w-full py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
+                <button type="button" data-play-loader="split-curtain" class="w-full min-h-[34px] py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
                   ▶ Probar animación
                 </button>
               </div>
@@ -872,7 +1026,7 @@
                   </div>
                 </div>
                 <span class="text-xs font-bold block">Barra fina superior</span>
-                <button type="button" data-play-loader="minimal-bar" class="w-full py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
+                <button type="button" data-play-loader="minimal-bar" class="w-full min-h-[34px] py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
                   ▶ Probar animación
                 </button>
               </div>
@@ -885,7 +1039,7 @@
                   </div>
                 </div>
                 <span class="text-xs font-bold block">Logo con pulso</span>
-                <button type="button" data-play-loader="logo-pulse" class="w-full py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
+                <button type="button" data-play-loader="logo-pulse" class="w-full min-h-[34px] py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
                   ▶ Probar animación
                 </button>
               </div>
@@ -896,7 +1050,7 @@
                   <span class="text-[10px] font-semibold text-slate-400">Entrada directa ⚡</span>
                 </div>
                 <span class="text-xs font-bold block">Sin pantalla de carga</span>
-                <button type="button" data-play-loader="disabled" class="w-full py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
+                <button type="button" data-play-loader="disabled" class="w-full min-h-[34px] py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-[11px] font-bold text-slate-700">
                   ▶ Probar animación
                 </button>
               </div>
@@ -924,7 +1078,7 @@
                   <span class="sw-track block w-11 h-6 rounded-full bg-slate-200 p-0.5 transition-colors"><span class="sw-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
                 </label>
               </div>
-              <input id="inp-decor-seal-text" type="text" placeholder="Texto del sello circular..." class="w-full h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs" />
+              <input id="inp-decor-seal-text" type="text" placeholder="Texto del sello circular..." class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
             </div>
 
             <!-- Cuadrícula de Fondo -->
@@ -941,7 +1095,7 @@
               </div>
               <div class="flex items-center gap-2 text-[11px] text-slate-500">
                 <span>Suave</span>
-                <input id="inp-decor-grid-opacity" type="range" min="0.01" max="0.14" step="0.01" value="0.04" class="flex-1 accent-[#0F1115]" />
+                <input id="inp-decor-grid-opacity" type="range" min="0.01" max="0.14" step="0.01" value="0.04" class="flex-1 h-7 accent-[#0F1115]" />
                 <span>Marcada</span>
               </div>
             </div>
@@ -958,7 +1112,7 @@
                   <span class="sw-track block w-11 h-6 rounded-full bg-slate-200 p-0.5 transition-colors"><span class="sw-thumb block w-5 h-5 rounded-full bg-white shadow-xs transition-transform"></span></span>
                 </label>
               </div>
-              <input id="inp-decor-ticker-text" type="text" placeholder="Ej: Envíos gratis a todo el país • Nuevos modelos cada viernes" class="w-full h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs" />
+              <input id="inp-decor-ticker-text" type="text" placeholder="Ej: Envíos gratis a todo el país • Nuevos modelos cada viernes" class="w-full h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
             </div>
 
             <!-- Etiquetas de Estilo Técnico en Fotos -->
@@ -986,11 +1140,11 @@
                 </label>
               </div>
               <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                <select id="inp-decor-wa-pos" class="h-9 px-2.5 rounded-xl bg-white border border-slate-200 text-xs font-semibold">
+                <select id="inp-decor-wa-pos" class="h-10 px-2.5 rounded-xl bg-white border border-slate-200 text-base sm:text-xs font-semibold">
                   <option value="right">Esquina Derecha</option>
                   <option value="left">Esquina Izquierda</option>
                 </select>
-                <input id="inp-decor-wa-msg" type="text" placeholder="Saludo inicial al tocar..." class="sm:col-span-2 h-9 px-3 rounded-xl bg-white border border-slate-200 text-xs" />
+                <input id="inp-decor-wa-msg" type="text" placeholder="Saludo inicial al tocar..." class="sm:col-span-2 h-10 px-3 rounded-xl bg-white border border-slate-200 text-base sm:text-xs" />
               </div>
             </div>
           </div>
@@ -1001,12 +1155,12 @@
              ================================================================ -->
         <section id="panel-productos" class="hidden space-y-4">
           <!-- Sub-pestañas limpias -->
-          <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
-            <button type="button" data-prod-subtab="lista" class="prod-subtab-btn py-2 rounded-lg bg-white text-[#0F1115] shadow-2xs text-xs font-bold">
+          <div class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-slate-100 border border-slate-200">
+            <button type="button" data-prod-subtab="lista" class="prod-subtab-btn min-h-[38px] py-2 rounded-lg bg-white text-[#0F1115] shadow-2xs text-xs font-bold">
               Mi Lista de Productos
             </button>
-            <button type="button" data-prod-subtab="sheets" class="prod-subtab-btn py-2 rounded-lg text-slate-600 text-xs font-bold">
-              Conectar con Google Sheets
+            <button type="button" data-prod-subtab="sheets" class="prod-subtab-btn min-h-[38px] py-2 rounded-lg text-slate-600 text-xs font-bold">
+              Google Sheets
             </button>
           </div>
 
@@ -1016,7 +1170,7 @@
               id="btn-add-new-product"
               type="button"
               style="background-color: var(--panel-primary);"
-              class="w-full py-3 rounded-2xl text-white text-sm font-bold shadow-sm hover:opacity-92 transition-opacity flex items-center justify-center gap-2"
+              class="w-full min-h-[46px] py-3 rounded-2xl text-white text-sm font-bold shadow-sm hover:opacity-92 transition-opacity flex items-center justify-center gap-2"
             >
               <i data-lucide="plus-circle" class="w-4 h-4"></i>
               <span>+ Agregar Producto Nuevo</span>
@@ -1025,14 +1179,14 @@
             <div class="space-y-2.5">
               <div class="relative">
                 <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
-                <input id="inp-prod-search" type="search" placeholder="Buscar por nombre, marca o color..." class="w-full h-9 pl-9 pr-3 rounded-full bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none" />
+                <input id="inp-prod-search" type="search" placeholder="Buscar por nombre, marca o color..." class="w-full h-11 sm:h-10 pl-10 pr-3 rounded-full bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:outline-none" />
               </div>
 
-              <div class="flex flex-wrap gap-1.5" id="prod-cat-filter-pills">
-                <button type="button" data-prod-cat="Todas" class="px-3 py-1 rounded-full bg-[#0F1115] text-white text-xs font-bold">Todos</button>
-                <button type="button" data-prod-cat="Calzado" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Zapatos</button>
-                <button type="button" data-prod-cat="Ropa" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Ropa</button>
-                <button type="button" data-prod-cat="Accesorios" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-xs font-bold">Accesorios</button>
+              <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar py-0.5" id="prod-cat-filter-pills">
+                <button type="button" data-prod-cat="Todas" class="min-h-[34px] px-3.5 py-1.5 rounded-full bg-[#0F1115] text-white text-xs font-bold shrink-0">Todos</button>
+                <button type="button" data-prod-cat="Calzado" class="min-h-[34px] px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0">Zapatos</button>
+                <button type="button" data-prod-cat="Ropa" class="min-h-[34px] px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0">Ropa</button>
+                <button type="button" data-prod-cat="Accesorios" class="min-h-[34px] px-3.5 py-1.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold shrink-0">Accesorios</button>
               </div>
             </div>
 
@@ -1054,12 +1208,12 @@
 
             <div class="space-y-2">
               <label class="block text-xs font-bold text-slate-700">Enlace de tu Hoja de Excel / Google Sheets</label>
-              <input id="inp-sheets-link" type="url" placeholder="Pega aquí el enlace publicado de tu hoja..." class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none" />
+              <input id="inp-sheets-link" type="url" placeholder="Pega aquí el enlace publicado de tu hoja..." class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:outline-none" />
               <div class="flex flex-wrap gap-2 pt-1">
-                <button id="btn-test-sheets" type="button" class="px-4 py-2 rounded-xl bg-[#0F1115] text-white text-xs font-bold">
+                <button id="btn-test-sheets" type="button" class="min-h-[42px] px-4 py-2 rounded-xl bg-[#0F1115] text-white text-xs font-bold">
                   Probar Conexión
                 </button>
-                <button id="btn-sample-sheets" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
+                <button id="btn-sample-sheets" type="button" class="min-h-[42px] px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold">
                   Usar hoja de ejemplo
                 </button>
               </div>
@@ -1067,14 +1221,14 @@
 
             <div id="sheets-feedback-box" class="hidden p-3.5 rounded-xl border text-xs"></div>
 
-            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3">
+            <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span class="text-xs font-bold block">¿De dónde mostrar los productos ahora?</span>
                 <span class="text-[11px] text-slate-500">Si tu hoja falla, tu lista manual queda guardada como respaldo.</span>
               </div>
-              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-[11px] font-bold shrink-0">
-                <button type="button" data-source-switch="local" class="px-2.5 py-1 rounded-md">Mi Lista</button>
-                <button type="button" data-source-switch="sheets" class="px-2.5 py-1 rounded-md">Google Sheets</button>
+              <div class="inline-flex rounded-lg bg-white border border-slate-200 p-0.5 text-[11px] font-bold shrink-0 self-start sm:self-auto">
+                <button type="button" data-source-switch="local" class="px-3 py-1.5 rounded-md">Mi Lista</button>
+                <button type="button" data-source-switch="sheets" class="px-3 py-1.5 rounded-md">Google Sheets</button>
               </div>
             </div>
           </div>
@@ -1084,19 +1238,20 @@
     </aside>
 
     <!-- ====================================================================
-         COLUMNA DERECHA (60%): VISTA PREVIA EN VIVO CON COMPUTADORA / TELÉFONO
+         COLUMNA DERECHA: VISTA PREVIA EN VIVO (PANTALLA COMPLETA EN MÓVIL)
          ==================================================================== -->
-    <section class="flex-1 lg:w-[58%] xl:w-[60%] bg-[#E8ECF2] flex flex-col min-h-[560px] lg:min-h-0">
-      <!-- Barra Superior de la Vista Previa -->
-      <div class="h-12 bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 flex items-center justify-between gap-2 shrink-0">
-        <div class="flex items-center gap-2">
-          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span class="text-xs font-bold text-slate-700">Vista previa en vivo</span>
-          <span class="hidden sm:inline text-[11px] text-slate-400">• Los cambios se ven al instante</span>
+    <section id="admin-preview-pane" class="flex-1 lg:w-[58%] xl:w-[60%] bg-[#E8ECF2] flex flex-col min-h-0">
+      <!-- Barra Superior de la Vista Previa (Compacta en Móvil / Completa en Desktop) -->
+      <div class="h-10 lg:h-12 bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 sm:px-4 flex items-center justify-between gap-2 shrink-0">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+          <span class="text-xs font-bold text-slate-700 truncate">Vista previa en vivo</span>
+          <span class="hidden sm:inline text-[11px] text-slate-400">• Tamaño real interactivo</span>
         </div>
 
-        <div class="flex items-center gap-1.5">
-          <div class="inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-0.5 text-xs font-bold">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Selector Computadora / Teléfono (Solo en pantallas >= 1024px) -->
+          <div class="hidden lg:inline-flex items-center rounded-full bg-slate-100 border border-slate-200 p-0.5 text-xs font-bold">
             <button
               id="btn-view-desktop"
               type="button"
@@ -1124,9 +1279,9 @@
         </div>
       </div>
 
-      <!-- Escenario Centrado del Iframe -->
-      <div class="flex-1 p-3 sm:p-4 flex items-center justify-center overflow-hidden">
-        <div id="preview-shell" class="preview-shell w-full h-full bg-white rounded-2xl border border-slate-300 shadow-lg overflow-hidden">
+      <!-- Escenario del Iframe: 100% pantalla completa en móvil (<1024px), marco centrado en PC -->
+      <div class="flex-1 p-0 lg:p-4 flex items-center justify-center overflow-hidden">
+        <div id="preview-shell" class="preview-shell w-full h-full bg-white lg:rounded-2xl lg:border border-slate-300 lg:shadow-lg overflow-hidden">
           <iframe
             id="live-store-iframe"
             src="index.html?preview=1"
@@ -1140,18 +1295,44 @@
   </div>
 
   <!-- ======================================================================
-       MODAL GUIADO PARA AGREGAR / EDITAR PRODUCTO
+       BARRA INFERIOR FIJA EN MÓVIL (< 1024px): GUARDAR CAMBIOS + ABRIR TIENDA
        ====================================================================== -->
-  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-center justify-center p-3 sm:p-6 overflow-y-auto" role="dialog" aria-modal="true">
-    <div class="w-full max-w-xl rounded-3xl bg-white border border-slate-200 shadow-2xl overflow-hidden my-auto">
-      <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
-        <h3 id="product-modal-title" class="text-base font-extrabold text-[#0F1115]">Agregar Producto Nuevo</h3>
-        <button id="close-product-modal" type="button" class="w-8 h-8 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600">
+  <div class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3.5 pt-2.5 mobile-bottom-safe flex items-center gap-2.5 shadow-[0_-8px_24px_-10px_rgba(0,0,0,0.12)]">
+    <button
+      id="btn-save-changes-mobile"
+      type="button"
+      style="background-color: var(--panel-primary);"
+      class="flex-1 min-h-[46px] px-4 rounded-full text-white text-xs font-extrabold shadow-sm active:scale-98 transition-transform flex items-center justify-center gap-1.5"
+    >
+      <i data-lucide="check" class="w-4 h-4"></i>
+      <span>Guardar Cambios</span>
+    </button>
+
+    <a
+      id="btn-open-fullscreen-mobile"
+      href="index.html"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="min-h-[46px] px-5 rounded-full bg-[#0F1115] text-white text-xs font-extrabold active:scale-98 transition-transform inline-flex items-center justify-center gap-1.5 shrink-0"
+    >
+      <span>Abrir Tienda</span>
+      <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+    </a>
+  </div>
+
+  <!-- ======================================================================
+       MODAL GUIADO PARA AGREGAR / EDITAR PRODUCTO (ADAPTADO A MÓVIL)
+       ====================================================================== -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs items-end sm:items-center justify-center p-0 sm:p-6 overflow-hidden" role="dialog" aria-modal="true">
+    <div class="w-full max-w-xl h-[92dvh] sm:h-auto sm:max-h-[90vh] rounded-t-3xl sm:rounded-3xl bg-white border-t sm:border border-slate-200 shadow-2xl flex flex-col overflow-hidden">
+      <div class="shrink-0 px-5 sm:px-6 py-3.5 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+        <h3 id="product-modal-title" class="text-sm sm:text-base font-extrabold text-[#0F1115] truncate">Agregar Producto Nuevo</h3>
+        <button id="close-product-modal" type="button" aria-label="Cerrar" class="w-9 h-9 rounded-full border border-slate-200 bg-white flex items-center justify-center text-slate-600 shrink-0">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <form id="product-form" class="p-6 space-y-4 max-h-[82vh] overflow-y-auto">
+      <form id="product-form" class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4">
         <input id="prod-id" type="hidden" />
         <input id="prod-category" type="hidden" value="Calzado" />
 
@@ -1159,17 +1340,17 @@
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">¿Qué tipo de producto es?</label>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-pick-type="Calzado" class="option-card is-selected p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+            <button type="button" data-pick-type="Calzado" class="option-card is-selected p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
               👟 Zapato
-              <span class="block text-[10px] font-normal text-slate-500">Tallas 38–44</span>
+              <span class="block text-[10px] font-normal text-slate-500">38–44</span>
             </button>
-            <button type="button" data-pick-type="Ropa" class="option-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+            <button type="button" data-pick-type="Ropa" class="option-card p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
               🧥 Ropa
-              <span class="block text-[10px] font-normal text-slate-500">Tallas XS–XXL</span>
+              <span class="block text-[10px] font-normal text-slate-500">XS–XXL</span>
             </button>
-            <button type="button" data-pick-type="Accesorios" class="option-card p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
+            <button type="button" data-pick-type="Accesorios" class="option-card p-2.5 sm:p-3 rounded-xl border border-slate-200 text-center text-xs font-bold">
               🧢 Accesorio
-              <span class="block text-[10px] font-normal text-slate-500">Talla Única</span>
+              <span class="block text-[10px] font-normal text-slate-500">Única</span>
             </button>
           </div>
         </div>
@@ -1177,26 +1358,26 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Nombre del producto *</label>
-            <input id="prod-name" type="text" required placeholder="Ej: Hoodie Negro Oversize" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none" />
+            <input id="prod-name" type="text" required placeholder="Ej: Hoodie Negro Oversize" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Marca *</label>
-            <input id="prod-brand" type="text" required placeholder="Ej: Nike / Mi Marca" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:bg-white focus:outline-none" />
+            <input id="prod-brand" type="text" required placeholder="Ej: Nike / Mi Marca" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm focus:bg-white focus:outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Precio *</label>
-            <input id="prod-price" type="number" min="0" step="0.01" required placeholder="65" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-sm font-bold focus:bg-white focus:outline-none" />
+            <input id="prod-price" type="number" min="0" step="0.01" required placeholder="65" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-sm font-bold focus:bg-white focus:outline-none" />
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Corte / Calce</label>
-            <select id="prod-fit" class="w-full h-10 px-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:bg-white focus:outline-none"></select>
+            <select id="prod-fit" class="w-full h-11 px-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs font-semibold focus:bg-white focus:outline-none"></select>
           </div>
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1">Color principal</label>
-            <input id="prod-colorway" type="text" placeholder="Ej: Negro / Blanco" class="w-full h-10 px-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none" />
+            <input id="prod-colorway" type="text" placeholder="Ej: Negro / Blanco" class="w-full h-11 px-3.5 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:outline-none" />
           </div>
         </div>
 
@@ -1204,7 +1385,7 @@
         <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
           <span class="text-xs font-bold block">Tallas disponibles (toca las que tengas en inventario)</span>
           <div id="prod-size-chips" class="flex flex-wrap gap-1.5"></div>
-          <input id="prod-sizes" type="text" required class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+          <input id="prod-sizes" type="text" required class="w-full h-10 px-3 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
         </div>
 
         <!-- Fotos Principal y Secundaria con miniaturas -->
@@ -1214,12 +1395,12 @@
               <img id="modal-thumb-1" src="Fotos/shoe-01.jpg" alt="Principal" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0" />
               <div>
                 <span class="text-xs font-bold block">Foto Principal</span>
-                <label class="inline-block mt-1 px-2.5 py-1 rounded-lg bg-[#0F1115] text-white text-[11px] font-bold cursor-pointer">
+                <label class="inline-flex items-center min-h-[34px] mt-1 px-3 py-1 rounded-lg bg-[#0F1115] text-white text-[11px] font-bold cursor-pointer">
                   Subir foto <input id="prod-file-1" type="file" accept="image/*" class="hidden" />
                 </label>
               </div>
             </div>
-            <input id="prod-image" type="text" placeholder="O pega enlace de foto..." class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+            <input id="prod-image" type="text" placeholder="O pega enlace de foto..." class="w-full h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
           </div>
 
           <div class="p-3 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
@@ -1227,23 +1408,23 @@
               <img id="modal-thumb-2" src="Fotos/hero-streetwear.jpg" alt="Secundaria" class="w-12 h-12 rounded-xl object-cover border border-slate-200 shrink-0 opacity-60" />
               <div>
                 <span class="text-xs font-bold block">Foto Secundaria (Opcional)</span>
-                <label class="inline-block mt-1 px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer">
+                <label class="inline-flex items-center min-h-[34px] mt-1 px-3 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 text-[11px] font-bold cursor-pointer">
                   Subir 2ª foto <input id="prod-file-2" type="file" accept="image/*" class="hidden" />
                 </label>
               </div>
             </div>
-            <input id="prod-image-hover" type="text" placeholder="Espalda o puesta en modelo..." class="w-full h-8 px-2.5 rounded-lg bg-white border border-slate-200 text-xs" />
+            <input id="prod-image-hover" type="text" placeholder="Espalda o puesta en modelo..." class="w-full h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
           </div>
         </div>
 
         <!-- Colores disponibles -->
-        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <span class="text-xs font-bold">Colores disponibles</span>
             <div class="flex items-center gap-1.5">
-              <input id="inp-swatch-name" type="text" placeholder="Ej: Negro" class="w-24 h-7 px-2 rounded-lg bg-white border border-slate-200 text-xs" />
-              <input id="inp-swatch-hex" type="color" value="#111111" class="w-7 h-7 rounded cursor-pointer border-0 bg-transparent" />
-              <button id="btn-add-swatch" type="button" class="h-7 px-2.5 rounded-lg bg-[#0F1115] text-white text-[11px] font-bold">+ Agregar</button>
+              <input id="inp-swatch-name" type="text" placeholder="Ej: Negro" class="w-28 h-9 px-2.5 rounded-lg bg-white border border-slate-200 text-base sm:text-xs" />
+              <input id="inp-swatch-hex" type="color" value="#111111" class="w-9 h-9 rounded cursor-pointer border-0 bg-transparent" />
+              <button id="btn-add-swatch" type="button" class="h-9 px-3 rounded-lg bg-[#0F1115] text-white text-xs font-bold">+ Agregar</button>
             </div>
           </div>
           <div id="prod-swatches-wrap" class="flex flex-wrap gap-1.5"></div>
@@ -1263,14 +1444,14 @@
 
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1">Descripción corta (opcional)</label>
-          <textarea id="prod-desc" rows="2" placeholder="Ej: Algodón grueso muy cómodo, disponible para entrega hoy..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:bg-white focus:outline-none"></textarea>
+          <textarea id="prod-desc" rows="2" placeholder="Ej: Algodón grueso muy cómodo, disponible para entrega hoy..." class="w-full p-3 rounded-xl bg-slate-50 border border-slate-200 text-base sm:text-xs focus:bg-white focus:outline-none"></textarea>
         </div>
 
-        <div class="pt-3 border-t border-slate-200 flex items-center justify-end gap-2">
-          <button id="cancel-product-modal" type="button" class="px-4 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600">
+        <div class="sticky bottom-0 bg-white pt-3 pb-1 border-t border-slate-200 flex items-center justify-end gap-2">
+          <button id="cancel-product-modal" type="button" class="min-h-[42px] px-4 py-2.5 rounded-full border border-slate-200 text-xs font-bold text-slate-600">
             Cancelar
           </button>
-          <button type="submit" style="background-color: var(--panel-primary);" class="px-6 py-2.5 rounded-full text-white text-xs font-bold shadow-xs">
+          <button type="submit" style="background-color: var(--panel-primary);" class="min-h-[42px] px-6 py-2.5 rounded-full text-white text-xs font-bold shadow-xs">
             Guardar Producto
           </button>
         </div>
@@ -1278,10 +1459,10 @@
     </div>
   </div>
 
-  <!-- Aviso Flotante -->
-  <div id="editor-toast" role="status" aria-live="polite" class="fixed bottom-5 left-5 z-50 rounded-full bg-[#0F1115] text-white px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-2 transition-all duration-300 text-xs font-bold flex items-center gap-2">
-    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-    <span id="editor-toast-msg">¡Listo!</span>
+  <!-- Aviso Flotante (elevado en móvil sobre la barra inferior fija) -->
+  <div id="editor-toast" role="status" aria-live="polite" class="fixed bottom-20 lg:bottom-5 left-4 right-4 sm:right-auto sm:left-5 z-50 rounded-full bg-[#0F1115] text-white px-4 py-2.5 shadow-xl pointer-events-none opacity-0 translate-y-2 transition-all duration-300 text-xs font-bold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+    <span id="editor-toast-msg" class="truncate">¡Listo!</span>
   </div>
 
   <script src="config.js"></script>

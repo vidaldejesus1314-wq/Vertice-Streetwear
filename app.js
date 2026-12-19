@@ -1,7 +1,8 @@
 /* ==========================================================================
-   VÉRTICE SAAS MARCA BLANCA STUDIO — INTERACTIVE STOREFRONT ENGINE (app.js)
-   Paleta Dual • Bento Grid • Hover Segunda Foto • Swatches • Fit & Guía Medidas
-   Completa el Outfit (Shop the Look) • Google Sheets CSV • WhatsApp Checkout
+   VÉRTICE SAAS MARCA BLANCA STUDIO — MOBILE-FIRST STOREFRONT ENGINE (app.js)
+   Paleta Dual • Bento Grid • Catálogo 2 Cols Móvil • Swipe/Tap 2ª Foto
+   Quick-View Bottom Sheet 92vh • Completa el Outfit • Visor 360° Táctil
+   Google Sheets CSV • Tipografía Propia • Carrito WhatsApp • Live Preview
    ========================================================================== */
 
 (function () {
@@ -54,7 +55,7 @@
     return `#${[nr, ng, nb].map((v) => v.toString(16).padStart(2, "0")).join("")}`;
   }
 
-  /* Configuración unificada con soporte completo de las 6 pestañas del Admin Studio */
+  /* Configuración unificada con soporte completo del Admin Studio */
   const STORE = {
     brand: mergeSection(
       {
@@ -345,7 +346,10 @@
       .replace(/^_+|_+$/g, "") || "store";
   const CART_STORAGE_KEY =
     BRAND_SLUG === "vertice" ? "vertice_studio_cart_v3" : `${BRAND_SLUG}_studio_cart_v3`;
-  const IS_FINE_POINTER = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+
+  const IS_TOUCH_DEVICE = window.matchMedia("(hover: none), (pointer: coarse)").matches;
+  const IS_FINE_POINTER =
+    !IS_TOUCH_DEVICE && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   const IS_IN_PREVIEW =
     window.self !== window.top ||
     new URLSearchParams(window.location.search).get("preview") === "1";
@@ -386,6 +390,7 @@
       product: null,
       selectedSize: null,
       selectedColor: null,
+      photoIndex: 0,
       guideOpen: false,
       blueprintVisible: STORE.features.enableBlueprintOverlay !== false
     },
@@ -535,7 +540,13 @@
       document.body.setAttribute("data-card-hover", a.cardHover || "tilt-3d");
       document.body.setAttribute("data-btn-style", a.buttonStyle || "fill-sweep");
       document.body.setAttribute("data-scroll-reveal", a.scrollReveal || "slide-up");
-      document.body.setAttribute("data-cursor-mode", a.customCursor || "native");
+      document.body.setAttribute(
+        "data-cursor-mode",
+        IS_FINE_POINTER ? a.customCursor || "native" : "native"
+      );
+      if (!IS_FINE_POINTER) {
+        document.body.classList.remove("custom-cursor-ready");
+      }
     }
 
     // Favicon (custom URL o SVG dinámico con color primario)
@@ -588,7 +599,6 @@
     const l = STORE.layout;
     const enabledMap = Object.assign({}, l.sectionsEnabled);
 
-    // Respetar compatibilidad con features booleanos clásicos
     if (STORE.features.enableSpecializedViewer === false) enabledMap.visor = false;
     if (STORE.features.enableWeeklyDrop === false) enabledMap.drop = false;
     if (STORE.features.enableVaultSection === false) enabledMap.vault = false;
@@ -613,7 +623,7 @@
       });
     }
 
-    // 3. Mostrar/ocultar cada sección y sus enlaces del navbar
+    // 3. Mostrar/ocultar cada sección y sus enlaces del navbar + cajón lateral móvil
     ["bento", "catalog", "outfit", "visor", "drop", "vault"].forEach((secId) => {
       const isOn = enabledMap[secId] !== false;
       document.querySelectorAll(`[data-section-id="${secId}"]`).forEach((el) => {
@@ -624,14 +634,14 @@
       });
     });
 
-    // 4. Columnas del catálogo en Desktop (3 vs 4)
+    // 4. Columnas del catálogo: SIEMPRE 2 columnas en móvil (grid-cols-2 gap-3) y 3 o 4 en Desktop
     const grid = document.getElementById("catalog-grid");
     if (grid) {
       const cols = Number(l.catalogColumns) === 3 ? 3 : 4;
       grid.className =
         cols === 3
-          ? "catalog-card-perspective mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-7"
-          : "catalog-card-perspective mt-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 sm:gap-6";
+          ? "catalog-card-perspective mt-6 sm:mt-9 grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-7"
+          : "catalog-card-perspective mt-6 sm:mt-9 grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3 sm:gap-5 lg:gap-6";
     }
 
     // 5. Etiquetas de Estilo Técnico en Fotos (encendido / apagado en vivo)
@@ -760,7 +770,7 @@
         .map((s) => s.trim())
         .filter(Boolean);
       const block = items
-        .map((it) => `<span class="mx-6">${it}</span><span class="text-accent-dark">•</span>`)
+        .map((it) => `<span class="mx-5 sm:mx-6">${it}</span><span class="text-accent-dark">•</span>`)
         .join("");
       marqueeTrack.innerHTML = `<div class="flex items-center shrink-0">${block}${block}</div><div class="flex items-center shrink-0" aria-hidden="true">${block}${block}</div>`;
     }
@@ -892,11 +902,15 @@
       floatWa.href = waHref;
       floatWa.style.display = w.floatingWhatsapp.enabled === false ? "none" : "";
       const isLeft = w.floatingWhatsapp.position === "left";
-      floatWa.classList.toggle("left-5", isLeft);
-      floatWa.classList.toggle("right-5", !isLeft);
+      floatWa.classList.toggle("left-3.5", isLeft);
+      floatWa.classList.toggle("sm:left-5", isLeft);
+      floatWa.classList.toggle("right-3.5", !isLeft);
+      floatWa.classList.toggle("sm:right-5", !isLeft);
       if (demoBtn) {
-        demoBtn.classList.toggle("right-5", isLeft);
-        demoBtn.classList.toggle("left-5", !isLeft);
+        demoBtn.classList.toggle("right-3.5", isLeft);
+        demoBtn.classList.toggle("sm:right-5", isLeft);
+        demoBtn.classList.toggle("left-3.5", !isLeft);
+        demoBtn.classList.toggle("sm:left-5", !isLeft);
       }
     }
   }
@@ -952,6 +966,7 @@
       containerEl.classList.remove("shake-warning");
       void containerEl.offsetWidth;
       containerEl.classList.add("shake-warning");
+      containerEl.scrollIntoView({ behavior: "smooth", block: "nearest" });
       setTimeout(() => containerEl.classList.remove("shake-warning"), 650);
     }
     if (alertEl) alertEl.classList.remove("hidden");
@@ -961,9 +976,7 @@
     const str = String(rawSize || "").trim();
     if (!str) return "";
     const lower = str.toLowerCase();
-    if (
-      ["unica", "única", "talla unica", "talla única", "one size", "u"].includes(lower)
-    ) {
+    if (["unica", "única", "talla unica", "talla única", "one size", "u"].includes(lower)) {
       return "Talla Única";
     }
     if (["xs", "s", "m", "l", "xl", "xxl"].includes(lower)) {
@@ -1057,7 +1070,7 @@
   }
 
   /* ========================================================================
-     4. PRELOADER (4 MODOS), CURSOR (3 MODOS) Y SCROLL REVEALS
+     4. PRELOADER (4 MODOS), CURSOR (SOLO MOUSE FINO) Y SCROLL REVEALS
      ======================================================================== */
   function initPreloader(forcedMode = null) {
     const preloader = document.getElementById("preloader");
@@ -1129,9 +1142,14 @@
   }
 
   function initCustomCursorAndMagnetic() {
+    // Desactivado por completo en pantallas táctiles (@media (hover: none))
+    if (!IS_FINE_POINTER) {
+      document.body.classList.remove("custom-cursor-ready");
+      return;
+    }
+
     const useMagneticBtns =
-      IS_FINE_POINTER &&
-      (STORE.animations.buttonStyle === "magnetic" || STORE.animations.buttonStyle === "fill-sweep");
+      STORE.animations.buttonStyle === "magnetic" || STORE.animations.buttonStyle === "fill-sweep";
 
     if (useMagneticBtns) {
       document.querySelectorAll("[data-magnetic]").forEach((el) => {
@@ -1149,7 +1167,7 @@
     }
 
     const cursorMode = STORE.animations.customCursor || "native";
-    if (!IS_FINE_POINTER || cursorMode === "native") {
+    if (cursorMode === "native") {
       document.body.classList.remove("custom-cursor-ready");
       return;
     }
@@ -1171,6 +1189,7 @@
     window.addEventListener(
       "pointermove",
       (e) => {
+        if (e.pointerType === "touch") return;
         mouseX = e.clientX;
         mouseY = e.clientY;
         if (cursorMode === "magnetic-ring" && ring && label) {
@@ -1232,7 +1251,7 @@
           }
         });
       },
-      { threshold: 0.08, rootMargin: "0px 0px -28px 0px" }
+      { threshold: 0.08, rootMargin: "0px 0px -24px 0px" }
     );
 
     document.querySelectorAll(".reveal-up, .reveal-mask").forEach((el) => {
@@ -1323,7 +1342,6 @@
       );
     }
     if (typeof rawColors === "string" && rawColors.trim()) {
-      // Soportar formato "Negro:#111111, Blanco:#F8FAFC" o "#111111, #FF4500"
       return rawColors
         .split(",")
         .map((token) => token.trim())
@@ -1531,7 +1549,7 @@
   }
 
   /* ========================================================================
-     6. BENTO GRID INTERACTIVO & CATÁLOGO CON HOVER DE 2ª FOTO Y SWATCHES
+     6. FILTROS DESLIZABLES & CATÁLOGO 2 COLS MÓVIL CON SWIPE/TAP DE 2ª FOTO
      ======================================================================== */
   const FASHION_CATEGORIES_ORDER = ["Calzado", "Ropa", "Accesorios"];
 
@@ -1592,7 +1610,7 @@
         Drops: "🔥 Nuevos Drops"
       };
       catContainer.innerHTML =
-        `<span class="text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Categoría:</span>` +
+        `<span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Categoría:</span>` +
         CATEGORIES_LIST.map((cat) => {
           const active = state.filters.category === cat;
           const count =
@@ -1605,7 +1623,7 @@
             <button
               type="button"
               data-filter-cat="${cat}"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border text-xs font-semibold shrink-0 transition-all ${
+              class="inline-flex items-center gap-1.5 min-h-[38px] px-3.5 py-1.5 rounded-full border text-xs font-semibold shrink-0 whitespace-nowrap transition-all ${
                 active
                   ? "bg-signal text-white border-signal shadow-sm"
                   : "bg-studio text-carbon border-tech hover:border-signal"
@@ -1628,14 +1646,14 @@
 
     if (brandContainer) {
       brandContainer.innerHTML =
-        `<span class="text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Marca:</span>` +
+        `<span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Marca:</span>` +
         BRANDS_LIST.map((brand) => {
           const active = state.filters.brand === brand;
           return `
             <button
               type="button"
               data-filter-brand="${brand}"
-              class="px-3 py-1.5 rounded-full border text-xs font-medium shrink-0 transition-colors ${
+              class="min-h-[36px] px-3.5 py-1.5 rounded-full border text-xs font-medium shrink-0 whitespace-nowrap transition-colors ${
                 active
                   ? "bg-secondary text-white border-secondary"
                   : "bg-studio text-carbon border-tech hover:border-secondary"
@@ -1657,14 +1675,14 @@
 
     if (sizeContainer) {
       sizeContainer.innerHTML =
-        `<span class="text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Talla:</span>` +
+        `<span class="text-[10.5px] sm:text-[11px] font-bold uppercase tracking-wider text-graphite mr-1 shrink-0">Talla:</span>` +
         SIZES_FILTER_LIST.map((sz) => {
           const active = String(state.filters.size) === sz;
           return `
             <button
               type="button"
               data-filter-size="${sz}"
-              class="h-8 px-3 rounded-full border text-xs font-semibold shrink-0 transition-colors ${
+              class="min-h-[36px] min-w-[38px] px-3 rounded-full border text-xs font-semibold shrink-0 whitespace-nowrap transition-colors ${
                 active
                   ? "bg-signal text-white border-signal"
                   : "bg-studio text-carbon border-tech hover:border-signal"
@@ -1707,7 +1725,12 @@
 
   function resetAllFilters() {
     state.filters = { search: "", brand: "Todas", category: "Todas", size: "Todas" };
-    ["catalog-search-input", "nav-quick-search", "mobile-nav-search"].forEach((id) => {
+    [
+      "catalog-search-input",
+      "nav-quick-search",
+      "mobile-nav-search",
+      "mobile-quick-search-input"
+    ].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.value = "";
     });
@@ -1748,6 +1771,7 @@
   }
 
   function attachCard3DTilt(grid) {
+    // Desactivado por completo en pantallas táctiles
     if (!IS_FINE_POINTER || !grid || STORE.animations.cardHover !== "tilt-3d") return;
 
     grid.querySelectorAll(".product-card").forEach((card) => {
@@ -1766,6 +1790,82 @@
       card.addEventListener("mouseleave", () => {
         card.style.transform = "";
       });
+    });
+  }
+
+  function attachCardTouchPhotoSwap(grid) {
+    if (!grid) return;
+
+    function toggleCardPhoto(mediaEl) {
+      const swapped = mediaEl.classList.toggle("is-swapped");
+      const lbl = mediaEl.querySelector("[data-swap-step]");
+      const dots = mediaEl.querySelectorAll("[data-swap-dot]");
+      if (lbl) lbl.textContent = swapped ? "2/2" : "1/2";
+      dots.forEach((d, idx) => {
+        const active = (swapped ? 1 : 0) === idx;
+        d.classList.toggle("bg-white", active);
+        d.classList.toggle("w-3.5", active);
+        d.classList.toggle("bg-white/45", !active);
+        d.classList.toggle("w-1.5", !active);
+      });
+    }
+
+    // 1. Botón de toque directo para alternar entre Foto 1 y Foto 2
+    grid.querySelectorAll("[data-card-swap-btn]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const mediaEl = btn.closest(".product-card-media");
+        if (mediaEl) toggleCardPhoto(mediaEl);
+      });
+    });
+
+    // 2. Deslizamiento horizontal con el dedo (Touch Swipe) sobre fotos con segunda imagen
+    grid.querySelectorAll(".product-card-media[data-has-second-img='1']").forEach((mediaEl) => {
+      let startX = 0;
+      let startY = 0;
+      let didSwipe = false;
+
+      mediaEl.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          startX = e.touches[0].clientX;
+          startY = e.touches[0].clientY;
+          didSwipe = false;
+        },
+        { passive: true }
+      );
+
+      mediaEl.addEventListener(
+        "touchend",
+        (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - startX;
+          const dy = e.changedTouches[0].clientY - startY;
+          if (Math.abs(dx) > 22 && Math.abs(dx) > Math.abs(dy) * 1.15) {
+            didSwipe = true;
+            mediaEl.dataset.justSwiped = "1";
+            toggleCardPhoto(mediaEl);
+            setTimeout(() => {
+              delete mediaEl.dataset.justSwiped;
+            }, 340);
+          }
+        },
+        { passive: true }
+      );
+
+      mediaEl.addEventListener(
+        "click",
+        (e) => {
+          if (didSwipe || mediaEl.dataset.justSwiped === "1") {
+            e.preventDefault();
+            e.stopPropagation();
+            didSwipe = false;
+          }
+        },
+        true
+      );
     });
   }
 
@@ -1788,7 +1888,7 @@
 
     grid.innerHTML = filtered
       .map((item, idx) => {
-        const delayMs = (idx % 4) * 35;
+        const delayMs = (idx % 4) * 30;
         const sizesText = (item.sizes || []).join(" · ");
         const hasHoverImg = Boolean(item.imageHover && item.imageHover !== item.image);
         const swatchesHtml = (item.colors || [])
@@ -1801,7 +1901,7 @@
 
         return `
           <article
-            class="product-card reveal-up flex flex-col justify-between"
+            class="product-card reveal-up flex flex-col justify-between min-w-0"
             style="transition-delay: ${delayMs}ms;"
             data-product-id="${item.id}"
           >
@@ -1813,18 +1913,21 @@
             <span class="card-bp-only reg-mark reg-mark--bl">+</span>
             <span class="card-bp-only reg-mark reg-mark--br">+</span>
 
-            <div class="px-4 py-2.5 flex items-center justify-between border-b border-tech bg-gallery/70 text-[11px] font-semibold">
-              <div class="flex items-center gap-1.5">
-                <span class="text-carbon">${item.category}</span>
-                ${item.fit ? `<span class="fit-pill-badge">${item.fit}</span>` : ""}
+            <!-- Barra superior compacta adaptada a 2 columnas móvil -->
+            <div class="px-2.5 sm:px-4 py-1.5 sm:py-2.5 flex items-center justify-between gap-1 border-b border-tech bg-gallery/70 text-[10px] sm:text-[11px] font-semibold">
+              <div class="flex items-center gap-1.5 min-w-0">
+                <span class="text-carbon truncate">${item.category}</span>
+                ${item.fit ? `<span class="hidden sm:inline-flex fit-pill-badge shrink-0">${item.fit}</span>` : ""}
               </div>
-              <span class="text-graphite font-medium">${item.brand}</span>
+              <span class="text-graphite font-medium truncate max-w-[50%]">${item.brand}</span>
             </div>
 
+            <!-- Foto Aspect-[4/5] estilo Nike / Zara con soporte táctil de 2ª foto -->
             <div
-              class="product-card-media cursor-pointer"
+              class="product-card-media aspect-[4/5] cursor-pointer"
               data-cursor="card"
               data-open-qv="${item.id}"
+              ${hasHoverImg ? 'data-has-second-img="1"' : ""}
             >
               <img
                 src="${item.image}"
@@ -1840,43 +1943,58 @@
 
               ${
                 hasHoverImg
-                  ? `<span class="absolute top-2.5 left-2.5 z-10 px-2 py-0.5 rounded-full bg-obsidian/70 backdrop-blur-xs text-white font-mono text-[9px] uppercase tracking-wider">2 VISTAS</span>`
+                  ? `
+                    <button
+                      type="button"
+                      data-card-swap-btn="${item.id}"
+                      aria-label="Cambiar foto de ${item.name}"
+                      class="absolute top-2 left-2 z-10 min-h-[28px] px-2 py-0.5 rounded-full bg-obsidian/75 backdrop-blur-xs text-white font-mono text-[9px] font-bold uppercase tracking-wider flex items-center gap-1 active:scale-95 transition-transform"
+                    >
+                      <span>⇄</span>
+                      <span data-swap-step>1/2</span>
+                    </button>
+                    <div class="absolute bottom-2 left-2.5 z-10 flex items-center gap-1 pointer-events-none">
+                      <span data-swap-dot class="h-1.5 w-3.5 rounded-full bg-white transition-all"></span>
+                      <span data-swap-dot class="h-1.5 w-1.5 rounded-full bg-white/45 transition-all"></span>
+                    </div>
+                  `
                   : ""
               }
 
-              <div class="absolute bottom-2.5 right-2.5 z-10">
+              <div class="absolute bottom-2 right-2 z-10 pointer-events-none">
                 <span class="drop-tab-badge shadow-xs">${item.itemCode}</span>
               </div>
             </div>
 
-            <div class="p-4 flex-1 flex flex-col justify-between space-y-3.5 bg-studio">
-              <div>
-                <div class="flex items-start justify-between gap-2">
+            <!-- Cuerpo compacto y legible desde 360px -->
+            <div class="p-2.5 sm:p-4 flex-1 flex flex-col justify-between space-y-2.5 sm:space-y-3.5 bg-studio min-w-0">
+              <div class="min-w-0">
+                <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1 sm:gap-2">
                   <div class="min-w-0">
                     <h3
-                      class="font-display font-bold text-base sm:text-lg text-carbon leading-snug cursor-pointer hover:text-signal transition-colors truncate"
+                      class="font-display font-bold text-xs sm:text-base lg:text-lg text-carbon leading-snug cursor-pointer hover:text-signal transition-colors line-clamp-2 sm:line-clamp-1"
                       data-open-qv="${item.id}"
                     >
                       ${item.name}
                     </h3>
-                    <p class="text-xs text-graphite mt-0.5 truncate">${item.colorway}</p>
+                    <p class="text-[10.5px] sm:text-xs text-graphite mt-0.5 truncate">${item.colorway}</p>
                   </div>
 
-                  <div class="text-right shrink-0">
-                    <span class="font-display font-extrabold text-lg text-signal">${STORE.checkout.currencySymbol}${item.price}</span>
-                    <span class="block font-mono text-[9px] text-graphite">${STORE.checkout.currency}</span>
+                  <div class="flex items-baseline gap-1 sm:block sm:text-right shrink-0 pt-0.5 sm:pt-0">
+                    <span class="font-display font-extrabold text-sm sm:text-lg text-signal">${STORE.checkout.currencySymbol}${item.price}</span>
+                    <span class="font-mono text-[9px] text-graphite sm:block">${STORE.checkout.currency}</span>
                   </div>
                 </div>
 
                 <!-- Swatches de Color + SKU técnico opcional -->
-                <div class="mt-2.5 flex items-center justify-between gap-2">
-                  <div class="flex items-center gap-1.5" aria-label="Colores disponibles">
+                <div class="mt-2 flex items-center justify-between gap-1.5">
+                  <div class="flex items-center gap-1" aria-label="Colores disponibles">
                     ${swatchesHtml}
                   </div>
-                  <span class="card-bp-only font-mono text-[9.5px] text-graphite truncate">${item.sku}</span>
+                  <span class="card-bp-only font-mono text-[9px] text-graphite truncate">${item.sku}</span>
                 </div>
 
-                <div class="mt-2.5 pt-2.5 border-t border-tech flex items-center justify-between gap-2 text-[11px] text-graphite">
+                <div class="hidden sm:flex mt-2.5 pt-2.5 border-t border-tech items-center justify-between gap-2 text-[11px] text-graphite">
                   <span class="font-semibold shrink-0">${item.category === "Calzado" ? "EUR:" : "Tallas:"}</span>
                   <span class="font-mono text-carbon truncate">${sizesText}</span>
                 </div>
@@ -1885,7 +2003,7 @@
               <button
                 type="button"
                 data-open-qv="${item.id}"
-                class="w-full btn-sweep btn-sweep--signal h-10 px-4 text-xs font-bold"
+                class="w-full btn-sweep btn-sweep--signal h-9 sm:h-10 px-2.5 sm:px-4 text-[11px] sm:text-xs font-bold"
               >
                 <span>Elegir Talla</span>
                 <span class="btn-arrow">→</span>
@@ -1896,8 +2014,13 @@
       })
       .join("");
 
+    attachCardTouchPhotoSwap(grid);
+
     grid.querySelectorAll("[data-open-qv]").forEach((el) => {
-      el.addEventListener("click", () => {
+      el.addEventListener("click", (e) => {
+        if (e.target.closest("[data-card-swap-btn]")) return;
+        const mediaParent = el.closest(".product-card-media");
+        if (mediaParent && mediaParent.dataset.justSwiped === "1") return;
         const preselectedSize = state.filters.size !== "Todas" ? state.filters.size : null;
         openQuickView(el.dataset.openQv, preselectedSize);
       });
@@ -1923,6 +2046,10 @@
     const catalogInput = document.getElementById("catalog-search-input");
     const navInput = document.getElementById("nav-quick-search");
     const mobileInput = document.getElementById("mobile-nav-search");
+    const mobileQuickBar = document.getElementById("mobile-quick-search-bar");
+    const mobileQuickInput = document.getElementById("mobile-quick-search-input");
+    const mobileQuickGo = document.getElementById("mobile-quick-search-go");
+    const mobileQuickClose = document.getElementById("mobile-quick-search-close");
     const clearBtn = document.getElementById("clear-search-btn");
     const resetBtn = document.getElementById("reset-filters-btn");
     const emptyResetBtn = document.getElementById("empty-reset-btn");
@@ -1930,7 +2057,7 @@
 
     function syncSearch(value, scrollIfOutside = false) {
       state.filters.search = value;
-      [catalogInput, navInput, mobileInput].forEach((inp) => {
+      [catalogInput, navInput, mobileInput, mobileQuickInput].forEach((inp) => {
         if (inp && inp.value !== value) inp.value = value;
       });
       updateResetButtonVisibility();
@@ -1951,16 +2078,53 @@
         }
       });
     }
-    if (mobileInput) mobileInput.addEventListener("input", (e) => syncSearch(e.target.value, true));
+    if (mobileInput) {
+      mobileInput.addEventListener("input", (e) => syncSearch(e.target.value, false));
+      mobileInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          closeMobileNavDrawer();
+          const catSec = document.getElementById("catalogo");
+          if (catSec) catSec.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
+    if (mobileQuickInput) {
+      mobileQuickInput.addEventListener("input", (e) => syncSearch(e.target.value, false));
+      mobileQuickInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          if (mobileQuickBar) mobileQuickBar.classList.add("hidden");
+          const catSec = document.getElementById("catalogo");
+          if (catSec) catSec.scrollIntoView({ behavior: "smooth" });
+        }
+      });
+    }
+    if (mobileQuickGo) {
+      mobileQuickGo.addEventListener("click", () => {
+        if (mobileQuickBar) mobileQuickBar.classList.add("hidden");
+        const catSec = document.getElementById("catalogo");
+        if (catSec) catSec.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+    if (mobileQuickClose) {
+      mobileQuickClose.addEventListener("click", () => {
+        if (mobileQuickBar) mobileQuickBar.classList.add("hidden");
+        if (mobileSearchTrigger) mobileSearchTrigger.setAttribute("aria-expanded", "false");
+      });
+    }
+
     if (clearBtn) clearBtn.addEventListener("click", () => syncSearch("", false));
     if (resetBtn) resetBtn.addEventListener("click", resetAllFilters);
     if (emptyResetBtn) emptyResetBtn.addEventListener("click", resetAllFilters);
 
     if (mobileSearchTrigger) {
       mobileSearchTrigger.addEventListener("click", () => {
-        const catSec = document.getElementById("catalogo");
-        if (catSec) catSec.scrollIntoView({ behavior: "smooth" });
-        setTimeout(() => catalogInput && catalogInput.focus(), 450);
+        if (!mobileQuickBar) return;
+        const willOpen = mobileQuickBar.classList.contains("hidden");
+        mobileQuickBar.classList.toggle("hidden", !willOpen);
+        mobileSearchTrigger.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (willOpen && mobileQuickInput) {
+          setTimeout(() => mobileQuickInput.focus(), 60);
+        }
       });
     }
 
@@ -1971,6 +2135,13 @@
     document.querySelectorAll("[data-footer-cat], [data-hero-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
         applyCategoryFilterAndScroll(btn.dataset.footerCat || btn.dataset.heroCat || "Todas");
+      });
+    });
+
+    document.querySelectorAll("[data-drawer-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closeMobileNavDrawer();
+        applyCategoryFilterAndScroll(btn.dataset.drawerCat || "Todas");
       });
     });
   }
@@ -2045,7 +2216,7 @@
           <button
             type="button"
             data-outfit-size="${sz}"
-            class="px-2 py-1 rounded-md border font-mono text-[10.5px] font-bold transition-colors ${
+            class="min-h-[32px] min-w-[32px] px-2.5 py-1 rounded-md border font-mono text-[11px] font-bold transition-colors ${
               sel
                 ? "bg-signal text-white border-signal"
                 : "bg-gallery text-carbon border-tech hover:border-signal"
@@ -2062,13 +2233,13 @@
         <img
           src="${activeProd.image}"
           alt="${activeProd.name}"
-          class="w-16 h-16 radius-inner object-cover border border-tech shrink-0 cursor-pointer"
+          class="w-14 h-14 sm:w-16 sm:h-16 radius-inner object-cover border border-tech shrink-0 cursor-pointer"
           data-outfit-open-qv="${activeProd.id}"
         />
         <div class="flex-1 min-w-0">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] font-mono font-bold uppercase text-secondary">${activeEntry.hotspot.label || activeProd.category}</span>
-            <span class="font-display font-extrabold text-sm text-signal">${STORE.checkout.currencySymbol}${activeProd.price}</span>
+            <span class="text-[10px] font-mono font-bold uppercase text-secondary truncate">${activeEntry.hotspot.label || activeProd.category}</span>
+            <span class="font-display font-extrabold text-sm text-signal shrink-0">${STORE.checkout.currencySymbol}${activeProd.price}</span>
           </div>
           <h4 class="font-display font-bold text-sm text-carbon truncate">${activeProd.name}</h4>
           <span class="fit-pill-badge mt-1">${activeProd.fit || activeProd.category}</span>
@@ -2076,22 +2247,22 @@
       </div>
 
       <div class="mt-2.5 pt-2.5 border-t border-tech space-y-2">
-        <div class="flex flex-wrap items-center gap-1">
-          <span class="text-[10px] font-bold text-graphite mr-1">Talla:</span>
+        <div class="flex items-center gap-1.5 overflow-x-auto whitespace-nowrap no-scrollbar">
+          <span class="text-[10px] font-bold text-graphite mr-0.5 shrink-0">Talla:</span>
           ${sizePills}
         </div>
         <div class="flex items-center gap-2">
           <button
             type="button"
             id="outfit-quick-add-btn"
-            class="flex-1 btn-sweep btn-sweep--signal h-8 px-3 text-[11px] font-bold"
+            class="flex-1 btn-sweep btn-sweep--signal min-h-[38px] h-9 px-3 text-xs font-bold"
           >
-            <span>+ Agregar a Bolsa</span>
+            <span>+ Agregar a la Bolsa</span>
           </button>
           <button
             type="button"
             data-outfit-open-qv="${activeProd.id}"
-            class="h-8 px-3 radius-btn border border-tech hover:border-carbon bg-gallery text-[11px] font-semibold text-carbon"
+            class="min-h-[38px] h-9 px-3.5 radius-btn border border-tech hover:border-carbon bg-gallery text-xs font-semibold text-carbon"
           >
             Ficha
           </button>
@@ -2120,13 +2291,13 @@
               </span>
               <img src="${product.image}" alt="${product.name}" class="w-12 h-12 radius-inner object-cover border border-tech shrink-0" />
               <div class="min-w-0">
-                <span class="text-[10px] font-mono uppercase text-graphite block">${hotspot.label || product.category} • ${product.fit}</span>
+                <span class="text-[10px] font-mono uppercase text-graphite block truncate">${hotspot.label || product.category} • ${product.fit}</span>
                 <h4 class="font-display font-bold text-sm text-carbon truncate">${product.name}</h4>
               </div>
             </div>
             <div class="text-right shrink-0">
               <span class="font-display font-extrabold text-sm text-signal block">${STORE.checkout.currencySymbol}${product.price}</span>
-              <span class="text-[10px] font-semibold text-secondary">Seleccionar →</span>
+              <span class="text-[10px] font-semibold text-secondary">Elegir →</span>
             </div>
           </div>
         `;
@@ -2173,7 +2344,7 @@
   }
 
   /* ========================================================================
-     8. QUICK-VIEW INTELIGENTE (2 FOTOS + SWATCHES + FIT + GUÍA DE MEDIDAS)
+     8. QUICK-VIEW BOTTOM SHEET (92VH MÓVIL + SWIPE/TAP 2 FOTOS + STICKY CTA)
      ======================================================================== */
   function buildBlueprintAnnotationsSVG(annotations) {
     if (!annotations || !annotations.length) return "";
@@ -2275,6 +2446,39 @@
     }
   }
 
+  function setQuickViewPhotoIndex(idx) {
+    const product = state.quickView.product;
+    if (!product) return;
+    const photos = [product.image];
+    if (product.imageHover && product.imageHover !== product.image) {
+      photos.push(product.imageHover);
+    }
+    const safeIdx = ((idx % photos.length) + photos.length) % photos.length;
+    state.quickView.photoIndex = safeIdx;
+
+    const imgEl = document.getElementById("qv-shoe-image");
+    if (imgEl) {
+      delete imgEl.dataset.fallbackTried;
+      imgEl.src = photos[safeIdx];
+    }
+
+    const stepLbl = document.getElementById("qv-photo-step-label");
+    if (stepLbl) {
+      stepLbl.textContent = `${safeIdx + 1} / ${photos.length}`;
+    }
+
+    const thumbsWrap = document.getElementById("qv-photo-thumbs");
+    if (thumbsWrap) {
+      thumbsWrap.querySelectorAll("[data-qv-photo-idx]").forEach((btn) => {
+        const active = Number(btn.dataset.qvPhotoIdx) === safeIdx;
+        btn.classList.toggle("border-signal", active);
+        btn.classList.toggle("bg-studio", active);
+        btn.classList.toggle("border-tech", !active);
+        btn.classList.toggle("bg-studio/60", !active);
+      });
+    }
+  }
+
   function openQuickView(productId, preselectedSize = null) {
     const product =
       PRODUCTS.find((p) => String(p.id) === String(productId)) ||
@@ -2300,6 +2504,7 @@
     state.quickView.product = product;
     state.quickView.selectedSize = initialSize;
     state.quickView.selectedColor = firstColor;
+    state.quickView.photoIndex = 0;
     state.quickView.guideOpen = false;
     state.quickView.blueprintVisible = bpAllowed;
 
@@ -2309,7 +2514,7 @@
     const canvas = document.getElementById("qv-blueprint-canvas");
     const toggleBtn = document.getElementById("qv-toggle-blueprint");
     if (canvas) canvas.classList.toggle("blueprint-muted", !bpAllowed);
-    if (toggleBtn && bpAllowed) toggleBtn.textContent = "Overlay Técnico: ON";
+    if (toggleBtn && bpAllowed) toggleBtn.textContent = "Overlay: ON";
 
     const setTxt = (id, val) => {
       const el = document.getElementById(id);
@@ -2335,10 +2540,18 @@
       imgEl.alt = product.name;
     }
 
+    const hasSecondPhoto = Boolean(product.imageHover && product.imageHover !== product.image);
+    const swipeHint = document.getElementById("qv-photo-swipe-hint");
+    if (swipeHint) {
+      swipeHint.classList.toggle("hidden", !hasSecondPhoto);
+      swipeHint.classList.toggle("inline-flex", hasSecondPhoto);
+      setTxt("qv-photo-step-label", "1 / 2");
+    }
+
     // Miniaturas Front / Back si el producto tiene segunda foto
     const thumbsWrap = document.getElementById("qv-photo-thumbs");
     if (thumbsWrap) {
-      if (product.imageHover && product.imageHover !== product.image) {
+      if (hasSecondPhoto) {
         thumbsWrap.classList.remove("hidden");
         thumbsWrap.innerHTML = [
           { src: product.image, label: "Vista 1" },
@@ -2348,8 +2561,8 @@
             (ph, i) => `
             <button
               type="button"
-              data-qv-photo="${ph.src}"
-              class="flex items-center gap-2 px-3 py-1.5 radius-inner border ${
+              data-qv-photo-idx="${i}"
+              class="min-h-[44px] flex items-center gap-2 px-3 py-1.5 radius-inner border ${
                 i === 0 ? "border-signal bg-studio" : "border-tech bg-studio/60"
               } text-xs font-semibold text-carbon transition-colors"
             >
@@ -2360,14 +2573,9 @@
           )
           .join("");
 
-        thumbsWrap.querySelectorAll("[data-qv-photo]").forEach((btn) => {
+        thumbsWrap.querySelectorAll("[data-qv-photo-idx]").forEach((btn) => {
           btn.addEventListener("click", () => {
-            if (imgEl) imgEl.src = btn.dataset.qvPhoto;
-            thumbsWrap.querySelectorAll("[data-qv-photo]").forEach((b) => {
-              const active = b === btn;
-              b.classList.toggle("border-signal", active);
-              b.classList.toggle("border-tech", !active);
-            });
+            setQuickViewPhotoIndex(Number(btn.dataset.qvPhotoIdx));
           });
         });
       } else {
@@ -2386,23 +2594,28 @@
     setTxt("qv-product-price", `${STORE.checkout.currencySymbol}${product.price}`);
     setTxt("qv-product-desc", product.description);
 
-    // Renderizar Color Swatches interactivos
+    // Renderizar Color Swatches interactivos (>= 40px para toque cómodo)
     const colorsList = document.getElementById("qv-colors-list");
     const colorNameEl = document.getElementById("qv-selected-color-name");
     if (colorNameEl) colorNameEl.textContent = firstColor;
     if (colorsList) {
-      const swatches = product.colors && product.colors.length ? product.colors : [{ name: firstColor, hex: "#111111" }];
+      const swatches =
+        product.colors && product.colors.length
+          ? product.colors
+          : [{ name: firstColor, hex: "#111111" }];
       colorsList.innerHTML = swatches
         .map(
           (c, i) => `
           <button
             type="button"
             data-qv-color="${c.name}"
-            class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs font-medium transition-all ${
-              i === 0 ? "border-signal bg-gallery text-carbon font-semibold" : "border-tech bg-studio text-graphite hover:border-carbon"
+            class="min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs font-medium transition-all ${
+              i === 0
+                ? "border-signal bg-gallery text-carbon font-semibold"
+                : "border-tech bg-studio text-graphite hover:border-carbon"
             }"
           >
-            <span class="w-3.5 h-3.5 rounded-full border border-black/20" style="background-color: ${c.hex};"></span>
+            <span class="w-4 h-4 rounded-full border border-black/20 shrink-0" style="background-color: ${c.hex};"></span>
             <span>${c.name}</span>
           </button>
         `
@@ -2415,7 +2628,7 @@
           if (colorNameEl) colorNameEl.textContent = btn.dataset.qvColor;
           colorsList.querySelectorAll("[data-qv-color]").forEach((b) => {
             const active = b === btn;
-            b.className = `inline-flex items-center gap-2 px-2.5 py-1 rounded-full border text-xs transition-all ${
+            b.className = `min-h-[40px] inline-flex items-center gap-2 px-3 py-1.5 rounded-full border text-xs transition-all ${
               active
                 ? "border-signal bg-gallery text-carbon font-semibold"
                 : "border-tech bg-studio text-graphite hover:border-carbon"
@@ -2430,6 +2643,9 @@
 
     const errEl = document.getElementById("qv-size-error");
     if (errEl) errEl.classList.add("hidden");
+
+    const scrollBody = document.getElementById("qv-scroll-body");
+    if (scrollBody) scrollBody.scrollTop = 0;
 
     modal.classList.add("is-open");
     document.body.style.overflow = "hidden";
@@ -2464,7 +2680,7 @@
             <button
               type="button"
               disabled
-              class="h-12 radius-inner border border-tech/70 bg-studio/40 text-graphite/40 font-mono text-xs flex flex-col items-center justify-center line-through cursor-not-allowed"
+              class="min-h-[46px] min-w-[44px] h-12 radius-inner border border-tech/70 bg-studio/40 text-graphite/40 font-mono text-xs flex flex-col items-center justify-center line-through cursor-not-allowed"
             >
               <span>${sz}</span>
               <span class="text-[9px]">AGOT.</span>
@@ -2476,7 +2692,7 @@
           <button
             type="button"
             data-qv-size="${sz}"
-            class="size-pill h-12 px-3 border border-tech bg-studio hover:border-signal flex flex-col items-center justify-center ${
+            class="size-pill min-h-[46px] min-w-[44px] h-12 px-2.5 border border-tech bg-studio hover:border-signal flex flex-col items-center justify-center ${
               selected ? "is-selected" : "text-carbon"
             }"
           >
@@ -2504,11 +2720,20 @@
     const modal = document.getElementById("quickview-modal");
     if (!modal) return;
     modal.classList.remove("is-open");
-    document.body.style.overflow = "";
+    const cartDrawer = document.getElementById("cart-drawer");
+    const navDrawer = document.getElementById("mobile-nav-drawer");
+    if (
+      (!cartDrawer || !cartDrawer.classList.contains("is-open")) &&
+      (!navDrawer || !navDrawer.classList.contains("is-open"))
+    ) {
+      document.body.style.overflow = "";
+    }
   }
 
   function initQuickView() {
     const modal = document.getElementById("quickview-modal");
+    const sheetHeader = document.getElementById("qv-sheet-header");
+    const photoFrame = document.getElementById("qv-photo-frame");
     const closeBtn = document.getElementById("qv-close-btn");
     const toggleBpBtn = document.getElementById("qv-toggle-blueprint");
     const bpCanvas = document.getElementById("qv-blueprint-canvas");
@@ -2526,12 +2751,77 @@
       });
     }
 
+    // Deslizar hacia abajo en la cabecera del Bottom Sheet para cerrar en móvil
+    if (sheetHeader) {
+      let headerStartY = 0;
+      sheetHeader.addEventListener(
+        "touchstart",
+        (e) => {
+          if (e.touches && e.touches[0]) headerStartY = e.touches[0].clientY;
+        },
+        { passive: true }
+      );
+      sheetHeader.addEventListener(
+        "touchend",
+        (e) => {
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dy = e.changedTouches[0].clientY - headerStartY;
+          if (dy > 52) closeQuickView();
+        },
+        { passive: true }
+      );
+    }
+
+    // Toque directo o deslizamiento (touch swipe) en la foto del modal cuando tiene 2ª foto
+    if (photoFrame) {
+      let pStartX = 0;
+      let pStartY = 0;
+      let swipedPhoto = false;
+
+      photoFrame.addEventListener(
+        "touchstart",
+        (e) => {
+          if (!e.touches || !e.touches[0]) return;
+          pStartX = e.touches[0].clientX;
+          pStartY = e.touches[0].clientY;
+          swipedPhoto = false;
+        },
+        { passive: true }
+      );
+
+      photoFrame.addEventListener(
+        "touchend",
+        (e) => {
+          const prod = state.quickView.product;
+          if (!prod || !prod.imageHover || prod.imageHover === prod.image) return;
+          if (!e.changedTouches || !e.changedTouches[0]) return;
+          const dx = e.changedTouches[0].clientX - pStartX;
+          const dy = e.changedTouches[0].clientY - pStartY;
+          if (Math.abs(dx) > 24 && Math.abs(dx) > Math.abs(dy)) {
+            swipedPhoto = true;
+            setQuickViewPhotoIndex(state.quickView.photoIndex + (dx < 0 ? 1 : -1));
+          }
+        },
+        { passive: true }
+      );
+
+      photoFrame.addEventListener("click", () => {
+        if (swipedPhoto) {
+          swipedPhoto = false;
+          return;
+        }
+        const prod = state.quickView.product;
+        if (!prod || !prod.imageHover || prod.imageHover === prod.image) return;
+        setQuickViewPhotoIndex(state.quickView.photoIndex + 1);
+      });
+    }
+
     if (toggleBpBtn && bpCanvas) {
       toggleBpBtn.addEventListener("click", () => {
         state.quickView.blueprintVisible = !state.quickView.blueprintVisible;
         const on = state.quickView.blueprintVisible;
         bpCanvas.classList.toggle("blueprint-muted", !on);
-        toggleBpBtn.textContent = on ? "Overlay Técnico: ON" : "Overlay Técnico: OFF";
+        toggleBpBtn.textContent = on ? "Overlay: ON" : "Overlay: OFF";
       });
     }
 
@@ -2593,7 +2883,7 @@
   }
 
   /* ========================================================================
-     9. VISOR ESPECIALIZADO 360° & DROP DE LA SEMANA
+     9. VISOR ESPECIALIZADO 360° (SWIPE + TOQUE DIRECTO) & DROP SEMANAL
      ======================================================================== */
   function normalizeAngle(deg) {
     return ((deg % 360) + 360) % 360;
@@ -2616,8 +2906,8 @@
 
     if (activeIdx !== null && hotspots[activeIdx]) {
       const hs = hotspots[activeIdx];
-      const tagX = Math.max(18, Math.min(82, hs.x + (hs.dx || 12)));
-      const tagY = Math.max(18, Math.min(84, hs.y + (hs.dy || -15)));
+      const tagX = Math.max(22, Math.min(78, hs.x + (hs.dx || 12)));
+      const tagY = Math.max(20, Math.min(82, hs.y + (hs.dy || -15)));
       const midX = hs.x + (tagX - hs.x) * 0.55;
 
       svgLineHtml = `
@@ -2742,14 +3032,21 @@
     }
 
     if (stage) {
+      let startX = 0;
+      let startY = 0;
       let lastX = 0;
+      let startFrameOnDown = 0;
+
       stage.addEventListener("pointerdown", (e) => {
         if (e.target.closest(".visor-hotspot") || e.target.closest("button")) return;
         state.visor.isDragging = true;
         state.visor.targetSnapAngle = null;
         state.visor.velocity = 0;
         state.visor.lastManualInteraction = Date.now();
+        startX = e.clientX;
+        startY = e.clientY;
         lastX = e.clientX;
+        startFrameOnDown = state.visor.currentFrame;
         if (stage.setPointerCapture) {
           try {
             stage.setPointerCapture(e.pointerId);
@@ -2758,25 +3055,57 @@
       });
 
       stage.addEventListener("pointermove", (e) => {
-        const rect = stage.getBoundingClientRect();
-        const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-        state.visor.hoverTiltY = Math.max(-1, Math.min(1, nx)) * 5.5;
-        state.visor.hoverTiltX = Math.max(-1, Math.min(1, -ny)) * 3.8;
+        if (IS_FINE_POINTER && e.pointerType !== "touch") {
+          const rect = stage.getBoundingClientRect();
+          const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+          const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+          state.visor.hoverTiltY = Math.max(-1, Math.min(1, nx)) * 5.5;
+          state.visor.hoverTiltX = Math.max(-1, Math.min(1, -ny)) * 3.8;
+        } else {
+          state.visor.hoverTiltX = 0;
+          state.visor.hoverTiltY = 0;
+        }
         if (!state.visor.isDragging) return;
         const deltaX = e.clientX - lastX;
         lastX = e.clientX;
         state.visor.lastManualInteraction = Date.now();
-        const degDelta = deltaX * 0.72;
+        const degDelta = deltaX * 0.85;
         state.visor.angle = normalizeAngle(state.visor.angle + degDelta);
         state.visor.velocity = state.visor.velocity * 0.35 + degDelta * 0.65;
       });
 
-      const releaseDrag = () => {
+      const releaseDrag = (e) => {
+        if (!state.visor.isDragging) return;
         state.visor.isDragging = false;
+        if (!e || typeof e.clientX !== "number") return;
+
+        const totalDx = e.clientX - startX;
+        const totalDy = e.clientY - startY;
+
+        // 1. Toque directo (tap): avanza o retrocede de ángulo sin necesidad de arrastrar
+        if (Math.abs(totalDx) < 9 && Math.abs(totalDy) < 9) {
+          const rect = stage.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / Math.max(rect.width, 1);
+          const stepDir = relX < 0.34 ? -1 : 1;
+          snapToStation(state.visor.currentFrame + stepDir);
+          return;
+        }
+
+        // 2. Swipe táctil corto/rápido: garantiza cambio limpio al siguiente ángulo
+        if (
+          Math.abs(totalDx) >= 22 &&
+          Math.abs(totalDx) > Math.abs(totalDy) &&
+          state.visor.currentFrame === startFrameOnDown
+        ) {
+          const swipeDir = totalDx < 0 ? 1 : -1;
+          snapToStation(startFrameOnDown + swipeDir);
+        }
       };
+
       stage.addEventListener("pointerup", releaseDrag);
-      stage.addEventListener("pointercancel", releaseDrag);
+      stage.addEventListener("pointercancel", () => {
+        state.visor.isDragging = false;
+      });
       stage.addEventListener("pointerleave", () => {
         state.visor.hoverTiltX = 0;
         state.visor.hoverTiltY = 0;
@@ -2792,7 +3121,7 @@
             v.angle = normalizeAngle(v.targetSnapAngle);
             v.targetSnapAngle = null;
           } else {
-            v.angle = normalizeAngle(v.angle + diff * 0.15);
+            v.angle = normalizeAngle(v.angle + diff * 0.17);
           }
         } else if (Math.abs(v.velocity) > 0.08) {
           v.angle = normalizeAngle(v.angle + v.velocity);
@@ -2810,12 +3139,21 @@
       if (stationIdx !== v.currentFrame) applyVisorDiscreteFrame(stationIdx, v.velocity);
 
       const intraOffset = shortestAngleDiff(v.currentFrame * 90, v.angle);
-      const desiredTiltY = v.hoverTiltY + intraOffset * 0.15;
+      const desiredTiltY = IS_FINE_POINTER ? v.hoverTiltY + intraOffset * 0.15 : 0;
+      const desiredTiltX = IS_FINE_POINTER ? v.hoverTiltX : 0;
       v.curTiltY += (desiredTiltY - v.curTiltY) * 0.16;
-      v.curTiltX += (v.hoverTiltX - v.curTiltX) * 0.16;
+      v.curTiltX += (desiredTiltX - v.curTiltX) * 0.16;
 
-      if (rig3d) rig3d.style.transform = `rotateX(${v.curTiltX.toFixed(2)}deg) rotateY(${v.curTiltY.toFixed(2)}deg)`;
-      if (floorShadow) floorShadow.style.transform = `translate3d(${(-v.curTiltY * 1.8).toFixed(1)}px, 0, 0)`;
+      if (rig3d) {
+        rig3d.style.transform = IS_FINE_POINTER
+          ? `rotateX(${v.curTiltX.toFixed(2)}deg) rotateY(${v.curTiltY.toFixed(2)}deg)`
+          : "none";
+      }
+      if (floorShadow) {
+        floorShadow.style.transform = IS_FINE_POINTER
+          ? `translate3d(${(-v.curTiltY * 1.8).toFixed(1)}px, 0, 0)`
+          : "none";
+      }
       if (dialNeedle) dialNeedle.setAttribute("transform", `rotate(${v.angle.toFixed(1)} 60 60)`);
       if (dialArc) {
         const offset = 314.16 * (1 - Math.max(0.25, (v.currentFrame + 1) / 4));
@@ -2827,7 +3165,8 @@
 
     if (sizesGrid) {
       sizesGrid.innerHTML = FOOTWEAR_SIZES.map(
-        (sz) => `<button type="button" data-visor-size="${sz}" class="size-pill h-9 border border-tech bg-gallery hover:border-signal font-display text-xs font-semibold text-carbon">${sz}</button>`
+        (sz) =>
+          `<button type="button" data-visor-size="${sz}" class="size-pill min-h-[44px] h-11 border border-tech bg-gallery hover:border-signal font-display text-xs font-bold text-carbon">${sz}</button>`
       ).join("");
       sizesGrid.querySelectorAll("[data-visor-size]").forEach((btn) => {
         btn.addEventListener("click", () => {
@@ -2875,7 +3214,8 @@
     if (sizesList) {
       sizesList.innerHTML = DROP_DATA.sizes
         .map(
-          (sz) => `<button type="button" data-drop-size="${sz}" class="size-pill size-pill--dark w-11 h-11 rounded-full border border-white/25 hover:border-white font-display text-xs font-bold text-white flex items-center justify-center">${sz}</button>`
+          (sz) =>
+            `<button type="button" data-drop-size="${sz}" class="size-pill size-pill--dark w-11 h-11 min-w-[44px] min-h-[44px] rounded-full border border-white/25 hover:border-white font-display text-xs font-bold text-white flex items-center justify-center">${sz}</button>`
         )
         .join("");
       sizesList.querySelectorAll("[data-drop-size]").forEach((btn) => {
@@ -2906,7 +3246,9 @@
     }
 
     if (inspectBtn) {
-      inspectBtn.addEventListener("click", () => openQuickView(DROP_DATA.productId, state.drop.selectedSize));
+      inspectBtn.addEventListener("click", () =>
+        openQuickView(DROP_DATA.productId, state.drop.selectedSize)
+      );
     }
 
     const deadline = Date.now() + ((2 * 24 + 14) * 3600 + 38 * 60 + 45) * 1000;
@@ -2927,7 +3269,7 @@
   }
 
   /* ========================================================================
-     10. BOLSA LATERAL & CHECKOUT POR WHATSAPP (100% FUNCIONAL)
+     10. BOLSA LATERAL FULL-SCREEN EN MÓVIL & CHECKOUT POR WHATSAPP
      ======================================================================== */
   function loadCartFromStorage() {
     try {
@@ -3046,11 +3388,11 @@
 
     if (state.cart.length === 0) {
       container.innerHTML = `
-        <div class="h-full min-h-[240px] flex flex-col items-center justify-center text-center px-4 radius-card border border-dashed border-tech bg-gallery">
+        <div class="h-full min-h-[220px] flex flex-col items-center justify-center text-center px-4 radius-card border border-dashed border-tech bg-gallery">
           <span class="text-xs font-bold uppercase tracking-wider text-graphite mb-2">Bolsa vacía</span>
           <p class="font-display font-bold text-lg text-carbon mb-1">Aún no has elegido piezas</p>
           <p class="text-xs text-graphite mb-5 max-w-xs">Explora nuestro catálogo de calzado, streetwear y accesorios.</p>
-          <a href="#catalogo" id="empty-cart-explore-btn" class="btn-sweep btn-sweep--signal h-10 px-5 text-xs font-semibold">
+          <a href="#catalogo" id="empty-cart-explore-btn" class="btn-sweep btn-sweep--signal min-h-[44px] h-11 px-5 text-xs font-semibold">
             <span>Explorar Colección</span>
             <span class="btn-arrow">→</span>
           </a>
@@ -3065,27 +3407,49 @@
       .map((item) => {
         const displaySize = item.sizeDisplay || formatSizeShortBadge(item.size);
         return `
-        <div class="radius-inner bg-gallery border border-tech p-3 flex gap-3.5 items-center">
-          <div class="w-20 h-20 radius-inner bg-studio border border-tech shrink-0 overflow-hidden">
+        <div class="radius-inner bg-gallery border border-tech p-3 flex gap-3 items-center">
+          <div class="w-20 h-24 radius-inner bg-studio border border-tech shrink-0 overflow-hidden">
             <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover" />
           </div>
           <div class="flex-1 min-w-0">
             <div class="flex items-start justify-between gap-2">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-signal">${item.category} • ${item.itemCode}</span>
-              <button type="button" data-cart-remove="${item.key}" aria-label="Eliminar" class="text-graphite hover:text-signal text-xs">✕</button>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-signal truncate">${item.category} • ${item.itemCode}</span>
+              <button
+                type="button"
+                data-cart-remove="${item.key}"
+                aria-label="Eliminar ${item.name}"
+                class="w-7 h-7 -mr-1 -mt-1 rounded-full flex items-center justify-center text-graphite hover:text-signal hover:bg-studio text-xs shrink-0"
+              >
+                ✕
+              </button>
             </div>
             <h4 class="font-display font-bold text-sm text-carbon truncate">${item.name}</h4>
             <p class="text-[11px] text-graphite truncate">Color: ${item.colorway}</p>
             <div class="mt-1 inline-block px-2 py-0.5 rounded bg-studio border border-tech font-mono text-[10px] text-carbon">
               Talla: <strong>${displaySize}</strong>
             </div>
-            <div class="mt-2.5 flex items-center justify-between">
+            <div class="mt-2.5 flex items-center justify-between gap-2">
+              <!-- Controles -/+ grandes cómodos para el dedo -->
               <div class="inline-flex items-center border border-tech bg-studio rounded-full overflow-hidden">
-                <button type="button" data-cart-dec="${item.key}" class="w-7 h-7 flex items-center justify-center text-xs hover:bg-signal hover:text-white transition-colors">−</button>
-                <span class="w-7 text-center font-mono text-xs font-semibold text-carbon">${item.qty}</span>
-                <button type="button" data-cart-inc="${item.key}" class="w-7 h-7 flex items-center justify-center text-xs hover:bg-signal hover:text-white transition-colors">+</button>
+                <button
+                  type="button"
+                  data-cart-dec="${item.key}"
+                  aria-label="Disminuir cantidad"
+                  class="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center text-sm font-bold hover:bg-signal hover:text-white active:bg-signal active:text-white transition-colors"
+                >
+                  −
+                </button>
+                <span class="w-8 text-center font-mono text-xs font-bold text-carbon">${item.qty}</span>
+                <button
+                  type="button"
+                  data-cart-inc="${item.key}"
+                  aria-label="Aumentar cantidad"
+                  class="w-9 h-9 min-w-[36px] min-h-[36px] flex items-center justify-center text-sm font-bold hover:bg-signal hover:text-white active:bg-signal active:text-white transition-colors"
+                >
+                  +
+                </button>
               </div>
-              <span class="font-display font-extrabold text-sm text-signal">
+              <span class="font-display font-extrabold text-sm sm:text-base text-signal shrink-0">
                 ${sym}${item.price * item.qty} <span class="font-mono text-[10px] font-normal text-graphite">${cur}</span>
               </span>
             </div>
@@ -3107,6 +3471,7 @@
   }
 
   function openCartDrawer() {
+    closeMobileNavDrawer();
     const drawer = document.getElementById("cart-drawer");
     const backdrop = document.getElementById("cart-backdrop");
     if (drawer) drawer.classList.add("is-open");
@@ -3120,7 +3485,11 @@
     if (drawer) drawer.classList.remove("is-open");
     if (backdrop) backdrop.classList.remove("is-open");
     const qvModal = document.getElementById("quickview-modal");
-    if (!qvModal || !qvModal.classList.contains("is-open")) {
+    const navDrawer = document.getElementById("mobile-nav-drawer");
+    if (
+      (!qvModal || !qvModal.classList.contains("is-open")) &&
+      (!navDrawer || !navDrawer.classList.contains("is-open"))
+    ) {
       document.body.style.overflow = "";
     }
   }
@@ -3180,13 +3549,13 @@
       shippingGroup.innerHTML = opts
         .map(
           (opt, idx) => `
-          <label class="flex items-start gap-2.5 p-3 radius-inner border ${
+          <label class="flex items-start gap-2.5 p-2.5 sm:p-3 radius-inner border ${
             idx === 0 ? "border-signal bg-studio" : "border-tech bg-studio/60"
           } cursor-pointer text-xs transition-colors">
-            <input type="radio" name="vertice-shipping" value="${opt.label}" data-shipping-cost="${Number(opt.cost) || 0}" ${idx === 0 ? "checked" : ""} class="mt-0.5" style="accent-color: var(--accent-primary);" />
-            <span class="leading-tight">
-              <strong class="block font-semibold text-carbon">${opt.label}</strong>
-              <span class="text-[11px] text-graphite">${opt.detail || "Entrega coordinada"}</span>
+            <input type="radio" name="vertice-shipping" value="${opt.label}" data-shipping-cost="${Number(opt.cost) || 0}" ${idx === 0 ? "checked" : ""} class="mt-0.5 w-4 h-4 shrink-0" style="accent-color: var(--accent-primary);" />
+            <span class="leading-tight min-w-0">
+              <strong class="block font-semibold text-carbon truncate">${opt.label}</strong>
+              <span class="text-[11px] text-graphite block truncate">${opt.detail || "Entrega coordinada"}</span>
             </span>
           </label>
         `
@@ -3209,19 +3578,48 @@
     renderCartUI(false);
 
     const openBtn = document.getElementById("open-cart-btn");
+    const drawerBagBtn = document.getElementById("drawer-open-bag-btn");
     const closeBtn = document.getElementById("close-cart-btn");
     const backdrop = document.getElementById("cart-backdrop");
     const checkoutBtn = document.getElementById("checkout-whatsapp-btn");
 
     if (openBtn) openBtn.addEventListener("click", openCartDrawer);
+    if (drawerBagBtn) drawerBagBtn.addEventListener("click", openCartDrawer);
     if (closeBtn) closeBtn.addEventListener("click", closeCartDrawer);
     if (backdrop) backdrop.addEventListener("click", closeCartDrawer);
     if (checkoutBtn) checkoutBtn.addEventListener("click", checkoutViaWhatsApp);
   }
 
   /* ========================================================================
-     11. SCROLL MAESTRO, NAVEGACIÓN MÓVIL & ARRANQUE
+     11. SCROLL MAESTRO, CAJÓN LATERAL MÓVIL & ARRANQUE
      ======================================================================== */
+  function openMobileNavDrawer() {
+    const drawer = document.getElementById("mobile-nav-drawer");
+    const backdrop = document.getElementById("mobile-nav-backdrop");
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    if (drawer) drawer.classList.add("is-open");
+    if (backdrop) backdrop.classList.add("is-open");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "true");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeMobileNavDrawer() {
+    const drawer = document.getElementById("mobile-nav-drawer");
+    const backdrop = document.getElementById("mobile-nav-backdrop");
+    const menuBtn = document.getElementById("mobile-menu-btn");
+    if (drawer) drawer.classList.remove("is-open");
+    if (backdrop) backdrop.classList.remove("is-open");
+    if (menuBtn) menuBtn.setAttribute("aria-expanded", "false");
+    const qvModal = document.getElementById("quickview-modal");
+    const cartDrawer = document.getElementById("cart-drawer");
+    if (
+      (!qvModal || !qvModal.classList.contains("is-open")) &&
+      (!cartDrawer || !cartDrawer.classList.contains("is-open"))
+    ) {
+      document.body.style.overflow = "";
+    }
+  }
+
   function initMasterScrollAndNav() {
     const progressEl = document.getElementById("scroll-progress");
     const navbar = document.getElementById("main-navbar");
@@ -3249,14 +3647,25 @@
     );
 
     const menuBtn = document.getElementById("mobile-menu-btn");
-    const menuPanel = document.getElementById("mobile-menu-panel");
-    if (menuBtn && menuPanel) {
+    const closeMenuBtn = document.getElementById("close-mobile-menu-btn");
+    const navBackdrop = document.getElementById("mobile-nav-backdrop");
+    const navDrawer = document.getElementById("mobile-nav-drawer");
+
+    if (menuBtn) {
       menuBtn.addEventListener("click", () => {
-        const isHidden = menuPanel.classList.contains("hidden");
-        menuPanel.classList.toggle("hidden", !isHidden);
+        if (navDrawer && navDrawer.classList.contains("is-open")) {
+          closeMobileNavDrawer();
+        } else {
+          openMobileNavDrawer();
+        }
       });
-      menuPanel.querySelectorAll("a").forEach((link) => {
-        link.addEventListener("click", () => menuPanel.classList.add("hidden"));
+    }
+    if (closeMenuBtn) closeMenuBtn.addEventListener("click", closeMobileNavDrawer);
+    if (navBackdrop) navBackdrop.addEventListener("click", closeMobileNavDrawer);
+
+    if (navDrawer) {
+      navDrawer.querySelectorAll("a").forEach((link) => {
+        link.addEventListener("click", () => closeMobileNavDrawer());
       });
     }
 
@@ -3264,6 +3673,7 @@
       if (e.key === "Escape") {
         closeQuickView();
         closeCartDrawer();
+        closeMobileNavDrawer();
       }
     });
 
